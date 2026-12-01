@@ -754,22 +754,53 @@
 (function(){var c=['var(--orange)','var(--cyan)','var(--green)','var(--red)'],n=0;function paint(){document.querySelectorAll('.btn:not([data-sh])').forEach(function(b){b.setAttribute('data-sh','');b.style.setProperty('--sh',c[n++%c.length]);});}paint();new MutationObserver(paint).observe(document.body,{childList:true,subtree:true});})();
 </script>
 <!-- ===== POPUP VERANO 2027 ===== -->
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&display=swap" rel="stylesheet">
 <style>
-  #verano-pop{position:fixed;inset:0;background:rgba(20,20,20,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px;overflow:hidden}
+  #verano-pop{position:fixed;inset:0;background:rgba(20,30,45,.45);display:none;align-items:center;justify-content:center;z-index:9999;padding:14px;font-family:inherit}
   #verano-pop.abierto{display:flex;animation:vpFade .3s ease}
   @keyframes vpFade{from{opacity:0}to{opacity:1}}
-  .vp-caja{position:relative;line-height:0}
-  .vp-caja a{display:block}
-  .vp-caja img{display:block;max-width:min(90vw,520px);max-height:85vh;width:auto;height:auto;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
-  .vp-cerrar{position:absolute;top:-12px;right:-12px;width:36px;height:36px;border-radius:50%;border:none;background:#fff;color:#d6333f;font-size:24px;line-height:36px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25);padding:0}
+  .vp-caja{background:#f8ecdc;border-radius:16px;max-width:440px;width:100%;overflow:hidden;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.2);color:#1d1d1d}
+  .vp-foto{width:100%;height:110px;object-fit:cover;object-position:center 72%;display:block}
+  .vp-cuerpo{padding:14px 18px 16px}
+  .vp-cerrar{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:none;background:#fff;color:#d6333f;font-size:20px;line-height:30px;cursor:pointer;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+  .vp-caja h2{margin:0 0 2px;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:24px;line-height:1.15;text-transform:uppercase}
+  .vp-caja h2 span{background:#ffc400;padding:0 6px;border-radius:4px;display:inline-block;transform:rotate(-1deg)}
+  .vp-sub{margin:0 0 10px;color:#5b5b5b;font-size:13px}
+  .vp-opciones{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .vp-op{border:2px solid #f0d9bd;border-radius:12px;padding:10px;background:#fff}
+  .vp-op h3{margin:0 0 2px;font-size:15px}
+  .vp-op .vp-dato{font-size:11.5px;font-weight:600;color:#d6333f;margin-bottom:4px}
+  .vp-op p{margin:0;font-size:12px;line-height:1.35;color:#45525f}
+  .vp-pie{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .vp-fechas{font-size:12px;color:#5b5b5b;line-height:1.35}
+  .vp-btn{background:#d6333f;color:#fff;text-decoration:none;font-weight:600;padding:9px 16px;border-radius:99px;font-size:14px;white-space:nowrap}
+  .vp-btn:hover{background:#b8252f}
   #verano-flotante{position:fixed;bottom:18px;left:18px;z-index:9998;background:#d6333f;color:#fff;border:none;border-radius:99px;padding:10px 16px;font-weight:600;font-size:14px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.15);display:none;font-family:inherit}
 </style>
-<div id="verano-pop" role="dialog" aria-modal="true" aria-label="Cursos de verano">
+<div id="verano-pop" role="dialog" aria-modal="true" aria-labelledby="vp-titulo">
   <div class="vp-caja">
     <button class="vp-cerrar" aria-label="Cerrar">&times;</button>
-    <a href="https://docs.google.com/forms/d/e/1FAIpQLScwfphzS_ROH8RLmcfI6Tl8025gina5bs9IX_fg0inquoHLOg/viewform" target="_blank" rel="noopener">
-      <img src="/verano.jpg" alt="Cursos de verano Innit — inscribite">
-    </a>
+    <img class="vp-foto" src="/verano.jpg" alt="">
+    <div class="vp-cuerpo">
+      <h2 id="vp-titulo">Cursos de <span>verano</span></h2>
+      <p class="vp-sub">Online, en grupos de 3 a 5 personas.</p>
+      <div class="vp-opciones">
+        <div class="vp-op">
+          <h3>Summer Club</h3>
+          <div class="vp-dato">14 clases · 2 x semana · 1 h 30</div>
+          <p>Gramática y corrección de errores para ganar seguridad al hablar.</p>
+        </div>
+        <div class="vp-op">
+          <h3>Keep-Up</h3>
+          <div class="vp-dato">8 clases · 1 x semana · 1 h</div>
+          <p>Inglés para la vida real, para mantenerlo activo hasta marzo.</p>
+        </div>
+      </div>
+      <div class="vp-pie">
+        <div class="vp-fechas">Del 11/1 al 2/3<br><strong>Inscripciones hasta el 18/1</strong></div>
+        <a class="vp-btn" href="https://docs.google.com/forms/d/e/1FAIpQLScwfphzS_ROH8RLmcfI6Tl8025gina5bs9IX_fg0inquoHLOg/viewform" target="_blank" rel="noopener">Quiero sumarme</a>
+      </div>
+    </div>
   </div>
 </div>
 <button id="verano-flotante">☀️ Cursos de verano</button>
@@ -780,7 +811,7 @@
   function abrir(){pop.classList.add('abierto');flot.style.display='none';}
   function cerrar(){pop.classList.remove('abierto');flot.style.display='block';}
   pop.querySelector('.vp-cerrar').onclick=cerrar;
-  pop.querySelector('a').addEventListener('click',cerrar);
+  pop.querySelector('.vp-btn').addEventListener('click',cerrar);
   pop.addEventListener('click',function(e){if(e.target===pop)cerrar();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')cerrar();});
   flot.onclick=abrir;

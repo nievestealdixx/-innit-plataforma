@@ -1743,10 +1743,31 @@ function viewListaAsis(){
     const msg=document.getElementById("l-msg"), btn=document.getElementById("l-save"), en=LANG==='en';
     msg.textContent=""; btn.disabled=true; btn.textContent=en?'Saving…':'Guardando…';
     const listo=()=>{ btn.disabled=false; btn.textContent=en?'Save attendance':'Guardar lista'; };
-    await db.from("asistencia").delete().eq("grupo_id",gid).eq("fecha",fecha);
-    const rows=roster.map(a=>({alumno_id:a.id,grupo_id:gid,fecha,presente:marks[a.id].presente,nota:marks[a.id].presente?null:(marks[a.id].nota||null)}));
-    const {error}=await db.from("asistencia").insert(rows);
-    if(error){ listo(); msg.className="msg err"; msg.textContent="No se pudo guardar: "+error.message; return; }
+    const falla=t=>{ listo(); msg.className="msg err"; msg.textContent=(en?"Could not save: ":"No se pudo guardar: ")+t+(en?" — your marks are still here, press Save again.":" — tus marcas siguen acá, volvé a tocar Guardar."); };
+    // Nunca se borra la lista antes de escribir la nueva: se compara con lo guardado y solo se insertan,
+    // actualizan o quitan las filas que cambiaron. Si algo falla, lo ya guardado queda intacto y se puede reintentar.
+    const {data:ex,error:e0}=await db.from("asistencia").select("alumno_id, presente, nota").eq("grupo_id",gid).eq("fecha",fecha);
+    if(e0) return falla(e0.message);
+    const prev={}; (ex||[]).forEach(r=>{ prev[String(r.alumno_id)]=r; });
+    const enLista=new Set(roster.map(a=>String(a.id)));
+    const nuevos=[], cambios=[];
+    roster.forEach(a=>{
+      const presente=marks[a.id].presente, nota=presente?null:(marks[a.id].nota||null), p=prev[String(a.id)];
+      if(!p) nuevos.push({alumno_id:a.id,grupo_id:gid,fecha,presente,nota});
+      else if(p.presente!==presente||(p.nota||null)!==nota) cambios.push({id:a.id,presente,nota});
+    });
+    const sobran=[...new Set((ex||[]).filter(r=>!enLista.has(String(r.alumno_id))).map(r=>r.alumno_id))];
+    const ops=[];
+    if(nuevos.length) ops.push(db.from("asistencia").insert(nuevos));
+    cambios.forEach(c=>ops.push(db.from("asistencia").update({presente:c.presente,nota:c.nota}).eq("alumno_id",c.id).eq("grupo_id",gid).eq("fecha",fecha)));
+    let err;
+    try{
+      const res=await Promise.all(ops);
+      err=res.find(r=>r&&r.error);
+      // Las filas de estudiantes que ya no están en el grupo se quitan al final, solo si todo lo demás se guardó
+      if(!err&&sobran.length) err=await db.from("asistencia").delete().eq("grupo_id",gid).eq("fecha",fecha).in("alumno_id",sobran);
+    }catch(x){ err={error:{message:(x&&x.message)||(en?"connection error":"error de conexión")}}; }
+    if(err&&err.error) return falla(err.error.message);
     await loadData(); listo(); window._listaSucia=false; contar(); toast("Lista guardada ✓"); renderResumenGrupo(gid,fecha);
   }
   let gPrev=gsel.value, fPrev=fsel.value;

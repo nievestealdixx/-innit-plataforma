@@ -259,6 +259,9 @@
 const SUPABASE_URL="https://ornlicmealhanmldnpwo.supabase.co";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ybmxpY21lYWxoYW5tbGRucHdvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc4NDAxNTcsImV4cCI6MjEwMzQxNjE1N30.eGT7e0RVlqf4hQiv4pJ8WEqokDw22S5mWFlfObDku5g";
 
+// Limpia texto antes de mostrarlo como HTML: evita que nombres, observaciones, consultas, etc.
+// rompan la pantalla o ejecuten código. Usarla en todo dato que venga de la base o del usuario.
+function esc(t){ return String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 const MESES_ES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 const MESES_EN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const MESES=new Proxy(MESES_ES,{get:(t,k)=>((typeof LANG!=='undefined'&&LANG==='en')?MESES_EN:MESES_ES)[k]});
@@ -479,7 +482,7 @@ function renderForgot(pref){
   root.innerHTML=authCard(`
     <h1>Recuperar contraseña</h1>
     <p class="hint">Escribí tu email y te mandamos un link para crear una contraseña nueva.</p>
-    <form id="fg-form"><div class="field"><label class="lab" for="fg-email">Email</label><input id="fg-email" type="email" autocomplete="username" required value="${(pref||'').replace(/"/g,'&quot;')}" placeholder="tu@email.com"></div>
+    <form id="fg-form"><div class="field"><label class="lab" for="fg-email">Email</label><input id="fg-email" type="email" autocomplete="username" required value="${esc(pref||'')}" placeholder="tu@email.com"></div>
     <div class="login-actions"><button type="submit" class="btn-primary" id="fg-send">Enviar link</button><button type="button" class="btn-ghost" id="fg-back">Volver</button></div>
     <div class="msg" id="fg-msg"></div></form>`);
   const msg=document.getElementById("fg-msg"), btn=document.getElementById("fg-send");
@@ -672,7 +675,7 @@ function renderShell(){
   const first=tabs[0][0];
   root.innerHTML=`
     <div class="topnav"><div class="brandmark"><img src="data:image/png;base64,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" class="iso" alt="">innit<span class="ec">English Center</span></div>
-      <div class="who">${pill}<span>${user.email}</span><a class="btn-out" href="/plataforma/practica/" style="text-decoration:none">Practice Corner</a><button class="btn-out" id="lang-toggle">${LANG==='en'?'ES':'EN'}</button><button class="btn-out" id="out">Salir</button></div></div>
+      <div class="who">${pill}<span>${esc(user.email)}</span><a class="btn-out" href="/plataforma/practica/" style="text-decoration:none">Practice Corner</a><button class="btn-out" id="lang-toggle">${LANG==='en'?'ES':'EN'}</button><button class="btn-out" id="out">Salir</button></div></div>
     <div class="wrap"><div class="tabs" id="toptabs">${tabs.map((t,i)=>`<button class="tab ${i===0?'active':''}" data-v="${t[0]}">${t[1]}</button>`).join("")}</div><div id="subtabs"></div><div id="view"></div></div>`;
   document.getElementById("out").onclick=async()=>{ try{ sessionStorage.clear(); }catch(e){} window._vistaAlumno=false; await db.auth.signOut(); renderLogin(); };
   document.getElementById("lang-toggle").onclick=()=>toggleLang(renderShell);
@@ -702,7 +705,7 @@ function tipoTag(o){
   return `<span class="tag ${cls}">${lab}</span>`;
 }
 /* ---------- DEVOLUCIONES EN PDF ---------- */
-function pdfBtn(o){ return o.archivo?`<div style="margin-top:8px"><button class="btn-ghost btn-sm" data-pdf="${o.archivo}">📄 Ver devolución (PDF)</button></div>`:''; }
+function pdfBtn(o){ return o.archivo?`<div style="margin-top:8px"><button class="btn-ghost btn-sm" data-pdf="${esc(o.archivo)}">📄 Ver devolución (PDF)</button></div>`:''; }
 document.addEventListener('click',async ev=>{
   const b=ev.target.closest('[data-pdf]'); if(!b) return;
   const w=window.open('','_blank');
@@ -769,7 +772,7 @@ function renderPendientes(box,soloMias,compacto){
   const lab=f=>{const d=new Date(f+'T12:00:00');return dias[d.getDay()]+' '+d.getDate()+' '+MESES[d.getMonth()];};
   const vis=list.slice(0,8);
   box.innerHTML=`<div class="section" style="border-left:4px solid var(--yellow)"><h2>Listas pendientes (${list.length})</h2><div class="sub">Clases que ya pasaron y todavía no tienen la asistencia cargada.</div>`+
-    vis.map(p=>`<div class="lrow pend-row"><span class="an">${p.g.nombre} <span style="font-weight:400;color:var(--ink-soft);font-size:13px">· ${lab(p.fecha)}${p.hora?' · '+p.hora:''}</span></span><button class="btn-primary btn-sm" data-pl="${p.g.id}|${p.fecha}">Cargar asistencia</button><button class="btn-ghost btn-sm" data-nd="${p.g.id}|${p.fecha}">No hubo clase</button></div>`).join('')+
+    vis.map(p=>`<div class="lrow pend-row"><span class="an">${esc(p.g.nombre)} <span style="font-weight:400;color:var(--ink-soft);font-size:13px">· ${lab(p.fecha)}${p.hora?' · '+p.hora:''}</span></span><button class="btn-primary btn-sm" data-pl="${p.g.id}|${p.fecha}">Cargar asistencia</button><button class="btn-ghost btn-sm" data-nd="${p.g.id}|${p.fecha}">No hubo clase</button></div>`).join('')+
     (list.length>vis.length?`<div class="empty" style="padding-top:10px">y ${list.length-vis.length} más…</div>`:'')+`</div>`;
   box.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{
     const [gid,fecha]=b.dataset.pl.split('|');
@@ -823,9 +826,9 @@ function viewClases(){
     Object.keys(c).forEach(k=>tot[k]+=c[k]);
     const pill=i=>{ const n=new Date(i.f+'T12:00:00').getDate();
       const t={ok:'✓',pend:'⏳',sin:'✕',fut:'',old:'·',fer:'🇦🇷'}[i.st];
-      return `<span class="cpill cp-${i.st}" data-g="${g.id}" data-f="${i.f}" data-st="${i.st}" title="${fechaCorta(i.f)}${i.mot?' · '+i.mot.replace(/"/g,'&quot;'):''}">${n} ${t}${(i.st==='sin'||i.st==='fer')&&i.mot?' <span style="font-weight:400">'+i.mot.replace(/</g,'&lt;')+'</span>':''}</span>`; };
+      return `<span class="cpill cp-${i.st}" data-g="${g.id}" data-f="${i.f}" data-st="${i.st}" title="${fechaCorta(i.f)}${i.mot?' · '+esc(i.mot):''}">${n} ${t}${(i.st==='sin'||i.st==='fer')&&i.mot?' <span style="font-weight:400">'+esc(i.mot)+'</span>':''}</span>`; };
     if(!items.length) return '';
-    return `<div class="section" style="padding:16px 20px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><b>${g.nombre}</b><span style="font-size:12.5px;color:var(--ink-soft)">${[g.profesora,fmtDH(g.dias,g.horario)].filter(Boolean).join(' · ')}</span></div>
+    return `<div class="section" style="padding:16px 20px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><b>${esc(g.nombre)}</b><span style="font-size:12.5px;color:var(--ink-soft)">${esc([g.profesora,fmtDH(g.dias,g.horario)].filter(Boolean).join(' · '))}</span></div>
       <div class="chips" style="margin:10px 0 8px;font-size:12.5px">${c.ok?`<span class="cnt cp-ok">✓ ${c.ok} dictadas</span>`:''}${c.pend?`<span class="cnt cp-pend">⏳ ${c.pend} pendientes</span>`:''}${c.sin?`<span class="cnt cp-sin">✕ ${c.sin} sin clase</span>`:''}${c.fut?`<span class="cnt cp-fut">○ ${c.fut} por dictar</span>`:''}</div>
       <div>${items.map(pill).join('')}</div></div>`;
   }).join('');
@@ -862,7 +865,6 @@ async function viewConsultas(){
   if(error){ view.innerHTML='<div class="empty">No se pudieron cargar las consultas.</div>'; return; }
   const todas=data||[], nuevas=todas.filter(c=>!c.atendida), aten=todas.filter(c=>c.atendida);
   const lista=window._consTab==='nuevas'?nuevas:aten;
-  const esc=t=>(''+(t||'')).replace(/</g,'&lt;');
   const fecha=s=>{const d=new Date(s);return d.getDate()+' '+MESES[d.getMonth()]+' '+d.getFullYear()+', '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
   view.innerHTML=`<div class="section"><h2>Consultas desde la web</h2><div class="sub">Lo que la gente escribe en el formulario de innitenglish.com.ar.</div>
     <div class="seg" id="cons-tabs" style="margin-bottom:14px"><button data-t="nuevas" class="${window._consTab==='nuevas'?'active':''}">Nuevas (${nuevas.length})</button><button data-t="aten" class="${window._consTab==='aten'?'active':''}">Atendidas (${aten.length})</button></div>
@@ -938,7 +940,6 @@ async function renderInasistencias(cont){
   const fmtD=s=>{const d=new Date(s+"T00:00:00");return d.getDate()+" "+MESES[d.getMonth()];};
   const hoyStr=new Date().toISOString().slice(0,10);
   const dias=f=>Math.max(0,Math.floor((new Date(hoyStr+"T00:00:00")-new Date(f+"T00:00:00"))/86400000));
-  const esc=t=>(''+(t||'')).replace(/</g,'&lt;');
   const items=flagged.map(f=>({a:f.a,r:f.r,s:segMap[f.a.id]||{estado:'pendiente'}}));
   const tab=home?'pend':(cont.dataset.tab||'pend');
   const openId=cont.dataset.open||'';
@@ -964,7 +965,7 @@ async function renderInasistencias(cont){
     const est=EST[i.s.estado]||EST.pendiente;
     const late=(i.s.estado==='enviado'&&i.s.fecha_envio&&dias(i.s.fecha_envio)>=7);
     const op=openId===i.a.id;
-    return `<div class="irow-wrap${op?' open':''}"><div class="irow" data-row="${i.a.id}"><span class="an">${late?'<span class="late-dot" title="7+ días sin respuesta"></span>':''}${i.a.nombre}</span><span class="ag" title="${g?g.nombre:''}">${grupoLabel(g)}</span><span class="ic">${i.r.count} faltas seguidas${(i.s._previo&&i.s._previo.fecha_envio)?' · mail anterior: '+fmtD(i.s._previo.fecha_envio):''}</span><span class="est ${est[1]}">${est[0]}</span><span class="chev">${op?'▴':'▾'}</span></div>${op?`<div class="idet">${detail(i)}</div>`:''}</div>`;
+    return `<div class="irow-wrap${op?' open':''}"><div class="irow" data-row="${i.a.id}"><span class="an">${late?'<span class="late-dot" title="7+ días sin respuesta"></span>':''}${esc(i.a.nombre)}</span><span class="ag" title="${g?esc(g.nombre):''}">${esc(grupoLabel(g))}</span><span class="ic">${i.r.count} faltas seguidas${(i.s._previo&&i.s._previo.fecha_envio)?' · mail anterior: '+fmtD(i.s._previo.fecha_envio):''}</span><span class="est ${est[1]}">${est[0]}</span><span class="chev">${op?'▴':'▾'}</span></div>${op?`<div class="idet">${detail(i)}</div>`:''}</div>`;
   }
   if(home){
     if(!list.length){ cont.innerHTML=`<div class="section" style="padding:14px 20px;border-left:4px solid var(--green)"><b style="color:var(--green)">✓ Sin inasistencias para revisar</b></div>`; return; }
@@ -996,9 +997,9 @@ async function renderInasistencias(cont){
     const grupo=g?grupoLabel(g)==='Particular'?'':g.nombre.replace('Avenga ',''):'';
     const cc=ctx.rrhhEmailByEmp[a.empresa_id]||'';
     const bcc=(g&&g.profesora&&ctx.profeEmail[g.profesora])||'';
-    const nom=(a.nombre||'').replace(/</g,'&lt;');
+    const nom=esc(a.nombre||'');
     const primer=nom.split(' ')[0]||nom;
-    const clases=grupo?`las últimas clases del grupo <b>${grupo}</b>`:'las últimas clases';
+    const clases=grupo?`las últimas clases del grupo <b>${esc(grupo)}</b>`:'las últimas clases';
     const plain=`¡Hola, ${(a.nombre||'').split(' ')[0]}!\n\nTe escribimos porque notamos que no te sumaste a las últimas clases${grupo?' del grupo '+grupo:''}. Es importante que puedas retomar para no perderte el contenido del curso.\n\nQueríamos saber cuáles eran los motivos y si te podemos ayudar de alguna manera para que puedas reincorporarte.\n\nQuedamos a la espera de tu respuesta.\n\nSaludos,\nEquipo de Innit English Center`;
     const bar=['#F5C70F','#CC3333','#18AACD','#189B83'].map(c=>`<td style="background:${c};height:4px;font-size:0;line-height:0;">&nbsp;</td>`).join('');
     const F='font-family:Arial,Helvetica,sans-serif;color:#1B1A17;';
@@ -1082,13 +1083,13 @@ function avisoFeriados(g){
 }
 function renderBajasHTML(){
   const bajas=ctx.alumnos.filter(a=>!a.activo);
-  const rows = bajas.length ? '<div>'+bajas.map(a=>{const g=a.grupo_id?ctx.grupoById[a.grupo_id]:null; return `<div class="obs"><div style="display:flex;justify-content:space-between;gap:10px"><span>${a.nombre}</span><span style="color:var(--ink-soft);font-size:13px">${g?g.nombre.replace('Avenga ',''):'—'}</span></div>${(a.motivo_baja||a.fecha_baja)?`<div style="font-size:12.5px;color:var(--ink-soft);margin-top:3px">${a.fecha_baja?fmtFecha(a.fecha_baja)+(a.motivo_baja?' · ':''):''}${a.motivo_baja?'Motivo: '+a.motivo_baja:''}</div>`:''}</div>`;}).join('')+'</div>' : '<div class="empty">No hay bajas registradas.</div>';
+  const rows = bajas.length ? '<div>'+bajas.map(a=>{const g=a.grupo_id?ctx.grupoById[a.grupo_id]:null; return `<div class="obs"><div style="display:flex;justify-content:space-between;gap:10px"><span>${esc(a.nombre)}</span><span style="color:var(--ink-soft);font-size:13px">${g?esc(g.nombre.replace('Avenga ','')):'—'}</span></div>${(a.motivo_baja||a.fecha_baja)?`<div style="font-size:12.5px;color:var(--ink-soft);margin-top:3px">${a.fecha_baja?fmtFecha(a.fecha_baja)+(a.motivo_baja?' · ':''):''}${a.motivo_baja?'Motivo: '+esc(a.motivo_baja):''}</div>`:''}</div>`;}).join('')+'</div>' : '<div class="empty">No hay bajas registradas.</div>';
   return `<div class="section"><h2>Estudiantes que dejaron de cursar</h2><div class="sub">Quienes ya no están cursando.</div>${rows}</div>`;
 }
 async function renderCambios(cont){
   if(!cont) return;
   const {data:cam}=await db.from("observaciones").select("alumno_id, fecha, texto").eq("tipo","cambio de grupo").like("texto","Antes en el grupo%").order("fecha",{ascending:false}).limit(30);
-  cont.innerHTML=(cam&&cam.length)?cam.map(c=>{const al=ctx.alumnoById[c.alumno_id];return `<div class="obs"><div class="obs-head"><span class="obs-date">${fmtFecha(c.fecha)}</span><span class="tag cambio">cambio de grupo</span><b style="font-size:13.5px">${al?al.nombre:'—'}</b></div><div class="obs-body" style="font-size:13.5px;color:var(--ink-soft)">${c.texto}</div></div>`;}).join(''):'<div class="empty">Sin cambios de grupo registrados.</div>';
+  cont.innerHTML=(cam&&cam.length)?cam.map(c=>{const al=ctx.alumnoById[c.alumno_id];return `<div class="obs"><div class="obs-head"><span class="obs-date">${fmtFecha(c.fecha)}</span><span class="tag cambio">cambio de grupo</span><b style="font-size:13.5px">${al?esc(al.nombre):'—'}</b></div><div class="obs-body" style="font-size:13.5px;color:var(--ink-soft)">${esc(c.texto)}</div></div>`;}).join(''):'<div class="empty">Sin cambios de grupo registrados.</div>';
 }
 function viewSeguimiento(){
   const view=document.getElementById("view");
@@ -1144,7 +1145,7 @@ async function viewHome(segArg){
     const by={}; rs.filter(a=>!a.presente).forEach(a=>{const c=causaDe(a.nota); by[c]=(by[c]||0)+1;});
     const chips=Object.entries(by).sort((x,y)=>y[1]-x[1]).map(([c,n])=>`<span class="cause-chip">${causaLab(c)}: ${n}</span>`).join('');
     const b=aggPct(rs);
-    return `<div class="section"><h2>${e.nombre}</h2>
+    return `<div class="section"><h2>${esc(e.nombre)}</h2>
       <div class="stat-grid" style="margin:12px 0 4px">
         <div class="stat"><div class="n">${pm===null?'—':pm+'<small style="font-size:16px;color:var(--ink-soft)">%</small>'}</div><div class="l">Asistencia del mes</div></div>
         <div class="stat"><div class="n">${act}</div><div class="l">Estudiantes cursando</div></div>
@@ -1239,7 +1240,7 @@ function viewFichas(){
   const {alumnos}=ctx, view=document.getElementById("view");
   if(!alumnos.length){ view.innerHTML='<div class="empty">No hay estudiantes para mostrar con tu acceso.</div>'; return; }
   let sel="";
-  if(alumnos.length>1) sel=`<div class="selector"><span class="eyebrow">Estudiante</span><select id="pick">${alumnos.map(a=>`<option value="${a.id}">${a.nombre}${a.activo?'':' · baja'}</option>`).join("")}</select></div>`;
+  if(alumnos.length>1) sel=`<div class="selector"><span class="eyebrow">Estudiante</span><select id="pick">${alumnos.map(a=>`<option value="${a.id}">${esc(a.nombre)}${a.activo?'':' · baja'}</option>`).join("")}</select></div>`;
   view.innerHTML=sel+'<div id="ficha"></div>';
   const _guard=sessionStorage.getItem('innit_ficha'), ini=(_guard&&ctx.alumnoById[_guard])?_guard:alumnos[0].id;
   if(alumnos.length>1){ const pk=document.getElementById("pick"); pk.value=ini; pk.onchange=e=>{ sessionStorage.setItem('innit_ficha',e.target.value); renderFicha(e.target.value); }; }
@@ -1277,41 +1278,41 @@ async function renderFicha(alumnoId){
     `<div class="chips">${_ausRes}</div><details class="aus-det"><summary>Ver fechas</summary>`+
     aus.map(a=>`<div class="obs" style="display:flex;justify-content:space-between;gap:10px;align-items:center"><span class="obs-date">${fmtFecha(a.fecha)}</span><span class="tag ${a.nota?'examen':'general'}">${a.nota?causaDe(a.nota):'sin motivo'}</span></div>`).join("")+`</details>`;
   const misTemas=g?temas.filter(t=>t.grupo_id===g.id):[];
-  const temasHTML=misTemas.length?`<div class="chips">${ordenarTemas(misTemas).map(t=>`<span class="chip">${t.tema}${t.mes?` <span style="color:var(--ink-soft)">· ${mesLabel(t.mes)}</span>`:''}</span>`).join("")}</div>`:'<div class="empty">Todavía no hay temas cargados para este grupo.</div>';
+  const temasHTML=misTemas.length?`<div class="chips">${ordenarTemas(misTemas).map(t=>`<span class="chip">${esc(t.tema)}${t.mes?` <span style="color:var(--ink-soft)">· ${mesLabel(t.mes)}</span>`:''}</span>`).join("")}</div>`:'<div class="empty">Todavía no hay temas cargados para este grupo.</div>';
   const {data:obs}=await db.from("observaciones").select("id, fecha, tipo, texto, compartida, trimestre, archivo").eq("alumno_id",al.id).order("fecha",{ascending:false});
   const tagCls=t=>t==="examen"?"examen":t==="cambio de grupo"?"cambio":"general";
   const obsV=(vistaAl?(obs||[]).filter(o=>o.compartida):(obs||[])).filter(o=>!(rol==='rrhh'&&o.tipo==='devolucion'));
   const _devNueva=(rol==='alumno')?(obs||[]).find(o=>o.tipo==='devolucion'&&o.archivo&&(Date.now()-new Date(o.fecha+'T00:00:00'))<14*864e5):null;
-  const obsHTML=(obsV&&obsV.length)?obsV.map(o=>`<div class="obs"><div class="obs-head"><span class="obs-date">${fmtFecha(o.fecha)}</span>${o.trimestre?`<span class="tag tri">${o.trimestre}</span>`:''}${tipoTag(o)}${(rol==="profesora"&&!o.compartida)?'<span class="tag interna">interna</span>':''}</div><div class="obs-body">${o.texto}</div>${pdfBtn(o)}</div>`).join(""):'<div class="empty">Sin observaciones visibles.</div>';
+  const obsHTML=(obsV&&obsV.length)?obsV.map(o=>`<div class="obs"><div class="obs-head"><span class="obs-date">${fmtFecha(o.fecha)}</span>${o.trimestre?`<span class="tag tri">${esc(o.trimestre)}</span>`:''}${tipoTag(o)}${(rol==="profesora"&&!o.compartida)?'<span class="tag interna">interna</span>':''}</div><div class="obs-body">${esc(o.texto)}</div>${pdfBtn(o)}</div>`).join(""):'<div class="empty">Sin observaciones visibles.</div>';
   const horario=g?(fmtDH(g.dias,g.horario)||"—"):"—";
   const vistaBtn=ctx.rol==='profesora'?`<button class="btn-ghost btn-sm" id="vista-al">${vistaAl?'Volver a vista de profe':'👁 Vista de estudiante'}</button>`:'';
-  cont.innerHTML=(vistaAl?`<div class="mail-aviso" style="max-width:none;margin:0 0 14px">${LANG==='en'?`👁 You're seeing this record as <b>${al.nombre}</b> sees it. Internal notes are hidden.`:`👁 Estás viendo la ficha tal como la ve <b>${al.nombre}</b>. Las notas internas no aparecen.`}</div>`:'')+`
+  cont.innerHTML=(vistaAl?`<div class="mail-aviso" style="max-width:none;margin:0 0 14px">${LANG==='en'?`👁 You're seeing this record as <b>${esc(al.nombre)}</b> sees it. Internal notes are hidden.`:`👁 Estás viendo la ficha tal como la ve <b>${esc(al.nombre)}</b>. Las notas internas no aparecen.`}</div>`:'')+`
     <div class="hero"><div class="hero-band"></div><div class="hero-body">
-      <div class="hero-top"><div><div class="eyebrow">Ficha de estudiante</div><h1 class="name"><span class="hl">${al.nombre}</span></h1></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">${vistaBtn}${(rol==='profesora'&&al.email)?`<a class="btn-ghost btn-sm" style="text-decoration:none" href="/plataforma/practica/?alumno=${encodeURIComponent(al.email)}">Practice Corner</a>`:''}${al.nivel_sel?`<div class="level-badge">${al.nivel_sel}</div>`:''}${al.activo?'':'<div class="baja-badge">Baja</div>'}</div></div>
+      <div class="hero-top"><div><div class="eyebrow">Ficha de estudiante</div><h1 class="name"><span class="hl">${esc(al.nombre)}</span></h1></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">${vistaBtn}${(rol==='profesora'&&al.email)?`<a class="btn-ghost btn-sm" style="text-decoration:none" href="/plataforma/practica/?alumno=${encodeURIComponent(al.email)}">Practice Corner</a>`:''}${al.nivel_sel?`<div class="level-badge">${esc(al.nivel_sel)}</div>`:''}${al.activo?'':'<div class="baja-badge">Baja</div>'}</div></div>
       <div class="meta">
         <div><div class="k">Empresa</div><div class="v">${empresa}</div></div>
-        <div><div class="k">Grupo</div><div class="v">${g?g.nombre:"—"}</div></div>
-        <div><div class="k">Profesora</div><div class="v">${g&&g.profesora?g.profesora:"—"}</div></div>
+        <div><div class="k">Grupo</div><div class="v">${g?esc(g.nombre):"—"}</div></div>
+        <div><div class="k">Profesora</div><div class="v">${g&&g.profesora?esc(g.profesora):"—"}</div></div>
         <div><div class="k">Horario</div><div class="v">${horario}</div></div>
-        ${al.email?`<div><div class="k">Email</div><div class="v" style="font-weight:500;font-size:14px">${al.email}</div></div>`:''}
-        ${al.email_acceso?`<div><div class="k">Email de acceso</div><div class="v" style="font-weight:500;font-size:14px">${al.email_acceso}</div></div>`:''}
+        ${al.email?`<div><div class="k">Email</div><div class="v" style="font-weight:500;font-size:14px">${esc(al.email)}</div></div>`:''}
+        ${al.email_acceso?`<div><div class="k">Email de acceso</div><div class="v" style="font-weight:500;font-size:14px">${esc(al.email_acceso)}</div></div>`:''}
         ${g&&g.fecha_inicio?`<div><div class="k">Inicio del curso</div><div class="v">${fmtFecha(g.fecha_inicio)}</div></div>`:''}
-        ${(!al.activo&&(al.motivo_baja||al.fecha_baja))?`<div><div class="k">Baja</div><div class="v" style="color:var(--red)">${[al.fecha_baja?fmtFecha(al.fecha_baja):'',al.motivo_baja||''].filter(Boolean).join(' · ')}</div></div>`:''}
+        ${(!al.activo&&(al.motivo_baja||al.fecha_baja))?`<div><div class="k">Baja</div><div class="v" style="color:var(--red)">${esc([al.fecha_baja?fmtFecha(al.fecha_baja):'',al.motivo_baja||''].filter(Boolean).join(' · '))}</div></div>`:''}
       </div></div></div>
-    ${_devNueva?`<div class="mail-aviso" style="max-width:none;margin:0 0 14px">📄 <b>${LANG==='en'?'You have new feedback!':'¡Tenés una devolución nueva!'}</b> ${_devNueva.texto} <button class="btn-primary btn-sm" style="margin-left:8px" data-pdf="${_devNueva.archivo}">${LANG==='en'?'Open':'Abrir'}</button></div>`:''}
+    ${_devNueva?`<div class="mail-aviso" style="max-width:none;margin:0 0 14px">📄 <b>${LANG==='en'?'You have new feedback!':'¡Tenés una devolución nueva!'}</b> ${esc(_devNueva.texto)} <button class="btn-primary btn-sm" style="margin-left:8px" data-pdf="${esc(_devNueva.archivo)}">${LANG==='en'?'Open':'Abrir'}</button></div>`:''}
     ${avisoFeriados(g)}
     <div class="tile"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><div class="big">${pct}<small>%</small></div><div class="lab">Asistencia · ${pres} de ${total} clases</div></div>${_mesPct===null?'':`<div style="text-align:right"><span class="state ${_mesPct>=ASIS_VERDE?'on':'off'}" style="font-size:13px;padding:5px 12px">${_mesPct}% ${_mesNom}</span></div>`}</div>
     ${_msgAsis}<div class="asis-min">📌 Asistencia mínima requerida: <b>${ASIS_MIN}% mensual</b></div>${bars}</div>
     <div class="section"><h2>Ausencias${aus.length?` <span style="font-family:Inter;font-weight:600;font-size:13px;color:var(--ink-soft)">(${aus.length})</span>`:''}</h2><div class="sub">Días que faltó, con el motivo si quedó registrado.</div>${ausHTML}</div>
-    <div class="section"><h2>Temas dictados en el grupo</h2><div class="sub">${g?`Contenidos cubiertos con ${g.nombre}.`:'Sin grupo asignado.'}</div>${temasHTML}</div>
+    <div class="section"><h2>Temas dictados en el grupo</h2><div class="sub">${g?`Contenidos cubiertos con ${esc(g.nombre)}.`:'Sin grupo asignado.'}</div>${temasHTML}</div>
     <div class="section"><h2>Observaciones</h2><div class="sub">${rol==="profesora"?'Trimestrales. Ves todas, incluidas las internas.':'Observaciones compartidas.'}</div>${obsHTML}</div>`;
   const vb=document.getElementById('vista-al'); if(vb) vb.onclick=()=>{ window._vistaAlumno=!vistaAl; try{ sessionStorage.setItem('innit_vista',window._vistaAlumno?'1':''); }catch(e){} renderFicha(alumnoId); };
 }
 
 /* ---------- GESTIÓN DE ALUMNOS ---------- */
 function bulkForm(view,render){
-  const gopts=ctx.grupos.map(g=>`<option value="${g.id}">${g.nombre}</option>`).join("");
+  const gopts=ctx.grupos.map(g=>`<option value="${g.id}">${esc(g.nombre)}</option>`).join("");
   const nopts=['<option value="">— sin nivel —</option>'].concat(NIVELES.map(n=>`<option>${n}</option>`)).join("");
   view.innerHTML=`<div class="section" style="max-width:620px">
     <h2>Cargar varios estudiantes</h2>
@@ -1377,12 +1378,12 @@ function dhRead(p){
 function mailDe(a){
   const m=a.email_acceso||a.email;
   if(!m) return '';
-  return `<span class="amail">${a.email_acceso?'🔑 ':''}${String(m).replace(/</g,'&lt;')}</span>`;
+  return `<span class="amail">${a.email_acceso?'🔑 ':''}${esc(m)}</span>`;
 }
 function listaEstudiantes(lista){
   const en=LANG==='en';
   if(!lista.length) return `<div class="empty" style="padding:10px 0">${en?'No students.':'Sin estudiantes.'}</div>`;
-  return lista.slice().sort((x,y)=>(y.activo-x.activo)||x.nombre.localeCompare(y.nombre)).map(a=>`<div class="lrow" style="grid-template-columns:minmax(0,1fr) auto"><span class="an" style="min-width:0">${a.nombre}${mailDe(a)}</span><span class="state ${a.activo?'on':'off'}">${a.activo?'activo':'baja'}</span></div>`).join('');
+  return lista.slice().sort((x,y)=>(y.activo-x.activo)||x.nombre.localeCompare(y.nombre)).map(a=>`<div class="lrow" style="grid-template-columns:minmax(0,1fr) auto"><span class="an" style="min-width:0">${esc(a.nombre)}${mailDe(a)}</span><span class="state ${a.activo?'on':'off'}">${a.activo?'activo':'baja'}</span></div>`).join('');
 }
 function viewGrupos(){
   const view=document.getElementById("view");
@@ -1399,8 +1400,8 @@ function viewGrupos(){
         <div class="alist" style="margin-bottom:14px">${emps.map(e=>{
           const hr=(ctx.staff||[]).filter(s=>s.rol==='rrhh'&&s.empresa_id===e.id);
           const nG=ctx.grupos.filter(g=>g.empresa_id===e.id).length;
-          return `<div class="lrow" style="grid-template-columns:1fr auto"><span class="an">${e.nombre} <span style="font-weight:400;color:var(--ink-soft);font-size:12.5px">· ${nG} grupo(s)</span></span><button class="btn-ghost btn-sm" data-hr="${e.id}">＋ HR</button></div>`+
-            hr.map(h=>`<div class="lrow" style="grid-template-columns:1fr auto auto;padding-left:34px;background:#FBF9F2"><span style="font-size:13px"><span class="tag tri">HR</span> ${h.nombre} · <span style="color:var(--ink-soft)">${h.email}</span></span><button class="btn-ghost btn-sm" data-hredit="${h.id}">Editar</button><button class="btn-ghost btn-sm" data-hrdel="${h.id}" style="color:var(--red)">Quitar</button></div>`).join('')+
+          return `<div class="lrow" style="grid-template-columns:1fr auto"><span class="an">${esc(e.nombre)} <span style="font-weight:400;color:var(--ink-soft);font-size:12.5px">· ${nG} grupo(s)</span></span><button class="btn-ghost btn-sm" data-hr="${e.id}">＋ HR</button></div>`+
+            hr.map(h=>`<div class="lrow" style="grid-template-columns:1fr auto auto;padding-left:34px;background:#FBF9F2"><span style="font-size:13px"><span class="tag tri">HR</span> ${esc(h.nombre)} · <span style="color:var(--ink-soft)">${esc(h.email)}</span></span><button class="btn-ghost btn-sm" data-hredit="${h.id}">Editar</button><button class="btn-ghost btn-sm" data-hrdel="${h.id}" style="color:var(--red)">Quitar</button></div>`).join('')+
             `<details class="aus-det" style="padding:0 18px 8px;margin:0;border-bottom:1px solid var(--line)"><summary>${LANG==='en'?'See students':'Ver estudiantes'} (${ctx.alumnos.filter(a=>a.empresa_id===e.id).length})</summary>${listaEstudiantes(ctx.alumnos.filter(a=>a.empresa_id===e.id))}</details>`+
             `<div data-hrform="${e.id}"></div>`;
         }).join('')}</div>
@@ -1408,8 +1409,8 @@ function viewGrupos(){
       </div>
       <div class="section">
         <h2>Grupos</h2>
-        <div class="toolbar"><select id="g-filtro" style="max-width:240px"><option value="">Todos los segmentos</option>${emps.map(e=>`<option value="${e.id}"${filtro===e.id?' selected':''}>${e.nombre}</option>`).join('')}</select><div style="flex:1"></div><button class="btn-primary btn-sm" id="g-nuevo">＋ Nuevo grupo</button></div>
-        <div class="alist">${grps.map(g=>`<div class="lrow" data-g="${g.id}" style="grid-template-columns:1fr auto auto;cursor:pointer"><span class="an">${g.nombre} <span style="font-weight:400;color:var(--ink-soft);font-size:12.5px">· ${empN(g.empresa_id)}</span></span><span style="font-size:12.5px;color:var(--ink-soft)">${fmtDH(g.dias,g.horario)}</span><span class="tag general">${g.profesora||'—'}</span></div>`).join('')||'<div class="empty" style="padding:16px">No hay grupos.</div>'}</div>
+        <div class="toolbar"><select id="g-filtro" style="max-width:240px"><option value="">Todos los segmentos</option>${emps.map(e=>`<option value="${e.id}"${filtro===e.id?' selected':''}>${esc(e.nombre)}</option>`).join('')}</select><div style="flex:1"></div><button class="btn-primary btn-sm" id="g-nuevo">＋ Nuevo grupo</button></div>
+        <div class="alist">${grps.map(g=>`<div class="lrow" data-g="${g.id}" style="grid-template-columns:1fr auto auto;cursor:pointer"><span class="an">${esc(g.nombre)} <span style="font-weight:400;color:var(--ink-soft);font-size:12.5px">· ${empN(g.empresa_id)}</span></span><span style="font-size:12.5px;color:var(--ink-soft)">${esc(fmtDH(g.dias,g.horario))}</span><span class="tag general">${esc(g.profesora||'—')}</span></div>`).join('')||'<div class="empty" style="padding:16px">No hay grupos.</div>'}</div>
       </div>`;
     document.getElementById("g-filtro").onchange=e=>{ filtro=e.target.value; render(); };
     document.getElementById("g-nuevo").onclick=()=>grupoForm(null);
@@ -1431,8 +1432,8 @@ function viewGrupos(){
     view.querySelectorAll("[data-hredit]").forEach(b=>b.onclick=()=>{
       const h=(ctx.staff||[]).find(s=>s.id===b.dataset.hredit); if(!h) return;
       const box=view.querySelector(`[data-hrform="${h.empresa_id}"]`);
-      const eopts=ctx.empresas.map(e=>`<option value="${e.id}"${e.id===h.empresa_id?' selected':''}>${e.nombre}</option>`).join('');
-      box.innerHTML=`<div style="padding:12px 18px;background:#FBF9F2;border-bottom:1px solid var(--line)"><div class="grid2"><input class="hr-n" value="${(h.nombre||'').replace(/"/g,'&quot;')}" placeholder="Nombre"><input class="hr-e" type="email" value="${h.email||''}" placeholder="Email de HR"></div><div class="field" style="margin-top:10px"><label class="lab">Segmento</label><select class="hr-emp">${eopts}</select></div><div class="idet-acts"><button class="btn-primary btn-sm" data-ok>Guardar</button><button class="btn-ghost btn-sm" data-cancel>Cancelar</button></div></div>`;
+      const eopts=ctx.empresas.map(e=>`<option value="${e.id}"${e.id===h.empresa_id?' selected':''}>${esc(e.nombre)}</option>`).join('');
+      box.innerHTML=`<div style="padding:12px 18px;background:#FBF9F2;border-bottom:1px solid var(--line)"><div class="grid2"><input class="hr-n" value="${esc(h.nombre||'')}" placeholder="Nombre"><input class="hr-e" type="email" value="${esc(h.email||'')}" placeholder="Email de HR"></div><div class="field" style="margin-top:10px"><label class="lab">Segmento</label><select class="hr-emp">${eopts}</select></div><div class="idet-acts"><button class="btn-primary btn-sm" data-ok>Guardar</button><button class="btn-ghost btn-sm" data-cancel>Cancelar</button></div></div>`;
       box.querySelector("[data-cancel]").onclick=render;
       box.querySelector("[data-ok]").onclick=async()=>{
         const nombre=box.querySelector(".hr-n").value.trim(), email=box.querySelector(".hr-e").value.trim().toLowerCase(), empresa_id=box.querySelector(".hr-emp").value;
@@ -1456,9 +1457,8 @@ function viewGrupos(){
   }
   function grupoForm(id){
     const g=id?ctx.grupoById[id]:{nombre:"",empresa_id:filtro||"",profesora:"",dias:"",horario:""};
-    const eopts=ctx.empresas.map(e=>`<option value="${e.id}"${e.id===g.empresa_id?' selected':''}>${e.nombre}</option>`).join('');
-    const popts=['<option value="">— sin asignar —</option>'].concat(profes.map(p=>`<option${p===g.profesora?' selected':''}>${p}</option>`)).join('');
-    const esc=v=>(v||'').replace(/"/g,'&quot;');
+    const eopts=ctx.empresas.map(e=>`<option value="${e.id}"${e.id===g.empresa_id?' selected':''}>${esc(e.nombre)}</option>`).join('');
+    const popts=['<option value="">— sin asignar —</option>'].concat(profes.map(p=>`<option${p===g.profesora?' selected':''}>${esc(p)}</option>`)).join('');
     view.innerHTML=`<div class="section" style="max-width:560px">
       <h2>${id?'Editar grupo':'Nuevo grupo'}</h2>
       <div class="field"><label class="lab">Nombre del grupo</label><input id="gf-n" value="${esc(g.nombre)}" placeholder="Ej: Avenga 6A, o el nombre del estudiante particular"></div>
@@ -1505,7 +1505,7 @@ function viewGestion(){
       ctx.grupos.forEach(g=>{
         const mem=ctx.alumnos.filter(a=>a.grupo_id===g.id && (!hideBajas||a.activo) && matchQ(a));
         if(!mem.length) return;
-        inner+=`<div class="alist" style="margin-bottom:14px"><div class="gh"><span class="gn">${g.nombre}</span><span class="gp">${g.profesora||'—'} · ${fmtDH(g.dias,g.horario)}</span></div>`+
+        inner+=`<div class="alist" style="margin-bottom:14px"><div class="gh"><span class="gn">${esc(g.nombre)}</span><span class="gp">${esc(g.profesora||'—')} · ${esc(fmtDH(g.dias,g.horario))}</span></div>`+
           mem.map(rowHTML).join("")+`</div>`;
       });
       if(!inner) inner='<div class="empty" style="padding:18px">Nada que mostrar.</div>';
@@ -1533,21 +1533,21 @@ function viewGestion(){
   function matchQ(a){ return !q || a.nombre.toLowerCase().includes(q.toLowerCase()) || (a.email||"").toLowerCase().includes(q.toLowerCase()) || (a.email_acceso||"").toLowerCase().includes(q.toLowerCase()); }
   function rowHTML(a){
     const g=a.grupo_id?ctx.grupoById[a.grupo_id]:null;
-    return `<div class="grow" data-id="${a.id}"><span class="an">${a.nombre}${mailDe(a)}</span><span class="ag" title="${g?g.nombre:''}">${grupoLabel(g)}</span><span class="anv">${a.nivel_sel||'—'}</span><span class="state ${a.activo?'on':'off'}">${a.activo?'activo':'baja'}</span></div>`;
+    return `<div class="grow" data-id="${a.id}"><span class="an">${esc(a.nombre)}${mailDe(a)}</span><span class="ag" title="${g?esc(g.nombre):''}">${esc(grupoLabel(g))}</span><span class="anv">${esc(a.nivel_sel||'—')}</span><span class="state ${a.activo?'on':'off'}">${a.activo?'activo':'baja'}</span></div>`;
   }
   function form(id){
     const a=id?ctx.alumnoById[id]:{nombre:"",email:"",nivel_sel:"",grupo_id:"",activo:true};
     const segIni=(a.grupo_id&&ctx.grupoById[a.grupo_id])?ctx.grupoById[a.grupo_id].empresa_id:(a.empresa_id||'');
-    const sopts=ctx.empresas.slice().sort((x,y)=>x.nombre.localeCompare(y.nombre)).map(e=>`<option value="${e.id}" ${e.id===segIni?'selected':''}>${e.nombre}</option>`).join("");
+    const sopts=ctx.empresas.slice().sort((x,y)=>x.nombre.localeCompare(y.nombre)).map(e=>`<option value="${e.id}" ${e.id===segIni?'selected':''}>${esc(e.nombre)}</option>`).join("");
     const profes=(ctx.staff||[]).filter(s=>s.rol==='profesora').map(s=>s.nombre).filter(Boolean);
     const nopts=['<option value="">— sin nivel —</option>'].concat(NIVELES.map(n=>`<option ${n===a.nivel_sel?'selected':''}>${n}</option>`)).join("");
     view.innerHTML=`
       <div class="section" style="max-width:560px">
         <h2>${id?'Editar estudiante':'Agregar estudiante'}</h2>
         <div class="sub">${id?'Cambiá lo que necesites. Si cambiás el grupo, se guarda sola una nota de "cambio de grupo".':'Completá los datos del nuevo estudiante.'}</div>
-        <div class="field"><label class="lab">Nombre</label><input id="f-nombre" value="${(a.nombre||'').replace(/"/g,'&quot;')}"></div>
-        <div class="field"><label class="lab">Email</label><input id="f-email" type="email" value="${a.email||''}"></div>
-        <div class="field"><label class="lab">Email de acceso (opcional)</label><input id="f-email-acceso" type="email" value="${a.email_acceso||''}" placeholder="Solo si no puede ingresar con el email de arriba"></div>
+        <div class="field"><label class="lab">Nombre</label><input id="f-nombre" value="${esc(a.nombre||'')}"></div>
+        <div class="field"><label class="lab">Email</label><input id="f-email" type="email" value="${esc(a.email||'')}"></div>
+        <div class="field"><label class="lab">Email de acceso (opcional)</label><input id="f-email-acceso" type="email" value="${esc(a.email_acceso||'')}" placeholder="Solo si no puede ingresar con el email de arriba"></div>
         <div class="grid2">
           <div class="field"><label class="lab">Segmento</label><select id="f-seg"><option value="">— elegí —</option>${sopts}</select></div>
           <div class="field"><label class="lab">Grupo</label><select id="f-grupo"></select></div>
@@ -1557,7 +1557,7 @@ function viewGestion(){
         </div>
         <div class="field"><label class="lab">Nivel</label><select id="f-nivel">${nopts}</select></div>
         <label class="switch" style="margin-top:4px"><input type="checkbox" id="f-activo" ${a.activo?'checked':''}> Cursa actualmente (destildá para registrar la baja)</label>
-        <div class="field" id="f-motivo-wrap" style="margin-top:12px;${a.activo?'display:none':''}"><label class="lab">Motivo de la baja</label><input id="f-motivo" value="${(a.motivo_baja||'').replace(/"/g,'&quot;')}" placeholder="Ej: dejó la empresa, cambió de horario…">
+        <div class="field" id="f-motivo-wrap" style="margin-top:12px;${a.activo?'display:none':''}"><label class="lab">Motivo de la baja</label><input id="f-motivo" value="${esc(a.motivo_baja||'')}" placeholder="Ej: dejó la empresa, cambió de horario…">
           <label class="lab" style="margin-top:10px">Fecha de baja</label><input id="f-fbaja" type="date" value="${a.fecha_baja||new Date().toISOString().slice(0,10)}">
           ${id?`<label class="switch" style="margin-top:10px"><input type="checkbox" id="f-borrar"> <span id="f-borrar-txt">Borrar la asistencia cargada después de la fecha de baja</span></label>`:''}</div>
         <div class="form-actions"><button class="btn-primary" id="save">Guardar</button><button class="btn-ghost" id="cancel">Cancelar</button><div style="flex:1"></div>${id?'<button class="btn-ghost" id="del-est" style="color:var(--red);border-color:var(--red-bg)">Eliminar estudiante</button>':''}</div><span class="msg" id="fmsg"></span>
@@ -1588,7 +1588,7 @@ function viewGestion(){
       const gs=ctx.grupos.filter(g=>g.empresa_id===sid);
       let o='<option value="">— sin grupo —</option>';
       if(esPart) o+='<option value="__new__">＋ Crear su grupo particular</option>';
-      o+=gs.map(g=>`<option value="${g.id}" ${g.id===a.grupo_id?'selected':''}>${g.nombre}</option>`).join('');
+      o+=gs.map(g=>`<option value="${g.id}" ${g.id===a.grupo_id?'selected':''}>${esc(g.nombre)}</option>`).join('');
       grpSel.innerHTML=o;
       if(esPart && !id) grpSel.value='__new__';
       syncNg();
@@ -1663,12 +1663,12 @@ function renderResumenGrupo(gid,fecha){
   const mem=ctx.alumnos.filter(a=>a.grupo_id===gid&&a.activo).sort((a,b)=>a.nombre.localeCompare(b.nombre));
   const lista=mem.map(a=>{
     const rr=ctx.asis.filter(x=>x.alumno_id===a.id);
-    return `<div class="lrow" style="grid-template-columns:1fr 70px 70px"><span class="an">${a.nombre}</span>${chip(calc(rr.filter(x=>x.fecha.slice(0,7)===ym)))}${chip(calc(rr.filter(x=>x.fecha.slice(0,4)===y)))}</div>`;
+    return `<div class="lrow" style="grid-template-columns:1fr 70px 70px"><span class="an">${esc(a.nombre)}</span>${chip(calc(rr.filter(x=>x.fecha.slice(0,7)===ym)))}${chip(calc(rr.filter(x=>x.fecha.slice(0,4)===y)))}</div>`;
   }).join('');
   const bars=aggPct(rowsG.filter(a=>a.fecha.slice(0,4)===y));
   box.innerHTML=`<div class="section">
-    <h2>Cómo viene ${g.nombre}</h2>
-    <div class="sub">${[g.profesora,fmtDH(g.dias,g.horario),g.fecha_inicio?(LANG==='en'?'Since ':'Desde ')+fmtFecha(g.fecha_inicio):''].filter(Boolean).join(' · ')}</div>
+    <h2>Cómo viene ${esc(g.nombre)}</h2>
+    <div class="sub">${esc([g.profesora,fmtDH(g.dias,g.horario),g.fecha_inicio?(LANG==='en'?'Since ':'Desde ')+fmtFecha(g.fecha_inicio):''].filter(Boolean).join(' · '))}</div>
     <div class="stat-grid" style="margin-bottom:6px">
       <div class="stat"><div class="n">${mesG.pct===null?'—':mesG.pct+'%'}</div><div class="l">Asistencia de ${mesNom}</div></div>
       <div class="stat"><div class="n">${anioG.pct===null?'—':anioG.pct+'%'}</div><div class="l">Asistencia del año</div></div>
@@ -1685,7 +1685,6 @@ function renderMailsGrupo(gid){
   const mem=ctx.alumnos.filter(a=>a.grupo_id===gid&&a.activo).sort((a,b)=>a.nombre.localeCompare(b.nombre));
   const mails=[...new Set(mem.map(a=>(a.email||a.email_acceso||'').trim()).filter(Boolean))];
   if(!mails.length){ box.innerHTML=''; return; }
-  const esc=t=>String(t||'').replace(/</g,'&lt;');
   box.innerHTML=`<details class="aus-det" style="margin:0 0 14px;border:1px solid var(--line);border-radius:10px;padding:4px 14px">
     <summary>✉ ${en?'Group emails':'Mails del grupo'} (${mails.length})</summary>
     <div style="padding:4px 0 10px">${mem.map(a=>`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid var(--line);font-size:13.5px"><span>${esc(a.nombre)}</span><span style="color:var(--ink-soft)">${esc(a.email||'—')}${a.email_acceso?` · <span title="${en?'Access email':'Email de acceso'}">🔑 ${esc(a.email_acceso)}</span>`:''}</span></div>`).join('')}
@@ -1703,7 +1702,7 @@ function viewListaAsis(){
       <h2>Cargar asistencia</h2>
       <div class="sub">Elegí grupo y fecha, marcá quién vino y guardá. A cada ausente podés ponerle la causa.</div>
       <div class="grid2">
-        <div class="field"><label class="lab">Grupo</label><select id="l-grupo"><option value="">— elegí un grupo —</option>${grupos.map(g=>`<option value="${g.id}">${g.nombre}</option>`).join("")}</select></div>
+        <div class="field"><label class="lab">Grupo</label><select id="l-grupo"><option value="">— elegí un grupo —</option>${grupos.map(g=>`<option value="${g.id}">${esc(g.nombre)}</option>`).join("")}</select></div>
         <div class="field"><label class="lab">Fecha</label><select id="l-fecha-sel"><option value="">— primero elegí un grupo —</option></select><input id="l-fecha" type="date" value="${hoy}" style="display:none">
           <a href="#" id="l-otra" style="display:none;font-size:12.5px;color:var(--ink-soft);margin-top:6px">Otra fecha (clase de recuperación)</a></div>
       </div><div id="l-mails"></div><div id="l-list"></div>
@@ -1760,7 +1759,7 @@ function viewListaAsis(){
   function rowHTML(a){
     const m=marks[a.id];
     const copts=['<option value="">causa…</option>'].concat(CAUSAS.map(c=>`<option value="${c}" ${m.nota&&causaDe(m.nota)===c?'selected':''}>${c}</option>`)).join("");
-    return `<div class="lrow asis-row${m.presente?'':' is-abs'}" data-row="${a.id}"><span class="an">${a.nombre}</span>
+    return `<div class="lrow asis-row${m.presente?'':' is-abs'}" data-row="${a.id}"><span class="an">${esc(a.nombre)}</span>
       <div class="seg" data-al="${a.id}"><button data-p="1" class="${m.presente?'active':''}">Presente</button><button data-p="0" class="${m.presente?'':'active'}">Ausente</button></div>
       <select class="l-causa" data-al="${a.id}">${copts}</select></div>`;
   }
@@ -1821,7 +1820,7 @@ function ordenarTemas(ts){ return ts.slice().sort((a,b)=>mesIdx(a.mes)-mesIdx(b.
 function viewTemas(){
   const {grupos}=ctx, view=document.getElementById("view");
   view.innerHTML=`
-    <div class="selector"><span class="eyebrow">Grupo</span><select id="tm-grupo"><option value="">— elegí un grupo —</option>${grupos.map(g=>`<option value="${g.id}">${g.nombre}${g.profesora?' · '+g.profesora:''}</option>`).join("")}</select></div>
+    <div class="selector"><span class="eyebrow">Grupo</span><select id="tm-grupo"><option value="">— elegí un grupo —</option>${grupos.map(g=>`<option value="${g.id}">${esc(g.nombre)}${g.profesora?' · '+esc(g.profesora):''}</option>`).join("")}</select></div>
     <div id="tm-body"></div>`;
   const gsel=document.getElementById("tm-grupo");
   gsel.onchange=()=>load(gsel.value);
@@ -1844,7 +1843,7 @@ function viewTemas(){
       <div class="section">
         <h2>Temas del grupo${temas&&temas.length?` <span style="font-family:Inter;font-weight:600;font-size:13px;color:var(--ink-soft)">(${temas.length})</span>`:''}</h2>
         ${(temas&&temas.length)?(()=>{ let out='', ult=null; ordenarTemas(temas).forEach(t=>{ const k=mesIdx(t.mes); if(k!==ult){ out+=`<div class="eyebrow" style="margin:18px 0 6px">${t.mes?mesLabel(t.mes):(LANG==='en'?'No month':'Sin mes')}</div>`; ult=k; }
-          out+=`<div class="obs tm-row" data-id="${t.id}" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>${(t.tema||'').replace(/</g,'&lt;')}</span><span style="display:flex;gap:6px;flex:none"><button class="btn-ghost btn-sm" data-edit="${t.id}">Editar</button><button class="btn-ghost btn-sm" data-del="${t.id}">Borrar</button></span></div>`; });
+          out+=`<div class="obs tm-row" data-id="${t.id}" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>${esc(t.tema||'')}</span><span style="display:flex;gap:6px;flex:none"><button class="btn-ghost btn-sm" data-edit="${t.id}">Editar</button><button class="btn-ghost btn-sm" data-del="${t.id}">Borrar</button></span></div>`; });
           return out; })():'<div class="empty">Todavía no hay temas cargados para este grupo.</div>'}
       </div>`;
     const inp=document.getElementById("tm-nuevo"), msg=document.getElementById("tm-msg");
@@ -1860,7 +1859,7 @@ function viewTemas(){
     body.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{ if(!await uiConfirm(LANG==='en'?'Delete this topic?':'¿Borrar este tema?')) return; await db.from("temas").delete().eq("id",b.dataset.del); toast("Tema borrado"); load(gid); });
     body.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{
       const t=temas.find(x=>String(x.id)===b.dataset.edit); const row=body.querySelector(`.tm-row[data-id="${b.dataset.edit}"]`); if(!t||!row) return;
-      row.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;align-items:center"><input class="tm-e-txt" value="${(t.tema||'').replace(/"/g,'&quot;')}" style="flex:1;min-width:180px"><select class="tm-e-mes" style="max-width:150px">${opcMeses(t.mes)}</select><button class="btn-primary btn-sm tm-e-ok">Guardar</button><button class="btn-ghost btn-sm tm-e-no">Cancelar</button></div>`;
+      row.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;align-items:center"><input class="tm-e-txt" value="${esc(t.tema||'')}" style="flex:1;min-width:180px"><select class="tm-e-mes" style="max-width:150px">${opcMeses(t.mes)}</select><button class="btn-primary btn-sm tm-e-ok">Guardar</button><button class="btn-ghost btn-sm tm-e-no">Cancelar</button></div>`;
       const inpE=row.querySelector('.tm-e-txt'); inpE.focus();
       row.querySelector('.tm-e-no').onclick=()=>load(gid);
       const guardar=async()=>{ const tema=inpE.value.trim(); if(!tema){ toast(LANG==='en'?'Write a topic':'Escribí un tema'); return; }
@@ -1878,7 +1877,7 @@ function viewObs(){
   const gruposConAl=ctx.grupos.filter(g=>ctx.alumnos.some(a=>a.grupo_id===g.id)).sort((x,y)=>(x.empresa_id===pruebasId)-(y.empresa_id===pruebasId)||x.nombre.localeCompare(y.nombre));
   const sinGrupo=ctx.alumnos.some(a=>!a.grupo_id);
   const gOpts=['<option value="">'+(en?'— choose a group —':'— elegí un grupo —')+'</option>']
-    .concat(gruposConAl.map(g=>`<option value="${g.id}">${g.nombre}${g.profesora?' · '+g.profesora:''}</option>`))
+    .concat(gruposConAl.map(g=>`<option value="${g.id}">${esc(g.nombre)}${g.profesora?' · '+esc(g.profesora):''}</option>`))
     .concat(sinGrupo?['<option value="__sin__">'+(en?'No group':'Sin grupo')+'</option>']:[]).join('');
   view.innerHTML=`<div class="selector"><span class="eyebrow">Grupo</span><select id="o-gr">${gOpts}</select>
     <span class="eyebrow">Estudiante</span><select id="o-al" disabled><option>${en?'— choose a group first —':'— primero elegí un grupo —'}</option></select></div><div id="o-body"></div>`;
@@ -1888,7 +1887,7 @@ function viewObs(){
     if(!gid){ alSel.disabled=true; alSel.innerHTML=`<option>${en?'— choose a group first —':'— primero elegí un grupo —'}</option>`; document.getElementById("o-body").innerHTML=`<div class="empty">${en?'Choose a group to see its students.':'Elegí un grupo para ver sus estudiantes.'}</div>`; return; }
     const mem=ctx.alumnos.filter(a=>gid==='__sin__'?!a.grupo_id:a.grupo_id===gid).sort((x,y)=>(y.activo-x.activo)||x.nombre.localeCompare(y.nombre));
     alSel.disabled=false;
-    alSel.innerHTML=mem.map(a=>`<option value="${a.id}">${a.nombre}${a.activo?'':' · baja'}</option>`).join('');
+    alSel.innerHTML=mem.map(a=>`<option value="${a.id}">${esc(a.nombre)}${a.activo?'':' · baja'}</option>`).join('');
     if(keep&&mem.some(a=>a.id===keep)) alSel.value=keep;
     try{ sessionStorage.setItem('innit_obs_a',alSel.value); }catch(e){}
     load(alSel.value);
@@ -1898,7 +1897,7 @@ function viewObs(){
   const _g=sessionStorage.getItem('innit_obs_g');
   if(_g&&[...grSel.options].some(o=>o.value===_g)){ grSel.value=_g; fillAl(sessionStorage.getItem('innit_obs_a')); } else fillAl();
   function obsItem(o){
-    return `<div class="obs"><div class="obs-head"><span class="obs-date">${fmtFecha(o.fecha)}</span>${o.trimestre?`<span class="tag tri">${o.trimestre}</span>`:''}${tipoTag(o)}<span class="tag ${o.compartida?'cambio':'interna'}">${o.compartida?'compartida':'interna'}</span><div style="flex:1"></div>${o.tipo==='devolucion'?'':`<button class="btn-ghost btn-sm" data-edit="${o.id}">Editar</button>`}<button class="btn-ghost btn-sm" data-del="${o.id}">Borrar</button></div><div class="obs-body">${o.texto}</div>${pdfBtn(o)}</div>`;
+    return `<div class="obs"><div class="obs-head"><span class="obs-date">${fmtFecha(o.fecha)}</span>${o.trimestre?`<span class="tag tri">${esc(o.trimestre)}</span>`:''}${tipoTag(o)}<span class="tag ${o.compartida?'cambio':'interna'}">${o.compartida?'compartida':'interna'}</span><div style="flex:1"></div>${o.tipo==='devolucion'?'':`<button class="btn-ghost btn-sm" data-edit="${o.id}">Editar</button>`}<button class="btn-ghost btn-sm" data-del="${o.id}">Borrar</button></div><div class="obs-body">${esc(o.texto)}</div>${pdfBtn(o)}</div>`;
   }
   async function load(alId, editId){
     const body=document.getElementById("o-body"); body.innerHTML='<div class="empty">Cargando…</div>';
@@ -1913,7 +1912,7 @@ function viewObs(){
           <div class="field"><label class="lab">Tipo</label><select id="o-tipo">${TIPOS_OBS.map(t=>`<option value="${t[0]}"${(e?e.tipo:'trimestral')===t[0]?' selected':''}>${t[1]}</option>`).join('')}</select></div>
           <div class="field" id="o-tri-wrap"><label class="lab" id="o-tri-lab">Trimestre</label><select id="o-tri">${tri.map(t=>`<option value="${t}"${e&&(e.trimestre||'')===t?' selected':''}>${t||'— sin trimestre —'}</option>`).join('')}</select></div>
         </div>
-        <div class="field"><label class="lab">Texto</label><textarea id="o-texto" placeholder="Escribí la observación…">${e?e.texto.replace(/</g,'&lt;'):''}</textarea></div>
+        <div class="field"><label class="lab">Texto</label><textarea id="o-texto" placeholder="Escribí la observación…">${e?esc(e.texto):''}</textarea></div>
         <label class="switch" id="o-comp-wrap"><input type="checkbox" id="o-comp"${e&&e.compartida?' checked':''}> Compartida — la ven el estudiante y RRHH. Sin tildar queda interna (solo profesoras).</label><div id="o-int-note" style="display:none;font-size:13px;color:var(--ink-soft)">🔒 Este tipo siempre es interno: solo lo ven las profesoras.</div>
         <div class="form-actions"><button class="btn-primary" id="o-save">${e?'Guardar cambios':'Guardar observación'}</button>${e?'<button class="btn-ghost" id="o-cancel">Cancelar</button>':''}<span class="msg" id="o-msg" style="margin:0"></span></div>
       </div>
@@ -2022,7 +2021,7 @@ function viewReportes(){
       if(scope==="grupo"){
         const mem=ctx.alumnos.filter(a=>a.grupo_id===id).sort((a,b)=>a.nombre.localeCompare(b.nombre));
         extra=`<div style="margin-top:24px"><div class="eyebrow" style="margin-bottom:10px">Asistencia por estudiante del grupo (${mem.length})</div>`+
-          (mem.length?'<div class="alist">'+mem.map(a=>{const rr=ctx.asis.filter(x=>x.alumno_id===a.id);const t=rr.length,p=rr.filter(x=>x.presente).length,pc=t?Math.round(p/t*100):0;return `<div class="lrow"><span class="an">${a.nombre}${a.activo?'':' · baja'}</span><span class="anv" style="font-size:12px;color:var(--ink-soft)">${p}/${t} clases</span><span class="state ${pc>=ASIS_VERDE?'on':'off'}">${t?pc+'%':'sin datos'}</span></div>`;}).join('')+'</div>':'<div class="empty">Este grupo no tiene estudiantes.</div>')+'</div>';
+          (mem.length?'<div class="alist">'+mem.map(a=>{const rr=ctx.asis.filter(x=>x.alumno_id===a.id);const t=rr.length,p=rr.filter(x=>x.presente).length,pc=t?Math.round(p/t*100):0;return `<div class="lrow"><span class="an">${esc(a.nombre)}${a.activo?'':' · baja'}</span><span class="anv" style="font-size:12px;color:var(--ink-soft)">${p}/${t} clases</span><span class="state ${pc>=ASIS_VERDE?'on':'off'}">${t?pc+'%':'sin datos'}</span></div>`;}).join('')+'</div>':'<div class="empty">Este grupo no tiene estudiantes.</div>')+'</div>';
       }
       document.getElementById("extra").innerHTML=extra;
     } else {

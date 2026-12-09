@@ -1254,9 +1254,16 @@ async function renderFicha(alumnoId){
   const g=al.grupo_id?grupoById[al.grupo_id]:null;
   const empresa=(ctx.empresas.find(e=>e.id===al.empresa_id)||{}).nombre||"—";
   const rows=asis.filter(a=>a.alumno_id===al.id);
-  const total=rows.length, pres=rows.filter(a=>a.presente).length, pct=total?Math.round(pres/total*100):0;
-  const buckets=aggPct(rows);
-  const bars=buckets.length?barsPct(buckets):'<div class="empty">Sin asistencia cargada.</div>';
+  // Vista de estudiante: la asistencia se muestra del año en curso (o del último año con clases, p. ej. en enero)
+  const esAl=rol==='alumno', _en=LANG==='en';
+  const _anioAct=String(new Date().getFullYear()), _mesAct=new Date().toISOString().slice(0,7);
+  const _anio=esAl?(rows.some(r=>r.fecha.startsWith(_anioAct))?_anioAct:(rows.map(r=>r.fecha.slice(0,4)).sort().pop()||_anioAct)):null;
+  const rowsP=esAl?rows.filter(r=>r.fecha.startsWith(_anio)):rows;
+  const total=rowsP.length, pres=rowsP.filter(a=>a.presente).length, pct=total?Math.round(pres/total*100):0;
+  const buckets=aggPct(rowsP);
+  const _enCurso=esAl&&buckets.length&&rowsP.some(r=>r.fecha.startsWith(_mesAct));
+  if(_enCurso) buckets[buckets.length-1].lab+='*';
+  const bars=buckets.length?barsPct(buckets)+(_enCurso?`<div class="asis-min" style="margin-top:6px">* ${_en?'Current month: the percentage is completed at the end of the month.':'Mes en curso: el porcentaje se completa a fin de mes.'}</div>`:''):'<div class="empty">Sin asistencia cargada.</div>';
   const _hoy=new Date().toISOString().slice(0,7);
   const _ms=[...new Set(rows.map(r=>r.fecha.slice(0,7)))].filter(m=>m<=_hoy).sort(), _ym=_ms[_ms.length-1]||'';
   const _mr=rows.filter(r=>r.fecha.slice(0,7)===_ym), _mesPct=_mr.length?Math.round(_mr.filter(r=>r.presente).length/_mr.length*100):null;
@@ -1268,10 +1275,11 @@ async function renderFicha(alumnoId){
     let cls,txt;
     if(_mesPct>=80){ cls='ok'; txt=yo?(en?`Great job! Your attendance in ${_mesLargo} is ${_mesPct}%. Keep it up!`:`¡Excelente! Tu asistencia de ${_mesLargo} es de ${_mesPct}%. ¡Seguí así!`):(en?`Attendance in ${_mesLargo}: ${_mesPct}%. Excellent.`:`Asistencia de ${_mesLargo}: ${_mesPct}%. Excelente.`); }
     else if(_mesPct>=70){ cls='warn'; txt=yo?(en?`Your attendance in ${_mesLargo} is ${_mesPct}%. You're above the minimum. Try not to miss the next classes.`:`Tu asistencia de ${_mesLargo} es de ${_mesPct}%. Estás por encima del mínimo. Tratá de no faltar a las próximas clases.`):(en?`Attendance in ${_mesLargo}: ${_mesPct}%. Above the minimum.`:`Asistencia de ${_mesLargo}: ${_mesPct}%. Por encima del mínimo.`); }
+    else if(yo&&_ym===_mesAct){ cls='warn'; txt=en?`So far in ${_mesLargo} your attendance is ${_mesPct}%. There are still classes left this month to reach the required ${ASIS_MIN}% — try not to miss them!`:`En lo que va de ${_mesLargo} llevás ${_mesPct}% de asistencia. Todavía quedan clases este mes para llegar al ${ASIS_MIN}% requerido. ¡Tratá de no faltar!`; }
     else { cls='low'; txt=yo?(en?`Your attendance in ${_mesLargo} is ${_mesPct}%, below the required ${ASIS_MIN}%. There's still time to catch up! If you need to rearrange your schedule, contact us.`:`Tu asistencia de ${_mesLargo} es de ${_mesPct}%, por debajo del ${ASIS_MIN}% requerido. ¡Todavía estás a tiempo de ponerte al día! Si necesitás reorganizar tus horarios, contactanos.`):(en?`Attendance in ${_mesLargo}: ${_mesPct}%. Below the required ${ASIS_MIN}%.`:`Asistencia de ${_mesLargo}: ${_mesPct}%. Por debajo del ${ASIS_MIN}% requerido.`); }
     _msgAsis=`<div class="asis-msg asis-msg-${cls}" data-noi18n="1">${txt}</div>`;
   }
-  const aus=rows.filter(a=>!a.presente).sort((x,y)=>y.fecha.localeCompare(x.fecha));
+  const aus=rowsP.filter(a=>!a.presente).sort((x,y)=>y.fecha.localeCompare(x.fecha));
   const _ausBy={}; aus.forEach(a=>{const c=causaDe(a.nota); _ausBy[c]=(_ausBy[c]||0)+1;});
   const _ausRes=Object.entries(_ausBy).sort((x,y)=>y[1]-x[1]).map(([c,n])=>`<span class="cause-chip">${causaLab(c)}: ${n}</span>`).join('');
   const ausHTML=total===0?'<div class="empty">Sin asistencia cargada.</div>':aus.length===0?'<div class="empty">Asistencia perfecta en el período. 🎉</div>':
@@ -1281,32 +1289,43 @@ async function renderFicha(alumnoId){
   const temasHTML=misTemas.length?`<div class="chips">${ordenarTemas(misTemas).map(t=>`<span class="chip">${esc(t.tema)}${t.mes?` <span style="color:var(--ink-soft)">· ${mesLabel(t.mes)}</span>`:''}</span>`).join("")}</div>`:'<div class="empty">Todavía no hay temas cargados para este grupo.</div>';
   const {data:obs}=await db.from("observaciones").select("id, fecha, tipo, texto, compartida, trimestre, archivo").eq("alumno_id",al.id).order("fecha",{ascending:false});
   const tagCls=t=>t==="examen"?"examen":t==="cambio de grupo"?"cambio":"general";
-  const obsV=(vistaAl?(obs||[]).filter(o=>o.compartida):(obs||[])).filter(o=>!(rol==='rrhh'&&o.tipo==='devolucion'));
-  const _devNueva=(rol==='alumno')?(obs||[]).find(o=>o.tipo==='devolucion'&&o.archivo&&(Date.now()-new Date(o.fecha+'T00:00:00'))<14*864e5):null;
+  // En la vista de estudiante las devoluciones van en su propia sección ("Mis devoluciones"), no mezcladas con las observaciones
+  const obsV=(vistaAl?(obs||[]).filter(o=>o.compartida):(obs||[])).filter(o=>!(rol==='rrhh'&&o.tipo==='devolucion')).filter(o=>!(esAl&&o.tipo==='devolucion'));
+  const _devs=esAl?(obs||[]).filter(o=>o.tipo==='devolucion'&&o.compartida):[];
+  const _esNueva=o=>(Date.now()-new Date(o.fecha+'T00:00:00'))<14*864e5;
+  const devsHTML=!esAl?'':`<div class="section"><h2>📄 ${_en?'My feedback':'Mis devoluciones'}</h2><div class="sub">${_en?"Your teacher's feedback on your progress.":'Las devoluciones de tu profesora sobre tu progreso.'}</div>`+
+    (_devs.length?_devs.map(o=>`<div class="obs"><div class="obs-head"><span class="obs-date">${fmtFecha(o.fecha)}</span>${o.trimestre?`<span class="tag tri">${esc(o.trimestre)}</span>`:''}${_esNueva(o)?`<span class="tag cambio">${_en?'New':'Nueva'}</span>`:''}</div>${o.texto?`<div class="obs-body">${esc(o.texto)}</div>`:''}${o.archivo?`<button class="btn-primary btn-sm" style="margin-top:8px" data-pdf="${esc(o.archivo)}">📄 ${_en?'Open feedback':'Abrir devolución'}</button>`:''}</div>`).join('')
+      :`<div class="empty">${_en?"You don't have any feedback yet. When your teacher uploads one, it will show up here.":'Todavía no tenés devoluciones. Cuando tu profesora cargue una, va a aparecer acá.'}</div>`)+`</div>`;
+  // Bienvenida: la ve el estudiante una sola vez (en "Vista de estudiante" la profe la ve siempre, como vista previa)
+  let _bvVisto=false; try{ _bvVisto=!!localStorage.getItem('innit_bienvenida_'+al.id); }catch(e){}
+  const _primer=(al.nombre||'').trim().split(' ')[0];
+  const bienvenidaHTML=(esAl&&(vistaAl||!_bvVisto))?`<div class="asis-msg asis-msg-ok" id="bienvenida" data-noi18n="1" style="margin:0 0 14px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap"><div>👋 <b>${_en?'Hi':'¡Hola'}${_primer?', '+esc(_primer):''}!</b> ${_en?'This is your Innit record. Here you will find <b>your feedback</b>, <b>your attendance for the year</b> and the topics we cover in class.':'Esta es tu ficha en Innit. Acá vas a encontrar <b>tus devoluciones</b>, <b>tu asistencia del año</b> y los temas que vemos en clase.'}</div><button class="btn-ghost btn-sm" id="bienvenida-x">${_en?'Got it':'Entendido'}</button></div>`:'';
   const obsHTML=(obsV&&obsV.length)?obsV.map(o=>`<div class="obs"><div class="obs-head"><span class="obs-date">${fmtFecha(o.fecha)}</span>${o.trimestre?`<span class="tag tri">${esc(o.trimestre)}</span>`:''}${tipoTag(o)}${(rol==="profesora"&&!o.compartida)?'<span class="tag interna">interna</span>':''}</div><div class="obs-body">${esc(o.texto)}</div>${pdfBtn(o)}</div>`).join(""):'<div class="empty">Sin observaciones visibles.</div>';
   const horario=g?(fmtDH(g.dias,g.horario)||"—"):"—";
   const vistaBtn=ctx.rol==='profesora'?`<button class="btn-ghost btn-sm" id="vista-al">${vistaAl?'Volver a vista de profe':'👁 Vista de estudiante'}</button>`:'';
-  cont.innerHTML=(vistaAl?`<div class="mail-aviso" style="max-width:none;margin:0 0 14px">${LANG==='en'?`👁 You're seeing this record as <b>${esc(al.nombre)}</b> sees it. Internal notes are hidden.`:`👁 Estás viendo la ficha tal como la ve <b>${esc(al.nombre)}</b>. Las notas internas no aparecen.`}</div>`:'')+`
+  cont.innerHTML=(vistaAl?`<div class="mail-aviso" style="max-width:none;margin:0 0 14px">${LANG==='en'?`👁 You're seeing this record as <b>${esc(al.nombre)}</b> sees it. Internal notes are hidden.`:`👁 Estás viendo la ficha tal como la ve <b>${esc(al.nombre)}</b>. Las notas internas no aparecen.`}</div>`:'')+bienvenidaHTML+`
     <div class="hero"><div class="hero-band"></div><div class="hero-body">
       <div class="hero-top"><div><div class="eyebrow">Ficha de estudiante</div><h1 class="name"><span class="hl">${esc(al.nombre)}</span></h1></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">${vistaBtn}${(rol==='profesora'&&al.email)?`<a class="btn-ghost btn-sm" style="text-decoration:none" href="/plataforma/practica/?alumno=${encodeURIComponent(al.email)}">Practice Corner</a>`:''}${al.nivel_sel?`<div class="level-badge">${esc(al.nivel_sel)}</div>`:''}${al.activo?'':'<div class="baja-badge">Baja</div>'}</div></div>
       <div class="meta">
-        <div><div class="k">Empresa</div><div class="v">${empresa}</div></div>
+        <div><div class="k">Empresa</div><div class="v">${esc(empresa)}</div></div>
         <div><div class="k">Grupo</div><div class="v">${g?esc(g.nombre):"—"}</div></div>
         <div><div class="k">Profesora</div><div class="v">${g&&g.profesora?esc(g.profesora):"—"}</div></div>
-        <div><div class="k">Horario</div><div class="v">${horario}</div></div>
+        <div><div class="k">Horario</div><div class="v">${esc(horario)}</div></div>
         ${al.email?`<div><div class="k">Email</div><div class="v" style="font-weight:500;font-size:14px">${esc(al.email)}</div></div>`:''}
         ${al.email_acceso?`<div><div class="k">Email de acceso</div><div class="v" style="font-weight:500;font-size:14px">${esc(al.email_acceso)}</div></div>`:''}
         ${g&&g.fecha_inicio?`<div><div class="k">Inicio del curso</div><div class="v">${fmtFecha(g.fecha_inicio)}</div></div>`:''}
         ${(!al.activo&&(al.motivo_baja||al.fecha_baja))?`<div><div class="k">Baja</div><div class="v" style="color:var(--red)">${esc([al.fecha_baja?fmtFecha(al.fecha_baja):'',al.motivo_baja||''].filter(Boolean).join(' · '))}</div></div>`:''}
       </div></div></div>
-    ${_devNueva?`<div class="mail-aviso" style="max-width:none;margin:0 0 14px">📄 <b>${LANG==='en'?'You have new feedback!':'¡Tenés una devolución nueva!'}</b> ${esc(_devNueva.texto)} <button class="btn-primary btn-sm" style="margin-left:8px" data-pdf="${esc(_devNueva.archivo)}">${LANG==='en'?'Open':'Abrir'}</button></div>`:''}
+    ${devsHTML}
     ${avisoFeriados(g)}
-    <div class="tile"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><div class="big">${pct}<small>%</small></div><div class="lab">Asistencia · ${pres} de ${total} clases</div></div>${_mesPct===null?'':`<div style="text-align:right"><span class="state ${_mesPct>=ASIS_VERDE?'on':'off'}" style="font-size:13px;padding:5px 12px">${_mesPct}% ${_mesNom}</span></div>`}</div>
+    <div class="tile"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><div class="big">${pct}<small>%</small></div><div class="lab">${esAl?`Asistencia ${_anio}`:'Asistencia'} · ${pres} de ${total} clases</div></div>${_mesPct===null?'':`<div style="text-align:right"><span class="state ${_mesPct>=ASIS_VERDE?'on':'off'}" style="font-size:13px;padding:5px 12px">${_mesPct}% ${_mesNom}${(esAl&&_ym===_mesAct)?(_en?' · in progress':' · en curso'):''}</span></div>`}</div>
     ${_msgAsis}<div class="asis-min">📌 Asistencia mínima requerida: <b>${ASIS_MIN}% mensual</b></div>${bars}</div>
     <div class="section"><h2>Ausencias${aus.length?` <span style="font-family:Inter;font-weight:600;font-size:13px;color:var(--ink-soft)">(${aus.length})</span>`:''}</h2><div class="sub">Días que faltó, con el motivo si quedó registrado.</div>${ausHTML}</div>
     <div class="section"><h2>Temas dictados en el grupo</h2><div class="sub">${g?`Contenidos cubiertos con ${esc(g.nombre)}.`:'Sin grupo asignado.'}</div>${temasHTML}</div>
     <div class="section"><h2>Observaciones</h2><div class="sub">${rol==="profesora"?'Trimestrales. Ves todas, incluidas las internas.':'Observaciones compartidas.'}</div>${obsHTML}</div>`;
+  const bvx=document.getElementById('bienvenida-x');
+  if(bvx) bvx.onclick=()=>{ if(!vistaAl){ try{ localStorage.setItem('innit_bienvenida_'+al.id,'1'); }catch(e){} } const b=document.getElementById('bienvenida'); if(b) b.remove(); };
   const vb=document.getElementById('vista-al'); if(vb) vb.onclick=()=>{ window._vistaAlumno=!vistaAl; try{ sessionStorage.setItem('innit_vista',window._vistaAlumno?'1':''); }catch(e){} renderFicha(alumnoId); };
 }
 

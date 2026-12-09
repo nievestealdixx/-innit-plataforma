@@ -1167,7 +1167,9 @@ async function viewHome(segArg){
       <div class="stat"><div class="n">${grupos.length}</div><div class="l">Grupos</div></div>
     </div>`}
     ${ctx.rol==='profesora'?'<div id="h-inas" data-home="1"></div>':''}${esProf?segsHTML:chartsHTML}`+(ctx.rol==='profesora'?`
-    <div class="section"><h2>Copia de seguridad</h2><div class="sub">Descargá toda la base (estudiantes, asistencia, observaciones, temas, grupos) en un Excel. Guardala en tu Drive cada tanto — es tu red de seguridad.</div><button class="btn-primary" id="h-backup">⬇ Descargar backup completo</button></div>`:'');
+    ${(()=>{ let u=0; try{ u=+localStorage.getItem('innit_ult_backup')||0; }catch(e){} const d=u?Math.floor((Date.now()-u)/864e5):null, viejo=d===null||d>=7;
+      const txt=d===null?'Todavía no descargaste ningún backup desde esta computadora.':d===0?'Último backup: hoy ✓':`Último backup: hace ${d} día${d===1?'':'s'}${viejo?' — ¡toca hacer uno nuevo!':''}`;
+      return `<div class="section"${viejo?' style="border-left:4px solid var(--orange)"':''}><h2>Copia de seguridad</h2><div class="sub">Descargá toda la base en un Excel y guardala en tu Drive una vez por semana — es tu red de seguridad.</div><div id="h-bk-ult" style="font-size:13px;margin:0 0 12px;color:${viejo?'var(--orange)':'var(--green)'}">${txt}</div><button class="btn-primary" id="h-backup">⬇ Descargar backup completo</button></div>`; })()}`:'');
   if(esProf) renderPendientes(document.getElementById("h-pend"),true,false);
   if(ctx.rol==='profesora') renderInasistencias(document.getElementById("h-inas"));
   if(esProf){ db.from("consultas").select("id",{count:"exact",head:true}).eq("atendida",false).then(r=>{
@@ -1180,7 +1182,8 @@ async function viewHome(segArg){
   if(irSeg) irSeg.onclick=()=>goTo(ctx.rol==='profesora'?'gestionar':'consultar','seguimiento');
   const bkBtn=document.getElementById("h-backup");
   if(bkBtn) bkBtn.onclick=async()=>{
-    toast("Preparando backup…");
+    toast("Preparando backup…"); bkBtn.disabled=true; const bkTxt=bkBtn.textContent; bkBtn.textContent="Preparando…";
+    try{
     const obs=await fetchAllObs();
     const eN=id=>(ctx.empresas.find(e=>e.id===id)||{}).nombre||'';
     const gN=id=>id&&ctx.grupoById[id]?ctx.grupoById[id].nombre:'';
@@ -1195,8 +1198,39 @@ async function viewHome(segArg){
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(obsR), "Observaciones");
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(temR), "Temas");
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(grpR), "Grupos");
+    // Copia "cruda": cada tabla completa, con todas sus columnas e ids, para poder restaurar la base si hiciera falta
+    async function bajarCrudo(t,orden){
+      const all=[];
+      for(let from=0;;from+=1000){
+        let q=db.from(t).select("*"); orden.forEach(c=>{ q=q.order(c); });
+        const {data,error}=await q.range(from,from+999);
+        if(error) return null;
+        if(!data||!data.length) break;
+        all.push(...data); if(data.length<1000) break;
+      }
+      return all;
+    }
+    const TABLAS=["alumnos","grupos","empresas","staff","asistencia","observaciones","temas","seguimiento_inasistencias","clases_sin_dictar","consultas"];
+    const fallidas=[];
+    for(const t of TABLAS){
+      let rows=null;
+      for(const o of [["id"],["fecha","alumno_id"],["grupo_id","fecha"],["alumno_id"],[]]){ rows=await bajarCrudo(t,o); if(rows) break; }
+      if(!rows){ fallidas.push(t); continue; }
+      const plano=rows.map(r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,v!==null&&typeof v==='object'?JSON.stringify(v):v])));
+      XLSX.utils.book_append_sheet(wb, plano.length?XLSX.utils.json_to_sheet(plano):XLSX.utils.aoa_to_sheet([["(tabla vacía)"]]), ("tabla_"+t).slice(0,31));
+    }
+    const info=[["Backup de Innit"],["Fecha",new Date().toLocaleString('es-AR')],["Descargado por",ctx.email],[],
+      ["Las primeras hojas son para leer. Las hojas 'tabla_…' son la copia exacta de la base, para restaurar si hiciera falta."],
+      ["Los PDF de devoluciones no van en este Excel: están en Supabase → Storage → devoluciones."]];
+    if(fallidas.length) info.push([],["⚠ No se pudieron copiar estas tablas:",fallidas.join(", ")]);
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(info), "Info");
     XLSX.writeFile(wb, `innit_backup_${new Date().toISOString().slice(0,10)}.xlsx`);
-    toast("Backup descargado ✓");
+    try{ localStorage.setItem('innit_ult_backup',String(Date.now())); }catch(e){}
+    const ult=document.getElementById("h-bk-ult"); if(ult){ ult.textContent='Último backup: hoy ✓'; ult.style.color='var(--green)'; }
+    const sec=bkBtn.closest('.section'); if(sec) sec.style.borderLeft='';
+    toast(fallidas.length?"Backup descargado, pero faltaron: "+fallidas.join(", "):"Backup descargado ✓");
+    }catch(e){ toast("No se pudo armar el backup: "+((e&&e.message)||e)); }
+    finally{ bkBtn.disabled=false; bkBtn.textContent=bkTxt; }
   };
 }
 

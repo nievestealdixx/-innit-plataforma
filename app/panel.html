@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel · Innit Practice</title>
+<link rel="icon" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .wrap{max-width:900px}
+  .ptabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+  .ptabs button{border-radius:999px;padding:9px 16px;font-weight:800;background:#fff;border:1.5px solid var(--line)}
+  .ptabs button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+  .item{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0}
+  .item.pending{border-left:5px solid var(--amber)}
+  .meta{font-size:.85rem;color:var(--muted)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:700px){.two{grid-template-columns:1fr}}
+  .two pre{white-space:pre-wrap;font-family:inherit;background:var(--cream);border-radius:12px;padding:10px 12px;margin:6px 0;font-size:.98rem}
+  table{width:100%;border-collapse:collapse;font-size:.95rem}
+  td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  code{background:var(--teal-s);color:var(--teal-d);padding:2px 8px;border-radius:8px;font-weight:800}
+  label.f{display:block;font-weight:800;font-size:.9rem;margin:12px 0 4px}
+  label.f small{font-weight:600;color:var(--muted)}
+  select,input.text,textarea{font-size:1rem}
+  select{border:2px solid var(--line);border-radius:12px;padding:10px;background:#fff;width:100%}
+  textarea.sm{min-height:90px}
+  .badge{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--coral);color:#fff;font-size:.78rem;padding:0 6px;margin-left:4px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="config.js"></script>
+<script src="content/sounds.js"></script>
+<script src="content/a2-private.js"></script>
+<script src="content/teacher-c1.js"></script>
+<script src="content/videos.js"></script>
+<script src="report.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>

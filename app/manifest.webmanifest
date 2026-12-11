@@ -1,6 +1,6 @@
 {
-  "name": "Innit Practice",
-  "short_name": "Practice",
+  "name": "Innit Daily",
+  "short_name": "Innit Daily",
   "description": "Your English practice between classes.",
   "start_url": "./",
   "scope": "./",

@@ -1,5 +1,5 @@
 /* Offline support. Change VERSION each time you upload new files, so phones get the update. */
-const VERSION = 'innit-practice-v3';
+const VERSION = 'innit-practice-v5';
 const SHELL = ['./', 'index.html', 'styles.css', 'report.js', 'app.js', 'config.js', 'manifest.webmanifest',
   'content/sounds.js', 'content/a2-private.js', 'content/teacher-c1.js', 'content/videos.js', 'content/variants.js', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });

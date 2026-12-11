@@ -354,6 +354,7 @@ function recorder(opts = {}) {
 async function sendRecording(itemKey, prompt, blob) {
   if (!blob) return false;
   if (DEMO) { await new Promise(r => setTimeout(r, 400)); return true; }
+  if (isDemoSession(S.code, S)) { purgeDemo(); location.reload(); return false; }
   const type = (blob.type || 'audio/webm').split(';')[0];
   const ext = type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm';
   const path = S.id + '/' + Date.now() + '-' + itemKey.replace(/[^a-z0-9]+/gi, '-').slice(0, 60) + '.' + ext;
@@ -1106,7 +1107,7 @@ function renderHome() {
   const newNotes = (S.notes || []).filter(n => n.note && !S.d.seenNotes.includes(n.key + '|' + n.at));
   const tile = (ic, bg, title, sub, fn, badge) => h('button', { class: 'tile', onclick: fn }, h('span', { class: 'ic', style: 'background:' + bg }, ic), h('b', null, title), h('small', null, sub), badge ? h('span', { class: 'badge pill ' + (badge.c || '') }, badge.t) : null);
   fillEl(app, 
-    h('header', { class: 'top' }, h('div', { class: 'in' }, h('div', { class: 'brand' }, h('span', { class: 'dot' }), 'Practice'), h('span', { class: 'spacer' }),
+    h('header', { class: 'top' }, h('div', { class: 'in' }, h('div', { class: 'brand' }, h('span', { class: 'dot' }), 'Innit Daily'), h('span', { class: 'spacer' }),
       h('button', { class: 'iconbtn', 'aria-label': 'Settings', onclick: openSettings }, '⚙︎'))),
     h('main', { class: 'wrap' },
       h('div', { class: 'hello' }, h('h1', null, greeting()), h('p', { class: 'muted', style: 'margin:0' }, C.levelLabel || '')),
@@ -1210,6 +1211,7 @@ function renderLogin(err) {
   async function go(codeArg) {
     const code = (typeof codeArg === 'string' ? codeArg : input.value).trim().toLowerCase();
     if (!code) { msg.textContent = 'Write your code.'; return; }
+    if (!DEMO && /^demo-/.test(code)) { msg.textContent = 'That code doesn\'t work. Check it and try again.'; return; }
     btn.disabled = true; btn.textContent = 'Checking…';
     try {
       const r = await serverLogin(code);
@@ -1217,12 +1219,12 @@ function renderLogin(err) {
       applySession(code, r); renderHome();
     } catch (e) {
       const cached = localStorage.getItem('innit:session:' + code);
-      if (cached) { applySession(code, JSON.parse(cached)); renderHome(); toast('Offline: your progress syncs when you\'re back online.', 3500); return; }
+      if (cached && (DEMO || !isDemoSession(code, JSON.parse(cached)))) { applySession(code, JSON.parse(cached)); renderHome(); toast('Offline: your progress syncs when you\'re back online.', 3500); return; }
       msg.textContent = 'No connection. Try again in a moment.'; btn.disabled = false; btn.textContent = 'Enter';
     }
   }
   $('#app').replaceChildren(h('div', { class: 'login' }, h('div', { class: 'card' },
-    h('div', { class: 'brand', style: 'justify-content:center;margin-bottom:10px' }, h('span', { class: 'dot' }), 'Practice'),
+    h('div', { class: 'brand', style: 'justify-content:center;margin-bottom:10px' }, h('span', { class: 'dot' }), 'Innit Daily'),
     h('h1', { style: 'text-align:center' }, 'Hi!'),
     h('p', { class: 'muted', style: 'text-align:center' }, 'Write the code your teacher gave you.'),
     input, msg, btn,
@@ -1233,13 +1235,23 @@ function renderLogin(err) {
 }
 
 /* ---------------- boot ---------------- */
+/* Once the app is connected, sessions left over from the demo codes are wiped, so nothing goes to the server as "demo-…". */
+const isDemoSession = (code, r) => /^demo-/.test(code || '') || /^demo-/.test((r && r.id) || '');
+function purgeDemo() {
+  if (DEMO) return;
+  try {
+    if (/^demo-/.test(localStorage.getItem('innit:code') || '')) localStorage.removeItem('innit:code');
+    Object.keys(localStorage).filter(k => /^innit:(session|data):demo-/.test(k)).forEach(k => localStorage.removeItem(k));
+  } catch (e) {}
+}
 async function boot() {
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  purgeDemo();
   const code = localStorage.getItem('innit:code');
   if (!code) return renderLogin();
   const cached = localStorage.getItem('innit:session:' + code);
   if (cached) {
-    try { applySession(code, JSON.parse(cached)); renderHome(); if (!DEMO) refreshFromServer(); sync(); return; } catch (e) {}
+    try { const r = JSON.parse(cached); if (DEMO || !isDemoSession(code, r)) { applySession(code, r); renderHome(); if (!DEMO) refreshFromServer(); sync(); return; } } catch (e) {}
   }
   try { const r = await serverLogin(code); if (r) { applySession(code, r); renderHome(); return; } } catch (e) {}
   renderLogin();

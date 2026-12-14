@@ -594,9 +594,15 @@ async function traerTodo(tabla, cols, orden){
   return all;
 }
 async function loadData(){
+  // Fecha de cierre: si todavía no se corrió el SQL en Supabase, la plataforma sigue andando igual que antes.
+  if(window._hayCierre===undefined){
+    const [p1,p2]=await Promise.all([db.from("grupos").select("fecha_cierre").limit(1),db.from("alumnos").select("fecha_cierre").limit(1)]);
+    window._hayCierre=!(p1.error||p2.error);
+  }
+  const fc=window._hayCierre?", fecha_cierre":"";
   const [alumnos,grupos,empresas,asis,temas,staff,sinDictar]=await Promise.all([
-    traerTodo("alumnos","id, nombre, email, email_acceso, nivel_sel, grupo_id, empresa_id, activo, motivo_baja, fecha_baja",["nombre","id"]),
-    traerTodo("grupos","id, nombre, profesora, dias, horario, empresa_id, fecha_inicio",["nombre","id"]),
+    traerTodo("alumnos","id, nombre, email, email_acceso, nivel_sel, grupo_id, empresa_id, activo, motivo_baja, fecha_baja"+fc,["nombre","id"]),
+    traerTodo("grupos","id, nombre, profesora, dias, horario, empresa_id, fecha_inicio"+fc,["nombre","id"]),
     traerTodo("empresas","id, nombre",["nombre","id"]),
     fetchAllAsis(),
     traerTodo("temas","id, grupo_id, tema, mes",["id"]),
@@ -731,6 +737,10 @@ const DOW_MAP={lunes:1,martes:2,miercoles:3,jueves:4,viernes:5,sabado:6};
 function diasDeGrupo(g){ return new Set(Object.keys(DOW_MAP).filter(k=>_sinTilde(g&&g.dias).includes(k)).map(k=>DOW_MAP[k])); }
 function _fstr(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function fechaCorta(f){ const ds=LANG==='en'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat']:['dom','lun','mar','mié','jue','vie','sáb']; const d=new Date(f+'T12:00:00'); return ds[d.getDay()]+' '+d.getDate()+' '+MESES[d.getMonth()]; }
+// Fecha de cierre: después de esa fecha el grupo o el estudiante ya no tiene clases para cargar.
+function grupoAbiertoEn(g,f){ return !(g&&g.fecha_cierre&&f>g.fecha_cierre); }
+function alumnoVigenteEn(a,f){ return !!(a&&a.activo) && !(a.fecha_cierre&&f>a.fecha_cierre); }
+function grupoConClaseEn(g,f){ return grupoAbiertoEn(g,f) && ctx.alumnos.some(a=>a.grupo_id===g.id&&alumnoVigenteEn(a,f)); }
 function listasPendientes(soloMias){
   const pruebasId=(ctx.empresas.find(e=>e.nombre.toLowerCase()==='pruebas')||{}).id;
   const me=(ctx.staff||[]).find(s=>(s.email||'').toLowerCase()===ctx.email);
@@ -755,7 +765,7 @@ function listasPendientes(soloMias){
     while(true){
       const f=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
       if(f>hoy) break;
-      if(ds.has(d.getDay())&&!(f===hoy&&ini&&hhmm<ini)&&!FERIADOS[f]&&!(g.fecha_inicio&&f<g.fecha_inicio)){
+      if(ds.has(d.getDay())&&!(f===hoy&&ini&&hhmm<ini)&&!FERIADOS[f]&&!(g.fecha_inicio&&f<g.fecha_inicio)&&grupoConClaseEn(g,f)){
         const k=g.id+'|'+f;
         if(!hechas.has(k)&&!nodict.has(k)) out.push({g,fecha:f,hora:ini});
       }
@@ -814,7 +824,7 @@ function viewClases(){
     const ds=diasDeGrupo(g), ini=_parseHor(g.horario)[0];
     const fechas=new Set();
     const d=new Date(ym+'-01T12:00:00');
-    while(_fstr(d).slice(0,7)===ym){ const fs=_fstr(d); if(ds.has(d.getDay())&&!(g.fecha_inicio&&fs<g.fecha_inicio)) fechas.add(fs); d.setDate(d.getDate()+1); }
+    while(_fstr(d).slice(0,7)===ym){ const fs=_fstr(d); if(ds.has(d.getDay())&&!(g.fecha_inicio&&fs<g.fecha_inicio)&&grupoConClaseEn(g,fs)) fechas.add(fs); d.setDate(d.getDate()+1); }
     ctx.asis.forEach(a=>{ if(a.grupo_id===g.id&&a.fecha.slice(0,7)===ym) fechas.add(a.fecha); });
     const items=[...fechas].sort().map(f=>{
       const k=g.id+'|'+f;
@@ -828,7 +838,7 @@ function viewClases(){
       const t={ok:'✓',pend:'⏳',sin:'✕',fut:'',old:'·',fer:'🇦🇷'}[i.st];
       return `<span class="cpill cp-${i.st}" data-g="${g.id}" data-f="${i.f}" data-st="${i.st}" title="${fechaCorta(i.f)}${i.mot?' · '+esc(i.mot):''}">${n} ${t}${(i.st==='sin'||i.st==='fer')&&i.mot?' <span style="font-weight:400">'+esc(i.mot)+'</span>':''}</span>`; };
     if(!items.length) return '';
-    return `<div class="section" style="padding:16px 20px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><b>${esc(g.nombre)}</b><span style="font-size:12.5px;color:var(--ink-soft)">${esc([g.profesora,fmtDH(g.dias,g.horario)].filter(Boolean).join(' · '))}</span></div>
+    return `<div class="section" style="padding:16px 20px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><b>${esc(g.nombre)}</b><span style="font-size:12.5px;color:var(--ink-soft)">${esc([g.profesora,fmtDH(g.dias,g.horario),g.fecha_cierre?(LANG==='en'?'Ends ':'Cierra el ')+fmtFecha(g.fecha_cierre):''].filter(Boolean).join(' · '))}</span></div>
       <div class="chips" style="margin:10px 0 8px;font-size:12.5px">${c.ok?`<span class="cnt cp-ok">✓ ${c.ok} dictadas</span>`:''}${c.pend?`<span class="cnt cp-pend">⏳ ${c.pend} pendientes</span>`:''}${c.sin?`<span class="cnt cp-sin">✕ ${c.sin} sin clase</span>`:''}${c.fut?`<span class="cnt cp-fut">○ ${c.fut} por dictar</span>`:''}</div>
       <div>${items.map(pill).join('')}</div></div>`;
   }).join('');
@@ -1188,11 +1198,11 @@ async function viewHome(segArg){
     const obs=await fetchAllObs();
     const eN=id=>(ctx.empresas.find(e=>e.id===id)||{}).nombre||'';
     const gN=id=>id&&ctx.grupoById[id]?ctx.grupoById[id].nombre:'';
-    const est=ctx.alumnos.map(a=>({Nombre:a.nombre,Email:a.email||'','Email de acceso':a.email_acceso||'',Empresa:eN(a.empresa_id),Grupo:gN(a.grupo_id),Nivel:a.nivel_sel||'',Estado:a.activo?'activo':'baja','Motivo baja':a.motivo_baja||'','Fecha baja':a.fecha_baja||''}));
+    const est=ctx.alumnos.map(a=>({Nombre:a.nombre,Email:a.email||'','Email de acceso':a.email_acceso||'',Empresa:eN(a.empresa_id),Grupo:gN(a.grupo_id),Nivel:a.nivel_sel||'',Estado:a.activo?'activo':'baja','Motivo baja':a.motivo_baja||'','Fecha baja':a.fecha_baja||'','Fecha cierre':a.fecha_cierre||''}));
     const asisR=ctx.asis.map(r=>{const a=ctx.alumnoById[r.alumno_id]||{};return {Estudiante:a.nombre||'',Email:a.email||'',Grupo:gN(r.grupo_id||a.grupo_id),Fecha:r.fecha,Estado:r.presente?'Presente':'Ausente',Motivo:r.presente?'':(r.nota||'')};});
     const obsR=obs.map(o=>{const a=ctx.alumnoById[o.alumno_id]||{};return {Estudiante:a.nombre||'',Fecha:o.fecha,Tipo:o.tipo,Trimestre:o.trimestre||'',Visibilidad:o.compartida?'compartida':'interna',Texto:o.texto};});
     const temR=ctx.temas.map(t=>({Grupo:gN(t.grupo_id),Tema:t.tema,Mes:t.mes||''}));
-    const grpR=ctx.grupos.map(g=>({Grupo:g.nombre,Profesora:g.profesora||'',Días:g.dias||'',Horario:g.horario||''}));
+    const grpR=ctx.grupos.map(g=>({Grupo:g.nombre,Profesora:g.profesora||'',Días:g.dias||'',Horario:g.horario||'','Fecha inicio':g.fecha_inicio||'','Fecha cierre':g.fecha_cierre||''}));
     const wb=XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(est), "Estudiantes");
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(asisR), "Asistencia");
@@ -1315,6 +1325,7 @@ async function renderFicha(alumnoId){
         ${al.email?`<div><div class="k">Email</div><div class="v" style="font-weight:500;font-size:14px">${esc(al.email)}</div></div>`:''}
         ${al.email_acceso?`<div><div class="k">Email de acceso</div><div class="v" style="font-weight:500;font-size:14px">${esc(al.email_acceso)}</div></div>`:''}
         ${g&&g.fecha_inicio?`<div><div class="k">Inicio del curso</div><div class="v">${fmtFecha(g.fecha_inicio)}</div></div>`:''}
+        ${(al.fecha_cierre||(g&&g.fecha_cierre))?`<div><div class="k">Cierre del curso</div><div class="v">${fmtFecha([al.fecha_cierre,g&&g.fecha_cierre].filter(Boolean).sort()[0])}</div></div>`:''}
         ${(!al.activo&&(al.motivo_baja||al.fecha_baja))?`<div><div class="k">Baja</div><div class="v" style="color:var(--red)">${esc([al.fecha_baja?fmtFecha(al.fecha_baja):'',al.motivo_baja||''].filter(Boolean).join(' · '))}</div></div>`:''}
       </div></div></div>
     ${devsHTML}
@@ -1429,7 +1440,7 @@ function viewGrupos(){
       <div class="section">
         <h2>Grupos</h2>
         <div class="toolbar"><select id="g-filtro" style="max-width:240px"><option value="">Todos los segmentos</option>${emps.map(e=>`<option value="${e.id}"${filtro===e.id?' selected':''}>${esc(e.nombre)}</option>`).join('')}</select><div style="flex:1"></div><button class="btn-primary btn-sm" id="g-nuevo">＋ Nuevo grupo</button></div>
-        <div class="alist">${grps.map(g=>`<div class="lrow" data-g="${g.id}" style="grid-template-columns:1fr auto auto;cursor:pointer"><span class="an">${esc(g.nombre)} <span style="font-weight:400;color:var(--ink-soft);font-size:12.5px">· ${empN(g.empresa_id)}</span></span><span style="font-size:12.5px;color:var(--ink-soft)">${esc(fmtDH(g.dias,g.horario))}</span><span class="tag general">${esc(g.profesora||'—')}</span></div>`).join('')||'<div class="empty" style="padding:16px">No hay grupos.</div>'}</div>
+        <div class="alist">${grps.map(g=>`<div class="lrow" data-g="${g.id}" style="grid-template-columns:1fr auto auto;cursor:pointer"><span class="an">${esc(g.nombre)} <span style="font-weight:400;color:var(--ink-soft);font-size:12.5px">· ${empN(g.empresa_id)}</span></span><span style="font-size:12.5px;color:var(--ink-soft)">${esc(fmtDH(g.dias,g.horario))}${g.fecha_cierre?' · '+(g.fecha_cierre<_hoyLocal()?'cerró el ':'cierra el ')+fmtFecha(g.fecha_cierre):''}</span><span class="tag general">${esc(g.profesora||'—')}</span></div>`).join('')||'<div class="empty" style="padding:16px">No hay grupos.</div>'}</div>
       </div>`;
     document.getElementById("g-filtro").onchange=e=>{ filtro=e.target.value; render(); };
     document.getElementById("g-nuevo").onclick=()=>grupoForm(null);
@@ -1486,7 +1497,11 @@ function viewGrupos(){
         <div class="field"><label class="lab">Profesora</label><select id="gf-p">${popts}</select></div>
       </div>
       ${dhHTML('gf',g.dias,g.horario)}
-      <div class="field" style="max-width:240px"><label class="lab">Fecha de inicio</label><input id="gf-fi" type="date" value="${g.fecha_inicio||''}"></div>
+      <div class="grid2">
+        <div class="field"><label class="lab">Fecha de inicio</label><input id="gf-fi" type="date" value="${g.fecha_inicio||''}"></div>
+        <div class="field"><label class="lab">Fecha de cierre (opcional)</label><input id="gf-fc" type="date" value="${g.fecha_cierre||''}"${window._hayCierre?'':' disabled title="Falta activar la fecha de cierre en Supabase"'}></div>
+      </div>
+      <div style="font-size:12.5px;color:var(--ink-soft);margin:-4px 0 14px">${window._hayCierre?'Después de la fecha de cierre, este grupo deja de aparecer en "Cargar asistencia" y en las listas pendientes. Dejala vacía si el grupo sigue.':'Para usar la fecha de cierre hay que correr primero el SQL en Supabase.'}</div>
       ${id?`<div class="eyebrow" style="margin:6px 0 8px">${LANG==='en'?'Students in this group':'Estudiantes del grupo'}</div><div class="alist" style="margin-bottom:14px">${listaEstudiantes(ctx.alumnos.filter(a=>a.grupo_id===id))}</div>`:''}
       <div class="form-actions"><button class="btn-primary" id="gf-save">Guardar</button><button class="btn-ghost" id="gf-cancel">Cancelar</button><div style="flex:1"></div>${id?'<button class="btn-ghost" id="gf-del" style="color:var(--red);border-color:var(--red-bg)">Eliminar grupo</button>':''}</div><span class="msg" id="gf-msg"></span>
     </div>`;
@@ -1506,6 +1521,8 @@ function viewGrupos(){
     document.getElementById("gf-save").onclick=async()=>{
       const msg=document.getElementById("gf-msg");
       const payload={nombre:document.getElementById("gf-n").value.trim(),empresa_id:document.getElementById("gf-e").value||null,profesora:document.getElementById("gf-p").value||null,...dhRead('gf'),fecha_inicio:document.getElementById("gf-fi").value||null};
+      if(window._hayCierre) payload.fecha_cierre=document.getElementById("gf-fc").value||null;
+      if(payload.fecha_cierre&&payload.fecha_inicio&&payload.fecha_cierre<payload.fecha_inicio){ msg.className="msg err"; msg.textContent="La fecha de cierre no puede ser anterior a la de inicio."; return; }
       if(!payload.nombre||!payload.empresa_id){ msg.className="msg err"; msg.textContent="Poné nombre y segmento."; return; }
       const {error}= id? await db.from("grupos").update(payload).eq("id",id) : await db.from("grupos").insert(payload);
       if(error){ msg.className="msg err"; msg.textContent="No se pudo guardar: "+error.message; return; }
@@ -1552,7 +1569,7 @@ function viewGestion(){
   function matchQ(a){ return !q || a.nombre.toLowerCase().includes(q.toLowerCase()) || (a.email||"").toLowerCase().includes(q.toLowerCase()) || (a.email_acceso||"").toLowerCase().includes(q.toLowerCase()); }
   function rowHTML(a){
     const g=a.grupo_id?ctx.grupoById[a.grupo_id]:null;
-    return `<div class="grow" data-id="${a.id}"><span class="an">${esc(a.nombre)}${mailDe(a)}</span><span class="ag" title="${g?esc(g.nombre):''}">${esc(grupoLabel(g))}</span><span class="anv">${esc(a.nivel_sel||'—')}</span><span class="state ${a.activo?'on':'off'}">${a.activo?'activo':'baja'}</span></div>`;
+    return `<div class="grow" data-id="${a.id}"><span class="an">${esc(a.nombre)}${mailDe(a)}</span><span class="ag" title="${g?esc(g.nombre):''}">${esc(grupoLabel(g))}</span><span class="anv">${esc(a.nivel_sel||'—')}</span>${(a.activo&&a.fecha_cierre&&a.fecha_cierre<_hoyLocal())?'<span class="state off" title="Terminó el '+fmtFecha(a.fecha_cierre)+'">cerrado</span>':`<span class="state ${a.activo?'on':'off'}">${a.activo?'activo':'baja'}</span>`}</div>`;
   }
   function form(id){
     const a=id?ctx.alumnoById[id]:{nombre:"",email:"",nivel_sel:"",grupo_id:"",activo:true};
@@ -1576,6 +1593,7 @@ function viewGestion(){
         </div>
         <div class="field"><label class="lab">Nivel</label><select id="f-nivel">${nopts}</select></div>
         <label class="switch" style="margin-top:4px"><input type="checkbox" id="f-activo" ${a.activo?'checked':''}> Cursa actualmente (destildá para registrar la baja)</label>
+        ${window._hayCierre?`<div class="field" id="f-cierre-wrap" style="margin-top:12px;max-width:260px;${a.activo?'':'display:none'}"><label class="lab">Fecha de cierre (opcional)</label><input id="f-fcierre" type="date" value="${a.fecha_cierre||''}"><div style="font-size:12.5px;color:var(--ink-soft);margin-top:4px">Su último día de clase. Después de esta fecha deja de aparecer en "Cargar asistencia". No es una baja.</div></div>`:''}
         <div class="field" id="f-motivo-wrap" style="margin-top:12px;${a.activo?'display:none':''}"><label class="lab">Motivo de la baja</label><input id="f-motivo" value="${esc(a.motivo_baja||'')}" placeholder="Ej: dejó la empresa, cambió de horario…">
           <label class="lab" style="margin-top:10px">Fecha de baja</label><input id="f-fbaja" type="date" value="${a.fecha_baja||new Date().toISOString().slice(0,10)}">
           ${id?`<label class="switch" style="margin-top:10px"><input type="checkbox" id="f-borrar"> <span id="f-borrar-txt">Borrar la asistencia cargada después de la fecha de baja</span></label>`:''}</div>
@@ -1625,7 +1643,7 @@ function viewGestion(){
     grpSel.onchange=syncNg;
     fillGrupos();
     const actChk=document.getElementById("f-activo"), motWrap=document.getElementById("f-motivo-wrap");
-    actChk.onchange=()=>{ motWrap.style.display=actChk.checked?'none':''; };
+    actChk.onchange=()=>{ motWrap.style.display=actChk.checked?'none':''; const cw=document.getElementById("f-cierre-wrap"); if(cw) cw.style.display=actChk.checked?'':'none'; };
     const fb=document.getElementById("f-fbaja"), bt=document.getElementById("f-borrar-txt");
     const syncBorrar=()=>{ if(!bt||!fb) return; const n=ctx.asis.filter(x=>x.alumno_id===id&&x.fecha>fb.value).length; bt.textContent=(LANG==='en'?`Delete attendance recorded after the leaving date (${n} records)`:`Borrar la asistencia cargada después de la fecha de baja (${n} registros)`); };
     if(fb) fb.onchange=syncBorrar; syncBorrar();
@@ -1650,6 +1668,7 @@ function viewGestion(){
       const empresa_id=grupo_id?ctx.grupoById[grupo_id].empresa_id:(segSel.value||a.empresa_id||null);
       const fecha_baja=activo?null:((document.getElementById("f-fbaja")||{}).value||null);
       const payload={nombre,email,email_acceso,grupo_id,nivel_sel,activo,empresa_id,motivo_baja,fecha_baja};
+      if(window._hayCierre) payload.fecha_cierre=(document.getElementById("f-fcierre")||{}).value||null;
       let error;
       if(id){
         const prev=a.grupo_id;
@@ -1687,7 +1706,7 @@ function renderResumenGrupo(gid,fecha){
   const bars=aggPct(rowsG.filter(a=>a.fecha.slice(0,4)===y));
   box.innerHTML=`<div class="section">
     <h2>Cómo viene ${esc(g.nombre)}</h2>
-    <div class="sub">${esc([g.profesora,fmtDH(g.dias,g.horario),g.fecha_inicio?(LANG==='en'?'Since ':'Desde ')+fmtFecha(g.fecha_inicio):''].filter(Boolean).join(' · '))}</div>
+    <div class="sub">${esc([g.profesora,fmtDH(g.dias,g.horario),g.fecha_inicio?(LANG==='en'?'Since ':'Desde ')+fmtFecha(g.fecha_inicio):'',g.fecha_cierre?(LANG==='en'?'Until ':'Hasta ')+fmtFecha(g.fecha_cierre):''].filter(Boolean).join(' · '))}</div>
     <div class="stat-grid" style="margin-bottom:6px">
       <div class="stat"><div class="n">${mesG.pct===null?'—':mesG.pct+'%'}</div><div class="l">Asistencia de ${mesNom}</div></div>
       <div class="stat"><div class="n">${anioG.pct===null?'—':anioG.pct+'%'}</div><div class="l">Asistencia del año</div></div>
@@ -1721,7 +1740,7 @@ function viewListaAsis(){
       <h2>Cargar asistencia</h2>
       <div class="sub">Elegí grupo y fecha, marcá quién vino y guardá. A cada ausente podés ponerle la causa.</div>
       <div class="grid2">
-        <div class="field"><label class="lab">Grupo</label><select id="l-grupo"><option value="">— elegí un grupo —</option>${grupos.map(g=>`<option value="${g.id}">${esc(g.nombre)}</option>`).join("")}</select></div>
+        <div class="field"><label class="lab">Grupo</label><select id="l-grupo"><option value="">— elegí un grupo —</option>${grupos.map(g=>`<option value="${g.id}">${esc(g.nombre)}${(g.fecha_cierre&&g.fecha_cierre<_hoyLocal())?(LANG==='en'?' · closed':' · cerrado'):''}</option>`).join("")}</select></div>
         <div class="field"><label class="lab">Fecha</label><select id="l-fecha-sel"><option value="">— primero elegí un grupo —</option></select><input id="l-fecha" type="date" value="${hoy}" style="display:none">
           <a href="#" id="l-otra" style="display:none;font-size:12.5px;color:var(--ink-soft);margin-top:6px">Otra fecha (clase de recuperación)</a></div>
       </div><div id="l-mails"></div><div id="l-list"></div>
@@ -1735,7 +1754,7 @@ function viewListaAsis(){
     const ds=diasDeGrupo(g);
     if(!ds.size){ fdSel.style.display='none'; fsel.style.display=''; otra.style.display='none'; fsel.value=pref||_hoyLocal(); return; }
     const hoyL=_hoyLocal(), out=[]; const d=new Date(hoyL+'T12:00:00');
-    for(let i=0;i<120;i++){ if(ds.has(d.getDay())) out.push(_fstr(d)); d.setDate(d.getDate()-1); }
+    for(let i=0;i<120;i++){ if(ds.has(d.getDay())&&grupoAbiertoEn(g,_fstr(d))) out.push(_fstr(d)); d.setDate(d.getDate()-1); }
     if(pref&&!out.includes(pref)) out.unshift(pref);
     fdSel.innerHTML=out.map(f=>`<option value="${f}">${fechaCorta(f)}${f===hoyL?(LANG==='en'?' (today)':' (hoy)'):''}${FERIADOS[f]?(LANG==='en'?' · holiday':' · feriado'):''}</option>`).join('');
     fdSel.value=pref||out[0]||''; fsel.value=fdSel.value;
@@ -1753,11 +1772,12 @@ function viewListaAsis(){
     if(!gid||!fecha){ listEl.innerHTML=''; document.getElementById('l-resumen').innerHTML=''; return; }
     renderResumenGrupo(gid,fecha);
     listEl.innerHTML='<div class="empty">Cargando…</div>';
-    const roster=ctx.alumnos.filter(a=>a.grupo_id===gid&&a.activo);
     const {data:ex}=await db.from("asistencia").select("alumno_id, presente, nota").eq("grupo_id",gid).eq("fecha",fecha);
     const exMap=Object.fromEntries((ex||[]).map(r=>[r.alumno_id,r]));
+    // Quien ya cerró no aparece en fechas posteriores a su cierre (salvo que ya tenga asistencia cargada ese día).
+    const roster=ctx.alumnos.filter(a=>a.grupo_id===gid&&a.activo&&(alumnoVigenteEn(a,fecha)||exMap[a.id]));
     marks={}; roster.forEach(a=>{const e=exMap[a.id]; marks[a.id]={presente:e?e.presente:true, nota:e?(e.nota||""):""};});
-    if(!roster.length){ listEl.innerHTML='<div class="empty">Ese grupo no tiene estudiantes activos.</div>'; return; }
+    if(!roster.length){ listEl.innerHTML='<div class="empty">'+(LANG==='en'?'This group has no active students on that date.':'Ese grupo no tiene estudiantes activos en esa fecha.')+'</div>'; return; }
     const ya=(ex&&ex.length)?'<div style="font-size:12.5px;color:var(--green);margin-bottom:10px">Ya había lista para esta fecha — la cargué para que la edites.</div>':'';
     const en=LANG==='en';
     listEl.innerHTML=ya+`<div class="l-bulk"><button class="btn-ghost btn-sm" id="l-allp">${en?'All present':'Todos presentes'}</button><button class="btn-ghost btn-sm" id="l-alla">${en?'All absent':'Todos ausentes'}</button></div>`+

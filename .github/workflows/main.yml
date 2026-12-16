@@ -1,7 +1,7 @@
 name: Mantener activa la base de datos
 
-# Todos los días le hace una consulta chiquita a Supabase
-# para que el proyecto no se pause por falta de actividad.
+# Todos los días le hace una consulta chiquita a cada base de Supabase
+# para que ningún proyecto se pause por falta de actividad.
 on:
   schedule:
     - cron: "0 12 * * *"   # todos los días a las 9:00 de Argentina
@@ -11,10 +11,18 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Consultar la base
+      - name: Consultar la base de la plataforma de asistencia
         run: |
           curl -fsS "https://ornlicmealhanmldnpwo.supabase.co/rest/v1/empresas?select=id&limit=1" \
-            -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ybmxpY21lYWxoYW5tbGRucHdvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc4NDAxNTcsImV4cCI6MjEwMzQxNjE1N30.eGT7e0RVlqf4hQiv4pJ8WEqokDw22S5mWFlfObDku5g" \
-            -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ybmxpY21lYWxoYW5tbGRucHdvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc4NDAxNTcsImV4cCI6MjEwMzQxNjE1N30.eGT7e0RVlqf4hQiv4pJ8WEqokDw22S5mWFlfObDku5g"
+            -H "apikey: eyJhbGci••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••" \
+            -H "Authorization: Bearer eyJhbGci••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••"
           echo ""
-          echo "Listo: la base respondió."
+          echo "Listo: la base de asistencia respondió."
+
+      - name: Consultar la base de Innit Daily (innit-practice)
+        if: always()   # corre aunque el paso anterior falle
+        run: |
+          curl -fsS "https://huctiqpdfmgbwkummchb.supabase.co/rest/v1/ip_items?select=id&limit=1" \
+            -H "apikey: sb_publishable_vA2mvF6MuQUWBi5izMeCdw_lQghZr4g"
+          echo ""
+          echo "Listo: la base de Innit Daily respondió."

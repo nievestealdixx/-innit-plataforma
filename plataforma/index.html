@@ -114,7 +114,7 @@
   .tag{font-size:10px; letter-spacing:.06em; text-transform:uppercase; padding:3px 9px; border-radius:6px; font-weight:600}
   .tag.general{background:#EFEADD; color:var(--ink-soft)} .tag.examen{background:var(--yellow-bg); color:var(--orange)} .tag.cambio{background:var(--green-bg); color:var(--green)}
   .tag.tri{background:var(--cyan-bg); color:var(--cyan)} .tag.interna{background:var(--red-bg); color:var(--red)}
-  .obs-body{font-size:14px}
+  .obs-body{font-size:14px;white-space:pre-line}
   .empty{font-size:13px; color:var(--ink-soft); padding:8px 0}
 
   .seg{display:inline-flex; border:1px solid var(--line); border-radius:10px; overflow:hidden}
@@ -327,7 +327,7 @@ Object.assign(DICT,{"Todos los segmentos":"All segments","Promedio de todos los 
 RE_RULES.push([/^Promedio de (.+)$/,function(m,a){return "Average for "+a;}]);
 Object.assign(DICT,{"Quitar":"Remove","HR quitado":"HR removed","HR actualizado":"HR updated","No se pudo quitar":"Couldn't remove"});
 Object.assign(DICT,{"Desde":"From","Hasta":"To","Lun":"Mon","Mar":"Tue","Mié":"Wed","Jue":"Thu","Vie":"Fri","Sáb":"Sat"});
-Object.assign(DICT,{"Trimestral":"Quarterly","trimestral":"quarterly","Cambio de grupo":"Group change","Examen":"Exam","Observación final":"Final observation","observación final":"final observation","nota":"note"});
+Object.assign(DICT,{"Trimestral":"Quarterly","trimestral":"quarterly","Cambio de grupo":"Group change","Examen":"Exam","Observación final":"Final observation","observación final":"final observation","Nivel actual":"Current level","— elegí el nivel —":"— choose the level —","nota":"note"});
 Object.assign(DICT,{"Período":"Period"});
 RE_RULES.push([/^Mitad de año (\d{4})$/,function(m,a){return "Mid-year "+a;}]);
 RE_RULES.push([/^Final de año (\d{4})$/,function(m,a){return "End of year "+a;}]);
@@ -702,7 +702,7 @@ function grupoLabel(g){
   if(emp.toLowerCase()==='particulares') return 'Particular';
   return g.nombre.replace('Avenga ','');
 }
-const TIPOS_OBS=[["trimestral","Trimestral"],["examen","Examen"],["cambio de grupo","Cambio de grupo"],["general","Nota interna"]];
+const TIPOS_OBS=[["trimestral","Trimestral"],["examen","Examen"],["cambio de grupo","Cambio de grupo"],["final","Observación final"],["general","Nota interna"]];
 const TIPOS_INTERNOS=["cambio de grupo","general"];
 function tipoTag(o){
   if(o.tipo==='trimestral' && o.trimestre) return '';
@@ -1944,6 +1944,9 @@ function viewObs(){
     const e = editId && obs ? obs.find(o=>o.id===editId) : null;
     const y=new Date().getFullYear(); const tri=['','1er trimestre '+y,'2do trimestre '+y,'3er trimestre '+y,'4to trimestre '+y];
     const st=v=>e&&e.tipo===v?' selected':'';
+    const _al=ctx.alumnos.find(a=>a.id===alId)||{};
+    const _m=e&&e.texto?(e.texto.match(/\n*Nivel actual: (.+)$/)||e.texto.match(/^Nivel actual: (.+)\n\n?/)):null;
+    const nivIni=_m?_m[1]:(_al.nivel_sel||''); const txtIni=e?(_m?e.texto.replace(_m[0],'').trim():e.texto):'';
     body.innerHTML=`
       <div class="section" style="max-width:640px">
         <h2>${e?'Editar observación':'Nueva observación'}</h2>
@@ -1951,7 +1954,8 @@ function viewObs(){
           <div class="field"><label class="lab">Tipo</label><select id="o-tipo">${TIPOS_OBS.map(t=>`<option value="${t[0]}"${(e?e.tipo:'trimestral')===t[0]?' selected':''}>${t[1]}</option>`).join('')}</select></div>
           <div class="field" id="o-tri-wrap"><label class="lab" id="o-tri-lab">Trimestre</label><select id="o-tri">${tri.map(t=>`<option value="${t}"${e&&(e.trimestre||'')===t?' selected':''}>${t||'— sin trimestre —'}</option>`).join('')}</select></div>
         </div>
-        <div class="field"><label class="lab">Texto</label><textarea id="o-texto" placeholder="Escribí la observación…">${e?esc(e.texto):''}</textarea></div>
+        <div class="field" id="o-niv-wrap" style="display:none"><label class="lab">Nivel actual</label><select id="o-niv"><option value="">— elegí el nivel —</option>${NIVELES.map(n=>`<option${n===nivIni?' selected':''}>${n}</option>`).join('')}</select></div>
+        <div class="field"><label class="lab">Texto</label><textarea id="o-texto" placeholder="Escribí la observación…">${esc(txtIni)}</textarea></div>
         <label class="switch" id="o-comp-wrap"><input type="checkbox" id="o-comp"${e&&e.compartida?' checked':''}> Compartida — la ven el estudiante y RRHH. Sin tildar queda interna (solo profesoras).</label><div id="o-int-note" style="display:none;font-size:13px;color:var(--ink-soft)">🔒 Este tipo siempre es interno: solo lo ven las profesoras.</div>
         <div class="form-actions"><button class="btn-primary" id="o-save">${e?'Guardar cambios':'Guardar observación'}</button>${e?'<button class="btn-ghost" id="o-cancel">Cancelar</button>':''}<span class="msg" id="o-msg" style="margin:0"></span></div>
       </div>
@@ -1976,11 +1980,15 @@ function viewObs(){
       const cur=(e&&e.tipo===tSel.value)?(e.trimestre||''):'';
       triSel.innerHTML=o.map(v=>`<option${v===cur?' selected':''}>${v}</option>`).join('');
     };
+    const esFinAnio=()=>tSel.value==='final';
+    const syncNiv=()=>{ document.getElementById("o-niv-wrap").style.display=esFinAnio()?'':'none'; };
     const compW=document.getElementById("o-comp-wrap"), intN=document.getElementById("o-int-note");
     const syncComp=()=>{ const int=TIPOS_INTERNOS.includes(tSel.value); compW.style.display=int?'none':''; intN.style.display=int?'':'none'; };
-    tSel.onchange=()=>{ syncTri(); syncComp(); }; syncTri(); syncComp();
+    tSel.onchange=()=>{ syncTri(); syncComp(); syncNiv(); }; triSel.onchange=syncNiv; syncTri(); syncComp(); syncNiv();
     document.getElementById("o-save").onclick=async()=>{
-      const texto=document.getElementById("o-texto").value.trim(), msg=document.getElementById("o-msg");
+      let texto=document.getElementById("o-texto").value.trim(); const msg=document.getElementById("o-msg");
+      const _niv=document.getElementById("o-niv").value;
+      if(texto&&esFinAnio()&&_niv) texto=texto+"\n\nNivel actual: "+_niv;
       if(!texto){ msg.className="msg err"; msg.textContent="Escribí algo antes de guardar."; return; }
       const payload={tipo:document.getElementById("o-tipo").value,trimestre:(['trimestral','examen'].includes(document.getElementById("o-tipo").value)?(document.getElementById("o-tri").value||null):null),texto,compartida:(TIPOS_INTERNOS.includes(document.getElementById("o-tipo").value)?false:document.getElementById("o-comp").checked)};
       let error;
@@ -2079,7 +2087,7 @@ function viewReportes(){
   document.querySelectorAll("#mode button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#mode button").forEach(x=>x.classList.remove("active"));b.classList.add("active");mode=b.dataset.m;redraw();});
   document.querySelectorAll("#scope button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#scope button").forEach(x=>x.classList.remove("active"));b.classList.add("active");scope=b.dataset.s;fillTargets();redraw();});
   targetSel.onchange=redraw; causaSel.onchange=redraw;
-  document.getElementById("dl-excel").onclick=()=>{
+  document.getElementById("dl-excel").onclick=async()=>{
     const id=targetSel.value;
     let studs = scope==="alumno" ? [ctx.alumnoById[id]].filter(Boolean)
               : scope==="grupo"  ? ctx.alumnos.filter(a=>a.grupo_id===id)
@@ -2114,6 +2122,20 @@ function viewReportes(){
     const ws2=XLSX.utils.json_to_sheet(motData);
     ws2['!cols']=[{wch:8},{wch:24}].concat(CAUSAS.map(()=>({wch:12}))).concat([{wch:12}]);
     XLSX.utils.book_append_sheet(wb, ws2, "Motivos");
+    // Hojas extra: datos, asistencia detallada, observaciones compartidas (sin devoluciones de presentaciones) y temas
+    const ids=new Set(studs.map(a=>a.id));
+    const gN2=gid=>gid&&ctx.grupoById[gid]?ctx.grupoById[gid].nombre:'';
+    const datR=studs.map(a=>({Nombre:a.nombre,Email:a.email||'',Grupo:gN2(a.grupo_id),Nivel:a.nivel_sel||'',Estado:a.activo?'activo':'baja','Motivo baja':a.motivo_baja||'','Fecha baja':a.fecha_baja||''}));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(datR.length?datR:[{Nombre:''}]), "Estudiantes");
+    const detR=ctx.asis.filter(r=>ids.has(r.alumno_id)).map(r=>{const a=ctx.alumnoById[r.alumno_id]||{};return {Estudiante:a.nombre||'',Grupo:gN2(r.grupo_id||a.grupo_id),Fecha:r.fecha,Estado:r.presente?'Presente':'Ausente',Motivo:r.presente?'':(r.nota||'')};});
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(detR.length?detR:[{Estudiante:''}]), "Asistencia detalle");
+    let obsAll=[]; try{ obsAll=await fetchAllObs(); }catch(e){}
+    const TL={trimestral:'Trimestral',final:'Observación final',examen:'Examen','cambio de grupo':'Cambio de grupo'};
+    const obsR=obsAll.filter(o=>ids.has(o.alumno_id)&&o.compartida&&o.tipo!=='devolucion').map(o=>({Estudiante:(ctx.alumnoById[o.alumno_id]||{}).nombre||'',Fecha:o.fecha,Tipo:TL[o.tipo]||o.tipo,Período:o.trimestre||'',Observación:o.texto}));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(obsR.length?obsR:[{Estudiante:''}]), "Observaciones");
+    const gids=new Set(studs.map(a=>a.grupo_id).filter(Boolean));
+    const temR=(ctx.temas||[]).filter(t=>gids.has(t.grupo_id)).map(t=>({Grupo:gN2(t.grupo_id),Tema:t.tema,Mes:t.mes||''}));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(temR.length?temR:[{Grupo:''}]), "Temas");
     const nom = scope==="alumno"?(ctx.alumnoById[id]||{}).nombre : scope==="grupo"?(ctx.grupoById[id]||{}).nombre : (ctx.empresas.find(e=>e.id===id)||{}).nombre;
     XLSX.writeFile(wb, `asistencia_${(nom||scope).replace(/[^\w]+/g,'_')}.xlsx`);
   };

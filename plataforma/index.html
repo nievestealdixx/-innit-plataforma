@@ -327,7 +327,7 @@ Object.assign(DICT,{"Todos los segmentos":"All segments","Promedio de todos los 
 RE_RULES.push([/^Promedio de (.+)$/,function(m,a){return "Average for "+a;}]);
 Object.assign(DICT,{"Quitar":"Remove","HR quitado":"HR removed","HR actualizado":"HR updated","No se pudo quitar":"Couldn't remove"});
 Object.assign(DICT,{"Desde":"From","Hasta":"To","Lun":"Mon","Mar":"Tue","Mié":"Wed","Jue":"Thu","Vie":"Fri","Sáb":"Sat"});
-Object.assign(DICT,{"Trimestral":"Quarterly","trimestral":"quarterly","Cambio de grupo":"Group change","Examen":"Exam","Observación final":"Final observation","observación final":"final observation","Nivel actual":"Current level","— elegí el nivel —":"— choose the level —","nota":"note"});
+Object.assign(DICT,{"Trimestral":"Quarterly","trimestral":"quarterly","Cambio de grupo":"Group change","Examen":"Exam","Observación final":"Final observation","observación final":"final observation","Fin de año":"End of year","Nivel actual":"Current level","— elegí el nivel —":"— choose the level —","nota":"note"});
 Object.assign(DICT,{"Período":"Period"});
 RE_RULES.push([/^Mitad de año (\d{4})$/,function(m,a){return "Mid-year "+a;}]);
 RE_RULES.push([/^Final de año (\d{4})$/,function(m,a){return "End of year "+a;}]);
@@ -1990,7 +1990,7 @@ function viewObs(){
       const _niv=document.getElementById("o-niv").value;
       if(texto&&esFinAnio()&&_niv) texto=texto+"\n\nNivel actual: "+_niv;
       if(!texto){ msg.className="msg err"; msg.textContent="Escribí algo antes de guardar."; return; }
-      const payload={tipo:document.getElementById("o-tipo").value,trimestre:(['trimestral','examen'].includes(document.getElementById("o-tipo").value)?(document.getElementById("o-tri").value||null):null),texto,compartida:(TIPOS_INTERNOS.includes(document.getElementById("o-tipo").value)?false:document.getElementById("o-comp").checked)};
+      const payload={tipo:document.getElementById("o-tipo").value,trimestre:(['trimestral','examen'].includes(document.getElementById("o-tipo").value)?(document.getElementById("o-tri").value||null):(document.getElementById("o-tipo").value==='final'?'Fin de año '+((e&&e.fecha)?e.fecha.slice(0,4):new Date().getFullYear()):null)),texto,compartida:(TIPOS_INTERNOS.includes(document.getElementById("o-tipo").value)?false:document.getElementById("o-comp").checked)};
       let error;
       if(e){ ({error}=await db.from("observaciones").update(payload).eq("id",e.id)); }
       else { payload.alumno_id=alId; payload.fecha=new Date().toISOString().slice(0,10); ({error}=await db.from("observaciones").insert(payload)); }

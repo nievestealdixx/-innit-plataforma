@@ -178,7 +178,7 @@ function open(i){
   $('card').innerHTML=
    '<span class="id">CARD '+c.id+'</span><h2>'+esc(c.t)+'</h2><p class="q">'+esc(c.q)+'</p>'+
    '<h3>Ideas</h3><ul class="ideas">'+c.ideas.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+
-   '<h3>Words to use</h3><div class="words">'+c.words.map(w=>'<div class="w"><b>'+esc(w[0])+'</b>'+(w[2]?'<span class="new">NEW</span>':'')+'<span>'+esc(w[1])+'</span></div>').join('')+'</div>'+
+   '<h3>Words to use</h3><div class="words">'+c.words.map(w=>'<div class="w"><b>'+esc(w[0])+'</b>'+(w[2]?'<span class="new">NEW</span>':'')+'<span class="d">'+esc(w[1])+'</span></div>').join('')+'</div>'+
    '<div class="tip"><span class="k">WATCH OUT</span>'+c.tip[0]+'<br><span style="color:var(--mut)">'+esc(c.tip[1])+'</span></div>'+
    '<div class="rounds">'+
      (micOk?'':'<div class="err">I can\'t use the microphone here. Open this page in Chrome (Android) or Safari (iPhone) and allow the microphone.</div>')+

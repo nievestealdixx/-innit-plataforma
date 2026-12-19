@@ -57,7 +57,11 @@ button:focus-visible{outline:3px solid var(--xp);outline-offset:2px}
 .bad{text-decoration:line-through;text-decoration-color:var(--no);text-decoration-thickness:2px;color:var(--muted)}
 mark{background:var(--hi);color:inherit;border-radius:5px;padding:0 3px}
 .lines{display:grid;gap:10px;margin:0;padding:0;list-style:none}
-.lines li{background:var(--bg);border-radius:14px;padding:12px 14px}
+.lines li{background:var(--bg);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.lines li>span.tx{flex:1}
+.mini{flex:none;width:46px;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center}
+.mini svg{width:22px;height:22px}
+.rep{display:flex;gap:10px;align-items:center;margin-top:8px;font-weight:700;color:var(--ink)}
 .muted{color:var(--muted);font-size:16px}
 .ico{width:84px;height:84px}
 .opts{display:grid;gap:10px;margin-top:4px}
@@ -355,6 +359,26 @@ async function shareRecs(){
   m.textContent='Bajá cada audio tocando su nombre y mandáselo a Nieves por WhatsApp.';
 }
 
+/* opciones siempre mezcladas, sin que la correcta quede 3 veces seguidas en el mismo lugar */
+const lastPos=[];
+function mix(o){
+  let out, pos, n=0;
+  do{ out=shuffle(o.map((t,k)=>[t,k===0])); pos=out.findIndex(x=>x[1]); n++; }
+  while(n<20 && lastPos.length>=2 && lastPos[lastPos.length-1]===pos && lastPos[lastPos.length-2]===pos);
+  lastPos.push(pos); if(lastPos.length>5) lastPos.shift();
+  return out;
+}
+
+/* qué decir en voz alta después de acertar */
+function spoken(s){
+  const a=s.o[0], q=s.q;
+  const m=q.match(/^"([^"]+)" quiere decir/); if(m) return m[1];
+  if(/→ \?$/.test(q)) return q.replace(' → ?','')+'. '+a+'.';
+  if(/^(Una|Un) /.test(a) || /[áéíóúñ¿]/i.test(a)) return null;
+  if(/___/.test(q)) return q.replace('___',a);
+  return a;
+}
+
 /* ---------- armar las pantallas de un nivel ---------- */
 let L=null, steps=[], si=0, run={first:0,total:0};
 function build(lv){
@@ -374,7 +398,8 @@ function show(){
   $('progi').style.width=(si/(steps.length-1)*100)+'%';
   const s=steps[si], st=$('stage');
   if(s.t==='tip'){
-    st.innerHTML='<div class="card"><div class="kicker">Tip</div><h2>'+s.h+'</h2><ul class="lines">'+s.l.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>'+nextBtn('Siguiente');
+    const hasEn=s.l.some(x=>/class="en"/.test(x));
+    st.innerHTML='<div class="card"><div class="kicker">Tip</div><h2>'+s.h+'</h2>'+(hasEn&&canSpeak?'<p class="muted">Tocá el parlante, escuchá y repetilo en voz alta.</p>':'')+'<ul class="lines">'+s.l.map(x=>'<li><span class="tx">'+x+'</span>'+(/class="en"/.test(x)&&canSpeak?'<button class="mini" data-tip aria-label="Escuchar">'+SPK+'</button>':'')+'</li>').join('')+'</ul></div>'+nextBtn('Siguiente');
   }
   if(s.t==='story'){
     st.innerHTML='<div class="card"><div class="kicker">La historia · '+s.n+' de '+s.of+'</div><p class="big">'+s.en+'</p>'
@@ -382,7 +407,7 @@ function show(){
      +'<p class="es hidden" id="es">'+esc(s.es)+'</p></div>'+nextBtn('Siguiente');
   }
   if(s.t==='q'){
-    const opts=shuffle(s.o.map((t,k)=>[t,k===0]));
+    const opts=mix(s.o);
     st.innerHTML='<div class="card" data-tries="0">'+(s.icon?ICON[s.icon]:'')+'<p class="big">'+esc(s.q)+'</p>'+(s.sub?'<p class="muted">'+esc(s.sub)+'</p>':'')
      +'<div class="opts">'+opts.map(([t,ok])=>'<button class="opt" data-ok="'+(ok?1:0)+'">'+esc(t)+'</button>').join('')+'</div><div id="fb"></div></div>'+nextBtn('Siguiente',true);
   }
@@ -414,7 +439,7 @@ function show(){
     const i=LEVELS.indexOf(L), nx=LEVELS[i+1];
     st.innerHTML='<div class="card" style="justify-content:center;text-align:center"><div class="kicker">'+(L.boss?'Jefe derrotado':'Nivel completado')+'</div><h2>'+esc(L.name)+'</h2>'
      +'<p class="stars" style="font-size:42px">'+'★'.repeat(stars)+'<s>'+'★'.repeat(3-stars)+'</s></p><p class="big">'+line+'</p>'
-     +(L.boss?(RECS.length?'<p><b>Grabaste '+RECS.length+(RECS.length===1?' respuesta.':' respuestas.')+'</b> Mandáselas a Nieves desde Mis resultados.</p>':'')+'<p class="muted">Podés volver a pelear: cada vez te tocan otras preguntas.</p>':(stars<3?'<p class="muted">Si lo repetís, las preguntas salen en otro orden.</p>':''))
+     +(L.boss?(RECS.length?'<p><b>Grabaste '+RECS.length+(RECS.length===1?' respuesta.':' respuestas.')+'</b> Mandáselas a Nieves desde Mis resultados.</p>':'')+'<p class="muted">Podés volver a pelear: cada vez te tocan otras preguntas.</p>':'')
      +(L.after?'<p>Ahora abrí el libro y leé The Oregon Trail en voz alta. Ya sabés de qué se trata.</p>':'')+'</div>'
      +'<div class="bar">'+(nx?'<button class="go" id="nxl">Nivel '+(i+2)+': '+esc(nx.name)+'</button>':'<button class="go" id="tores">Ver mis resultados</button>')
      +'<button class="sec" id="again">Repetir</button></div>';
@@ -429,6 +454,8 @@ document.addEventListener('click', e=>{
   const s=steps[si];
   if(b.id==='tomenu'){ menu(); return; }
   if(b.id==='next'){ si++; show(); return; }
+  if(b.hasAttribute('data-tip')){ say([...b.parentElement.querySelectorAll('.en')].map(x=>x.textContent).join('. ')); return; }
+  if(b.id==='resay'){ say(b.dataset.t); return; }
   if(b.id==='spk'){ s.t==='oral'?play('o'+pad(s.k+1),ORAL[s.k][0]):play(s.key,s.en); return; }
   if(b.id==='tr'){ $('es').classList.toggle('hidden'); return; }
   if(b.id==='showq'){ $('oq').classList.remove('hidden'); return; }
@@ -450,7 +477,9 @@ document.addEventListener('click', e=>{
     if(b.dataset.ok==='1'){
       if(tries===1) run.first++;
       b.classList.add('ok'); card.querySelectorAll('.opt').forEach(x=>x.disabled=true);
-      fb.className='fb good'; fb.innerHTML=(tries===1?'¡Bien! +100 XP':'Ahora sí. +30 XP')+'<span>'+esc(s.w)+'</span>';
+      const sp=spoken(s);
+      fb.className='fb good'; fb.innerHTML=(tries===1?'¡Bien! +100 XP':'Ahora sí. +30 XP')+'<span>'+esc(s.w)+'</span>'+(sp&&canSpeak?'<span class="rep"><button class="mini" id="resay" data-t="'+esc(sp)+'" aria-label="Escuchar de nuevo">'+SPK+'</button>Escuchá y repetilo en voz alta.</span>':'');
+      if(sp) say(sp);
       addXp(tries===1?100:30); $('next').disabled=false; $('next').focus();
     } else { b.classList.add('no'); b.disabled=true; fb.className='fb try'; fb.textContent='Casi. Probá otra.'; }
     save(); return;
@@ -470,7 +499,9 @@ document.addEventListener('click', e=>{
     if(tries===1){ run.total++; if(!S.res[s.id]) S.res[s.id]={lv:L.id,q:s.es,ans:tidy(s.a),ok,first:tidy(got)}; }
     if(ok){
       if(tries===1) run.first++;
-      fb.className='fb good'; fb.innerHTML=(tries===1?'¡Perfecto! +100 XP':'Ahora sí. +30 XP')+'<span>Con did, el verbo va en forma base.</span>';
+      const sp=s.a.replace(/ ([?.])$/,'$1');
+      fb.className='fb good'; fb.innerHTML=(tries===1?'¡Perfecto! +100 XP':'Ahora sí. +30 XP')+'<span>Con did, el verbo va en forma base.</span>'+(canSpeak?'<span class="rep"><button class="mini" id="resay" data-t="'+esc(sp)+'" aria-label="Escuchar de nuevo">'+SPK+'</button>Escuchá y repetilo en voz alta.</span>':'');
+      say(sp);
       addXp(tries===1?100:30); document.querySelectorAll('.tile').forEach(t=>t.disabled=true); $('clr').disabled=true;
       b.textContent='Siguiente'; b.id='next'; b.focus();
     } else {

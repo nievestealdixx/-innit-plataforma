@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Misión inglés de Facu</title>
 <meta name="claude:search" content="Un juego de estudio de inglés con estilo de videojuego: siete niveles, puntos de experiencia y un jefe final que simula un examen oral. Muestra una pantalla por vez con poco texto: un consejo corto, una pregunta o una parte de una historia, y se avanza tocando un botón. Cubre clima, was y were, pasado simple, did y didn't, una lectura y preguntas habladas, y al final arma un resumen de resultados para copiar. Parecido a una app de práctica tipo quiz por niveles.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#1f9d45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Misión inglés">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -288,7 +293,7 @@ function addXp(n){ S.xp+=n; $('xp').textContent=S.xp+' XP'; save(); }
 const hasTTS='speechSynthesis' in window;
 function say(t){ if(!hasTTS) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,'')); const v=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang)); u.voice=v.find(x=>/en[-_]US/i.test(x.lang))||v[0]||null; u.lang='en-US'; u.rate=.88; speechSynthesis.speak(u);}catch(e){} }
 if(hasTTS) speechSynthesis.getVoices();
-const REC = [];   // archivos grabados que existen en audio/, por ejemplo 'o01'
+const REC = Array.from({length:18},(_,i)=>'o'+String(i+1).padStart(2,'0'));   // archivos grabados que existen en audio/, por ejemplo 'o01'
 const canSpeak=hasTTS||REC.length>0;
 let cur=null;
 function play(key,text){

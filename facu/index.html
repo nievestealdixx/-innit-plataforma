@@ -147,8 +147,8 @@ const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5
 const PAD='<svg class="pad" viewBox="0 0 260 150" aria-hidden="true"><path d="M60 22h140c30 0 46 22 54 60s4 58-16 62c-18 4-32-10-48-30H70c-16 20-30 34-48 30-20-4-24-24-16-62s24-60 54-60z" fill="var(--pad)"/><rect x="58" y="52" width="14" height="44" rx="3" fill="var(--card)"/><rect x="43" y="67" width="44" height="14" rx="3" fill="var(--card)"/><circle cx="196" cy="56" r="9" fill="#43d17a"/><circle cx="216" cy="74" r="9" fill="#ff7a1a"/><circle cx="176" cy="74" r="9" fill="#3b8bd4"/><circle cx="196" cy="92" r="9" fill="#f5b82e"/><circle cx="100" cy="100" r="15" fill="var(--card)" opacity=".25"/><circle cx="160" cy="100" r="15" fill="var(--card)" opacity=".25"/></svg>';
 
 /* ---------- contenido ---------- */
-const WX=[['sun','sunny'],['cloud','cloudy'],['rain','rainy'],['wind','windy'],['fog','foggy'],['storm','stormy'],['snow','snowy']];
-const IRR=[['go','went','goed','got'],['get','got','getted','gone'],['ride','rode','rided','rade'],['swim','swam','swimed','swom'],['buy','bought','buyed','brought'],['sing','sang','singed','song'],['feel','felt','feeled','fell'],['leave','left','leaved','lived'],['find','found','finded','fund'],['take','took','taked','tooked'],['make','made','maked','mad'],['sleep','slept','sleeped','slipt'],['eat','ate','eated','eat'],['come','came','comed','come']];
+const WX=[['sun','sunny','sol','soleado'],['cloud','cloudy','nube','nublado'],['rain','rainy','lluvia','lluvioso'],['wind','windy','viento','ventoso'],['fog','foggy','niebla','con niebla'],['storm','stormy','tormenta','tormentoso'],['snow','snowy','nieve','nevado']];
+const IRR=[['go','went','goed','got','ir'],['get','got','getted','gone','conseguir, llegar'],['ride','rode','rided','rade','andar a caballo o en bici'],['swim','swam','swimed','swom','nadar'],['buy','bought','buyed','brought','comprar'],['sing','sang','singed','song','cantar'],['feel','felt','feeled','fell','sentir'],['leave','left','leaved','lived','irse, salir'],['find','found','finded','fund','encontrar'],['take','took','taked','tooked','llevar, tomar'],['make','made','maked','mad','hacer'],['sleep','slept','sleeped','slipt','dormir'],['eat','ate','eated','eat','comer'],['come','came','comed','come','venir']];
 
 /* t = tipo de pantalla: tip, q (pregunta), tiles, story, oral */
 const LEVELS = [
@@ -157,9 +157,9 @@ const LEVELS = [
    {h:'El truco: cosa + y', l:['<span class="en">rain → rainy</span>','<span class="en">sun → sunny</span> (doble n)','<span class="en">fog → foggy</span> (doble g)']},
    {h:'Ojo con estas', l:['<span class="en">windy</span> = con viento','<span class="en">wet</span> = mojado (no es clima)','<span class="bad">The weather it\'s cloudy</span> → <span class="en">It\'s cloudy.</span>']}
   ], qs:[
-   ...WX.map(([n,a])=>({icon:a, q:"What's the weather like?", o:["It's "+a+".",...pick(WX.filter(x=>x[1]!==a).map(x=>"It's "+x[1]+"."),2)], w:a+' viene de '+n+'.'})),
-   {q:'sun → ?', o:['sunny','suny','sunney'], w:'Se duplica la n: sunny.'},
-   {q:'cloud → ?', o:['cloudy','clowdy','cloudly'], w:'Cloud + y. Con ou, como cloud.'},
+   ...WX.map(([n,a,ns,as])=>({icon:a, q:"What's the weather like?", o:["It's "+a+".",...pick(WX.filter(x=>x[1]!==a).map(x=>"It's "+x[1]+"."),2)], w:a+' = '+as+'. Viene de '+n+' ('+ns+').'})),
+   {q:'sun → ?', o:['sunny','suny','sunney'], w:'sunny = soleado. Se duplica la n.'},
+   {q:'cloud → ?', o:['cloudy','clowdy','cloudly'], w:'cloudy = nublado. Es cloud (nube) + y, con ou como cloud.'},
    {q:'"wet" quiere decir…', o:['mojado','ventoso','nublado'], w:'Wet es mojado. Ventoso es windy.'},
    {q:'¿Cuál está bien?', o:["It's cloudy today.","The weather it's cloudy.","Today cloudy it is."], w:'Empezás con It\'s, sin repetir the weather.'}
   ]},
@@ -186,11 +186,11 @@ const LEVELS = [
    {h:'La trampa de la doble letra', l:['Cortos que terminan consonante-vocal-consonante duplican la última.','<span class="en">plan → planned</span>','<span class="en">stop → stopped</span>']},
    {h:'Irregulares: de memoria', l:['<span class="en">go → went</span> (got es de get)','<span class="en">buy → bought · ride → rode</span>','<span class="en">swim → swam · feel → felt</span>']}
   ], qs:[
-   ...IRR.map(([b,p,x,y])=>({q:b+' → ?', o:[p,x,y], w:b+' → '+p+'.'+(b==='go'?' Got es el pasado de get.':'')})),
-   {q:'plan → ?', o:['planned','planed','plannd'], w:'Se duplica la n.'},
-   {q:'stop → ?', o:['stopped','stoped','stopt'], w:'Se duplica la p.'},
-   {q:'tidy → ?', o:['tidied','tidyed','tidid'], w:'Consonante + y → -ied.'},
-   {q:'play → ?', o:['played','plaied','playd'], w:'Antes de la y hay vocal: queda played.'}
+   ...IRR.map(([b,p,x,y,es])=>({q:b+' → ?', o:[p,x,y], w:b+' ('+es+') → '+p+'.'+(b==='go'?' Got es el pasado de get.':'')})),
+   {q:'plan → ?', o:['planned','planed','plannd'], w:'plan (planear). Se duplica la n.'},
+   {q:'stop → ?', o:['stopped','stoped','stopt'], w:'stop (parar). Se duplica la p.'},
+   {q:'tidy → ?', o:['tidied','tidyed','tidid'], w:'tidy (ordenar). Consonante + y → -ied.'},
+   {q:'play → ?', o:['played','plaied','playd'], w:'play (jugar, tocar). Antes de la y hay vocal: queda played.'}
   ]},
  {id:'l4', name:'Did y didn\'t', sub:'negativas y preguntas', tips:[
    {h:'La regla de la mochila', l:['El pasado va en una sola mochila.','Si aparece <span class="en">did</span> o <span class="en">didn\'t</span>, ellos la cargan.','El verbo queda en forma base.']},

@@ -122,7 +122,7 @@ pre{white-space:pre-wrap;background:var(--bg);border-radius:14px;padding:14px;fo
 <body>
 <div class="app">
   <div class="top" id="top">
-    <button class="menu" id="tomenu" aria-label="Volver a los niveles"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3h6v6H2zM12 3h6v6h-6zM2 11h6v6H2zM12 11h6v6h-6z" fill="currentColor"/></svg>Niveles</button>
+    <button class="menu" id="tomenu" aria-label="Volver a los niveles"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3h6v6H2zM12 3h6v6h-6zM2 11h6v6H2zM12 11h6v6h-6z" fill="currentColor"/></svg>Levels</button>
     <div class="lv" id="lvname"></div>
     <div class="xp" id="xp">0 XP</div>
   </div>
@@ -315,7 +315,7 @@ async function toggleRec(s){
     chunks=[]; recFor=s; mr=new MediaRecorder(stream);
     mr.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); };
     mr.onstop=()=>saveRec(new Blob(chunks,{type:mr.mimeType||'audio/webm'}), recFor);
-    mr.start(); $('recb').textContent='Parar'; $('recb').classList.add('rec'); $('recst').innerHTML='<span class="dot"></span> Grabando…';
+    mr.start(); $('recb').textContent='Stop'; $('recb').classList.add('rec'); $('recst').innerHTML='<span class="dot"></span> Grabando…';
   }catch(e){ $('recst').textContent='No se pudo usar el micrófono. Contestá en voz alta igual.'; }
 }
 function stopRec(){
@@ -328,7 +328,7 @@ async function saveRec(raw, s){
   const q=ORAL[s.k][0], i=RECS.findIndex(x=>x.k===s.k), name='facu-respuesta-'+pad(s.k+1)+'.'+ext;
   const item={k:s.k,q,name,blob}; if(i>=0) RECS[i]=item; else RECS.push(item);
   const au=$('recau'), b=$('recb');
-  if(au&&steps[si]===s){ au.src=URL.createObjectURL(blob); au.classList.remove('hidden'); b.textContent='Grabar de nuevo'; b.classList.remove('rec'); $('recst').textContent='Escuchate.'; }
+  if(au&&steps[si]===s){ au.src=URL.createObjectURL(blob); au.classList.remove('hidden'); b.textContent='Record again'; b.classList.remove('rec'); $('recst').textContent='Escuchate.'; }
 }
 async function toWav(blob){
   const AC=window.AudioContext||window.webkitAudioContext, ac=new AC();
@@ -404,35 +404,35 @@ function show(){
   const s=steps[si], st=$('stage');
   if(s.t==='tip'){
     const hasEn=s.l.some(x=>/class="en"/.test(x));
-    st.innerHTML='<div class="card"><div class="kicker">Tip</div><h2>'+s.h+'</h2>'+(hasEn&&canSpeak?'<p class="muted">Tocá el parlante, escuchá y repetilo en voz alta.</p>':'')+'<ul class="lines">'+s.l.map(x=>'<li><span class="tx">'+x+'</span>'+(/class="en"/.test(x)&&canSpeak?'<button class="mini" data-tip aria-label="Escuchar">'+SPK+'</button>':'')+'</li>').join('')+'</ul></div>'+nextBtn('Siguiente');
+    st.innerHTML='<div class="card"><div class="kicker">Tip</div><h2>'+s.h+'</h2>'+(hasEn&&canSpeak?'<p class="muted">Tocá el parlante, escuchá y repetilo en voz alta.</p>':'')+'<ul class="lines">'+s.l.map(x=>'<li><span class="tx">'+x+'</span>'+(/class="en"/.test(x)&&canSpeak?'<button class="mini" data-tip aria-label="Escuchar">'+SPK+'</button>':'')+'</li>').join('')+'</ul></div>'+nextBtn('Next');
   }
   if(s.t==='story'){
     st.innerHTML='<div class="card"><div class="kicker">'+(s.lab||'La historia')+' · '+s.n+' de '+s.of+'</div>'+(s.title?'<h2>'+esc(s.title)+'</h2>':'')+'<p class="big">'+s.en+'</p>'
-     +'<div class="row">'+(canSpeak?'<button class="sec" id="spk">'+SPK+'Escuchar</button>':'')+'<button class="sec" id="tr">¿En español?</button></div>'
-     +'<p class="es hidden" id="es">'+esc(s.es)+'</p></div>'+nextBtn('Siguiente');
+     +'<div class="row">'+(canSpeak?'<button class="sec" id="spk">'+SPK+'Listen</button>':'')+'<button class="sec" id="tr">In Spanish</button></div>'
+     +'<p class="es hidden" id="es">'+esc(s.es)+'</p></div>'+nextBtn('Next');
   }
   if(s.t==='q'){
     const opts=mix(s.o);
-    st.innerHTML='<div class="card" data-tries="0">'+(s.icon?ICON[s.icon]:'')+'<p class="big">'+esc(s.q)+'</p>'+(s.sub?'<p class="muted">'+esc(s.sub)+'</p>':'')+(s.rt?'<details><summary class="muted">Ver la lectura de nuevo</summary><p>'+s.rt+'</p></details>':'')
+    st.innerHTML='<div class="card" data-tries="0">'+(s.icon?ICON[s.icon]:'')+'<p class="big">'+esc(s.q)+'</p>'+(s.sub?'<p class="muted">'+esc(s.sub)+'</p>':'')+(s.rt?'<details><summary class="muted">Read the text again</summary><p>'+s.rt+'</p></details>':'')
      +'<div class="opts">'+opts.map(([t,ok])=>'<button class="opt" data-ok="'+(ok?1:0)+'">'+esc(t)+'</button>').join('')+'</div><div id="fb"></div></div>'+nextBtn('Siguiente',true);
   }
   if(s.t==='tiles'){
     const ord=shuffle(s.w.map((w,k)=>[w,k]));
     st.innerHTML='<div class="card" data-tries="0"><div class="kicker">Armá la frase en inglés</div><p class="big">'+esc(s.es)+'</p><p class="muted">Hay una palabra trampa: no la uses.</p>'
      +'<div class="line" id="line"></div><div class="pool" id="pool">'+ord.map(([w,k])=>'<button class="tile" data-k="'+k+'">'+esc(w)+'</button>').join('')+'</div>'
-     +'<div class="row"><button class="sec" id="clr">Borrar</button></div><div id="fb"></div></div>'
-     +'<div class="bar"><button class="go" id="chk">Comprobar</button></div>';
+     +'<div class="row"><button class="sec" id="clr">Clear</button></div><div id="fb"></div></div>'
+     +'<div class="bar"><button class="go" id="chk">Check</button></div>';
   }
   if(s.t==='oral'){
     const o=ORAL[s.k];
     st.innerHTML='<div class="card"><div class="kicker">Jefe final · pregunta '+s.n+' de 6</div>'
-     +(canSpeak?'<p class="big">Escuchá la pregunta</p><div class="row"><button class="sec" id="spk">'+SPK+'Escuchar</button><button class="sec" id="showq">Verla escrita</button></div>':'')
+     +(canSpeak?'<p class="big">Escuchá la pregunta</p><div class="row"><button class="sec" id="spk">'+SPK+'Listen</button><button class="sec" id="showq">Read it</button></div>':'')
      +'<p class="big '+(canSpeak?'hidden':'')+'" id="oq">'+esc(o[0])+'</p>'
-     +'<div class="row"><button class="sec" id="hint">Pista</button></div><p class="muted hidden" id="oh">'+esc(o[1])+'</p>'
-     +(micOk?'<div class="recbox"><div class="row"><button class="sec" id="recb">Grabar mi respuesta</button><span id="recst" class="muted"></span></div><audio id="recau" controls class="hidden"></audio></div>':'')
+     +'<div class="row"><button class="sec" id="hint">Hint</button></div><p class="muted hidden" id="oh">'+esc(o[1])+'</p>'
+     +(micOk?'<div class="recbox"><div class="row"><button class="sec" id="recb">Record</button><span id="recst" class="muted"></span></div><audio id="recau" controls class="hidden"></audio></div>':'')
      +'<div id="om" class="hidden"><div class="fb good">Una buena respuesta:<span class="en">'+esc(o[2])+'</span></div><p>¿Cómo te salió?</p>'
-     +'<div class="opts"><button class="opt" data-rate="bien">Bien</button><button class="opt" data-rate="mas o menos">Más o menos</button><button class="opt" data-rate="repasar">Para repasar</button></div></div></div>'
-     +'<div class="bar"><button class="go" id="rev">Ya contesté en voz alta</button></div>';
+     +'<div class="opts"><button class="opt" data-rate="bien">Good</button><button class="opt" data-rate="mas o menos">So-so</button><button class="opt" data-rate="repasar">Practice again</button></div></div></div>'
+     +'<div class="bar"><button class="go" id="rev">Done</button></div>';
     setTimeout(()=>play('o'+pad(s.k+1),o[0]),250);
   }
   if(s.t==='end'){
@@ -444,10 +444,10 @@ function show(){
     const i=LEVELS.indexOf(L), nx=LEVELS[i+1];
     st.innerHTML='<div class="card" style="justify-content:center;text-align:center"><div class="kicker">'+(L.boss?'Jefe derrotado':'Nivel completado')+'</div><h2>'+esc(L.name)+'</h2>'
      +'<p class="stars" style="font-size:42px">'+'★'.repeat(stars)+'<s>'+'★'.repeat(3-stars)+'</s></p><p class="big">'+line+'</p>'
-     +(L.boss?(RECS.length?'<p><b>Grabaste '+RECS.length+(RECS.length===1?' respuesta.':' respuestas.')+'</b> Mandáselas a Nieves desde Mis resultados.</p>':'')+'<p class="muted">Podés volver a pelear: cada vez te tocan otras preguntas.</p>':'')
+     +(L.boss?(RECS.length?'<p><b>Grabaste '+RECS.length+(RECS.length===1?' respuesta.':' respuestas.')+'</b> Mandáselas a Nieves desde My results.</p>':'')+'<p class="muted">Podés volver a pelear: cada vez te tocan otras preguntas.</p>':'')
      +'</div>'
-     +'<div class="bar">'+(nx?'<button class="go" id="nxl">Nivel '+(i+2)+': '+esc(nx.name)+'</button>':'<button class="go" id="tores">Ver mis resultados</button>')
-     +'<button class="sec" id="again">Repetir</button></div>';
+     +'<div class="bar">'+(nx?'<button class="go" id="nxl">Next level</button>':'<button class="go" id="tores">My results</button>')
+     +'<button class="sec" id="again">Play again</button></div>';
   }
   st.querySelector('h2,.big')?.setAttribute('tabindex','-1'); st.querySelector('h2,.big')?.focus({preventScroll:true});
   window.scrollTo(0,0);
@@ -508,7 +508,7 @@ document.addEventListener('click', e=>{
       fb.className='fb good'; fb.innerHTML=(tries===1?'¡Perfecto! +100 XP':'Ahora sí. +30 XP')+'<span class="en">'+esc(s.full)+'</span><span>Con did, el verbo queda como en el diccionario.</span>'+(canSpeak?'<span class="rep"><button class="mini" id="resay" data-t="'+esc(sp)+'" aria-label="Escuchar de nuevo">'+SPK+'</button>Escuchá y repetilo en voz alta.</span>':'');
       say(sp);
       addXp(tries===1?100:30); document.querySelectorAll('.tile').forEach(t=>t.disabled=true); $('clr').disabled=true;
-      b.textContent='Siguiente'; b.id='next'; b.focus();
+      b.textContent='Next'; b.id='next'; b.focus();
     } else {
       const trap=s.w.filter(w=>!(' '+s.a+' ').includes(' '+w+' '));
       const usedTrap=trap.some(t=>(' '+got+' ').includes(' '+t+' '));
@@ -529,9 +529,9 @@ function menu(){
   $('top').classList.add('hidden'); $('prog').classList.add('hidden');
   const nextI=LEVELS.findIndex(l=>!S.stars[l.id]);
   $('stage').innerHTML='<div class="home">'+PAD+'<h1>Misión inglés</h1><p class="sub">Pasá los 6 niveles y vencé al jefe final.</p>'
-   +(nextI>=0?'<button class="go resume" data-lv="'+nextI+'">'+(nextI===0?'Empezar':'Seguir: nivel '+(nextI+1))+'</button>':'')
+   +(nextI>=0?'<button class="go resume" data-lv="'+nextI+'">'+(nextI===0?'Start':'Continue: level '+(nextI+1))+'</button>':'')
    +'<div class="levels">'+LEVELS.map((l,i)=>'<button class="lvl'+(l.boss?' boss':'')+'" data-lv="'+i+'"><span class="n">'+(i+1)+'</span><span><b>'+esc(l.name)+'</b><small>'+esc(l.sub)+'</small></span><span class="stars">'+starsTxt(S.stars[l.id])+'</span></button>').join('')
-   +'<button class="lvl" id="toresults"><span class="n">★</span><span><b>Mis resultados</b><small>para mandarle a Nieves</small></span><span class="stars"></span></button></div>'
+   +'<button class="lvl" id="toresults"><span class="n">★</span><span><b>My results</b><small>para mandarle a Nieves</small></span><span class="stars"></span></button></div>'
    +'<div class="note">Respondé en voz alta todo lo que puedas: el oral es hablado. Lleva una hora más o menos, y podés cortar y seguir después en este mismo celu. Los audios que grabes en el jefe final mandalos antes de cerrar la página, porque no se guardan.</div></div>';
   window.scrollTo(0,0);
 }
@@ -556,14 +556,14 @@ function summary(){
   return t;
 }
 function results(){
-  $('top').classList.remove('hidden'); $('prog').classList.add('hidden'); $('lvname').textContent='Mis resultados';
+  $('top').classList.remove('hidden'); $('prog').classList.add('hidden'); $('lvname').textContent='My results';
   const rows=LEVELS.filter(l=>l.qs).map(l=>{const rs=Object.values(S.res).filter(r=>r.lv===l.id);return [l.name,rs.filter(r=>r.ok).length,l.qs.length];});
-  $('stage').innerHTML='<div class="card"><h2>Tus resultados</h2><p>Tocá <b>Mandar todo a Nieves</b> y elegí WhatsApp. Va tu resumen'+(RECS.length?' y tus audios del oral, todo junto':'')+'.</p>'
+  $('stage').innerHTML='<div class="card"><h2>Tus resultados</h2><p>Tocá <b>Send to Nieves</b> y elegí WhatsApp. Va tu resumen'+(RECS.length?' y tus audios del oral, todo junto':'')+'.</p>'
    +'<div class="res">'+rows.map(([n,o,t])=>'<div><b>'+esc(n)+'</b><i><em style="width:'+(o/t*100)+'%"></em></i><span>'+o+'/'+t+'</span></div>').join('')+'</div>'
    +'<pre id="sum"></pre><p class="muted" id="msg" role="status"></p>'
    +(RECS.length?'<p><b>Audios grabados: '+RECS.length+'.</b> Van con el resumen.</p>':'')+'<ul class="files hidden" id="files"></ul>'
    +'</div>'
-   +'<div class="bar"><button class="go" id="sendall">Mandar todo a Nieves</button><button class="sec" id="wipe">Borrar todo</button></div>';
+   +'<div class="bar"><button class="go" id="sendall">Send to Nieves</button><button class="sec" id="wipe">Delete all</button></div>';
   $('sum').textContent=summary(); window.scrollTo(0,0);
 }
 async function copy(){
@@ -572,7 +572,7 @@ async function copy(){
   catch(e){ try{ const r=document.createRange(); r.selectNodeContents($('sum')); const s=getSelection(); s.removeAllRanges(); s.addRange(r); m.textContent='Quedó seleccionado: tocá Copiar en tu celu, o sacale captura.'; }catch(e2){ m.textContent='No se pudo copiar: sacale una captura.'; } }
 }
 function wipe(b){
-  if(b.dataset.armed!=='1'){ b.dataset.armed='1'; b.textContent='Sí, borrar'; $('msg').textContent='Se borran tus XP y resultados. Tocá de nuevo para confirmar.'; return; }
+  if(b.dataset.armed!=='1'){ b.dataset.armed='1'; b.textContent='Yes, delete'; $('msg').textContent='Se borran tus XP y resultados. Tocá de nuevo para confirmar.'; return; }
   S={xp:0,res:{},oral:[],stars:{}}; save(); $('xp').textContent='0 XP'; menu();
 }
 

@@ -202,14 +202,14 @@ const LEVELS = [
   ]},
  {id:'l4', name:'Did y didn\'t', sub:'negativas y preguntas', tips:[
    {h:'¿Qué es did?', l:['Para negar o preguntar en pasado usamos <span class="en">didn\'t</span> y <span class="en">did</span>.','<span class="en">I didn\'t play.</span> → No jugué.','<span class="en">Did you play?</span> → ¿Jugaste?']},
-   {h:'La regla de la mochila', l:['El pasado va en una sola mochila.','Si aparece <span class="en">did</span> o <span class="en">didn\'t</span>, ellos la cargan.','El verbo queda en forma base.']},
+   {h:'Con did, el verbo no cambia', l:['En pasado, el verbo cambia: <span class="en">play → played</span>, <span class="en">go → went</span>.','Pero si aparece <span class="en">did</span> o <span class="en">didn\'t</span>, ese ya dice que es pasado. Entonces el verbo queda como está en el diccionario: <span class="en">play</span>, <span class="en">go</span>.','<span class="en">I played.</span> → <span class="en">I didn\'t play.</span> Nunca <span class="bad">didn\'t played</span>']},
    {h:'Así', l:['<span class="en">She stopped.</span> → Ella paró.','<span class="en">She didn\'t stop.</span> → No paró. Nunca <span class="bad">didn\'t stopped</span>','<span class="en">What did she cook?</span> → ¿Qué cocinó? Nunca <span class="bad">did she cooked</span>']},
    {h:'Respuestas cortas', l:['<span class="en">Did you win?</span> → ¿Ganaste?','<span class="en">Yes, I did.</span> → Sí.','<span class="en">No, I didn\'t.</span> → No.']}
   ], qs:[
-   {q:'¿Cuál está bien?', o:["What did she cook?","What did she cooked?","What she cooked did?"], w:'Did ya tiene el pasado: cook.'},
-   {q:'¿Cuál está bien?', o:["Louisa didn't stop.","Louisa didn't stopped.","Louisa doesn't stopped."], w:'Didn\'t + verbo base.'},
+   {q:'¿Cuál está bien?', o:["What did she cook?","What did she cooked?","What she cooked did?"], w:'Did ya dice que es pasado, así que va cook.'},
+   {q:'¿Cuál está bien?', o:["Louisa didn't stop.","Louisa didn't stopped.","Louisa doesn't stopped."], w:'Con didn\'t, el verbo queda como en el diccionario.'},
    {q:'¿Cuál está bien?', o:["We didn't win the game.","We didn't won the game.","We not won the game."], w:'Didn\'t + win.'},
-   {q:'¿Cuál está bien?', o:["Did they cross the river?","Did they crossed the river?","Do they crossed the river?"], w:'Did + sujeto + verbo base.'},
+   {q:'¿Cuál está bien?', o:["Did they cross the river?","Did they crossed the river?","Do they crossed the river?"], w:'Did + quién + verbo como en el diccionario.'},
    {q:'¿Cuál está bien?', o:["Where did they go?","Where did they went?","Where they went did?"], w:'Con did va go, no went.'},
    {q:'Did Samuel play the guitar?', o:["No, he didn't.","No, he doesn't.","No, he wasn't."], w:'Tocaba el violín. Pregunta con did → No, he didn\'t.'},
    {t:'tiles', es:'¿Qué hizo Louisa para el desayuno?', w:['What','did','Louisa','make','made','for breakfast','?'], a:'What did Louisa make for breakfast ?'},
@@ -500,7 +500,7 @@ document.addEventListener('click', e=>{
     if(ok){
       if(tries===1) run.first++;
       const sp=s.a.replace(/ ([?.])$/,'$1');
-      fb.className='fb good'; fb.innerHTML=(tries===1?'¡Perfecto! +100 XP':'Ahora sí. +30 XP')+'<span>Con did, el verbo va en forma base.</span>'+(canSpeak?'<span class="rep"><button class="mini" id="resay" data-t="'+esc(sp)+'" aria-label="Escuchar de nuevo">'+SPK+'</button>Escuchá y repetilo en voz alta.</span>':'');
+      fb.className='fb good'; fb.innerHTML=(tries===1?'¡Perfecto! +100 XP':'Ahora sí. +30 XP')+'<span>Con did, el verbo queda como en el diccionario.</span>'+(canSpeak?'<span class="rep"><button class="mini" id="resay" data-t="'+esc(sp)+'" aria-label="Escuchar de nuevo">'+SPK+'</button>Escuchá y repetilo en voz alta.</span>':'');
       say(sp);
       addXp(tries===1?100:30); document.querySelectorAll('.tile').forEach(t=>t.disabled=true); $('clr').disabled=true;
       b.textContent='Siguiente'; b.id='next'; b.focus();

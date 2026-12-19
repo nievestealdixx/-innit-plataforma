@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Speaking 3-2-1 · Damián</title>
+<title>3-2-1 Speaking Practice</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -80,7 +80,7 @@ footer{margin-top:30px;color:var(--mut);font-size:13px;text-align:center}
 <body>
 <div class="wrap">
 <header>
-  <span class="tag">SPEAKING · 3-2-1</span>
+  <span class="tag">3-2-1 SPEAKING PRACTICE</span>
   <h1>Talk three times. Get faster every time.</h1>
   <p class="lead">Pick a card and talk about it three times: first for 3 minutes, then 2, then 1. Same topic, less time. The page records you, and at the end you send the recording to Nieves.</p>
   <div class="how">
@@ -186,7 +186,7 @@ function open(i){
      '<div class="timer" id="timer">3:00</div><div class="recst" id="recst"></div>'+
      '<button class="main" id="mainb"></button><audio id="au" controls class="hidden"></audio>'+
      '<button class="small hidden" id="again">Record this round again</button>'+
-     '<div class="send hidden" id="send"><p><b>Well done!</b> Now send your recording to Nieves. It\'s one file with your three rounds.</p>'+
+     '<div class="send hidden" id="send"><p><b>Well done!</b> Now send your recording to Nieves. It\'s one file with your three rounds. Tap the button and choose Gmail (or WhatsApp).</p>'+
        '<button class="main" id="sendb">Send to Nieves</button><p class="note" id="sendmsg"></p><div id="dl"></div></div>'+
      '<p class="note">The recording stays on this page until you send it. Send it before you close the page.</p>'+
    '</div>';
@@ -291,15 +291,15 @@ async function send(){
   const c=CARDS[cur], m=$('sendmsg');
   const text='Damián · Speaking 3-2-1 · Card '+c.id+': '+c.t+'\nRound 1: '+fmt(recs[0].secs)+' · Round 2: '+fmt(recs[1].secs)+' · Round 3: '+fmt(recs[2].secs);
   let files;
-  if(recs.every(x=>x.pcm)){ files=[new File([joined()],'damian-321-card'+c.id+'-'+slug(c.t)+'.wav',{type:'audio/wav'})]; }
-  else{ files=recs.map((x,k)=>new File([x.raw],'damian-321-card'+c.id+'-round'+(k+1)+(/mp4/.test(x.raw.type)?'.m4a':'.webm'),{type:x.raw.type})); }
+  if(recs.every(x=>x.pcm)){ files=[new File([joined()],'3-2-1-speaking-practice-card'+c.id+'-'+slug(c.t)+'.wav',{type:'audio/wav'})]; }
+  else{ files=recs.map((x,k)=>new File([x.raw],'3-2-1-speaking-practice-card'+c.id+'-round'+(k+1)+(/mp4/.test(x.raw.type)?'.m4a':'.webm'),{type:x.raw.type})); }
   try{
     if(navigator.share&&navigator.canShare&&navigator.canShare({files})){
       await navigator.share({title:'Speaking 3-2-1 · Card '+c.id,text,files});
-      done(c); m.textContent='Done! Check that it arrived to Nieves.'; return;
+      done(c); m.textContent='Done! Check that the email went to Nieves.'; return;
     }
   }catch(e){ if(e.name==='AbortError') return; }
-  $('dl').innerHTML='<p style="margin:12px 0 6px">Download '+(files.length>1?'these files':'this file')+' and send '+(files.length>1?'them':'it')+' to Nieves by email or WhatsApp, with this text:</p>'+
+  $('dl').innerHTML='<p style="margin:12px 0 6px">Download '+(files.length>1?'these files':'this file')+' and attach '+(files.length>1?'them':'it')+' to an email to Nieves, with this text:</p>'+
     files.map(f=>'<p style="margin:4px 0"><a href="'+URL.createObjectURL(f)+'" download="'+esc(f.name)+'">⬇ '+esc(f.name)+'</a></p>').join('')+
     '<p class="mono" style="font-size:13px;background:#fff;border-radius:8px;padding:8px;white-space:pre-wrap;margin:8px 0 0">'+esc(text)+'</p>';
   done(c); m.textContent='';

@@ -217,52 +217,45 @@ const LEVELS = [
    {t:'tiles', es:'Samuel no tocó el piano.', w:['Samuel','didn\'t','play','played','the piano','.'], a:'Samuel didn\'t play the piano .'},
    {t:'tiles', es:'¿Por qué se sintió cansada Louisa?', w:['Why','did','Louisa','feel','felt','tired','?'], a:'Why did Louisa feel tired ?'}
   ]},
- {id:'l5', name:'La historia del libro', sub:'The Oregon Trail, en pedacitos', tips:[
-   {h:'La historia del libro', l:['Es el texto The Oregon Trail, de tu libro.','Acá va contado fácil, en pedacitos.','Tocá <b>Escuchar</b> y después leelo en voz alta.']}
-  ], story:[
-   ['In the 1800s, more than <mark>500,000 people</mark> from the east of the USA left their homes.','En los años 1800, más de 500.000 personas del este de Estados Unidos dejaron sus casas.'],
-   ['They were called <mark>pioneers</mark>. They travelled west to Oregon and California: <mark>more than 3,000 km</mark>!','Los llamaban pioneros. Viajaron al oeste, a Oregon y California: ¡más de 3.000 km!'],
-   ['Some wanted to <mark>find gold</mark>. Others wanted to <mark>start a new life</mark>.','Algunos querían encontrar oro. Otros querían empezar una vida nueva.'],
-   ['They took tables, chairs, tents and food in their <mark>wagons</mark>. Some families even took a piano!','Llevaban mesas, sillas, carpas y comida en sus carretas. ¡Algunas familias hasta llevaron un piano!'],
-   ['<mark>Oxen</mark> pulled the heavy wagons. People usually <mark>walked or rode horses</mark>.','Los bueyes tiraban de las carretas pesadas. La gente casi siempre caminaba o andaba a caballo.'],
-   ['The journey took <mark>four to six months</mark>.','El viaje duraba de cuatro a seis meses.'],
-   ['<mark>Louisa Evans</mark> was <mark>14</mark>. She travelled with her parents and her two brothers, <mark>Samuel and Jesse</mark>. She wrote a <mark>diary</mark>.','Louisa Evans tenía 14 años. Viajaba con sus padres y sus dos hermanos, Samuel y Jesse. Escribía un diario.'],
-   ['<b>April 8th.</b> Louisa and her mother <mark>got up at 5:30</mark> and made <mark>Johnny cakes</mark> for breakfast.','8 de abril. Louisa y su mamá se levantaron a las 5:30 e hicieron Johnny cakes (tortitas de maíz) para el desayuno.'],
-   ['Then they <mark>tidied the wagon</mark>. They left at 7 am and <mark>didn\'t stop until 5 pm</mark>.','Después ordenaron la carreta. Salieron a las 7 y no pararon hasta las 5 de la tarde.'],
-   ['After dinner, Samuel <mark>played his violin</mark>, and they <mark>sang songs and danced</mark>.','Después de cenar, Samuel tocó el violín, y cantaron y bailaron.'],
-   ['It was a <mark>warm, dry</mark> day. They travelled <mark>24 km</mark>.','Fue un día cálido y seco. Avanzaron 24 km.'],
-   ['<b>May 1st.</b> The night was <mark>cold and rainy</mark>, and all the <mark>tents got wet</mark>.','1 de mayo. La noche fue fría y lluviosa, y todas las carpas se mojaron.'],
-   ['Louisa <mark>didn\'t sleep well</mark>, so she <mark>felt tired</mark> all day.','Louisa no durmió bien, así que estuvo cansada todo el día.'],
-   ['The ground was <mark>muddy</mark>, and they didn\'t travel far. Then they found a <mark>challenge</mark>: a river.','El suelo estaba embarrado y no avanzaron mucho. Después apareció un desafío: un río.'],
-   ['The river was <mark>high because of the rain</mark>. It looked <mark>dangerous</mark>.','El río estaba alto por la lluvia. Parecía peligroso.'],
-   ['They found a <mark>shallow part</mark> and <mark>walked across</mark>. They were <mark>lucky</mark>, but other families weren\'t.','Encontraron una parte poco profunda y cruzaron caminando. Tuvieron suerte, pero otras familias no.']
+ {id:'l5', name:'Lecturas cortas', sub:'fútbol y videojuegos', tips:[
+   {h:'Antes de contestar', l:['Preguntate: ¿qué me están pidiendo?','<span class="en">Who?</span> una persona · <span class="en">When?</span> un momento','<span class="en">How many?</span> un número · <span class="en">Why?</span> una razón']}
+  ], reads:[
+   {t:'The 2022 World Cup', en:'In December 2022, Argentina played the <mark>World Cup final</mark> against <mark>France</mark>. It was a crazy game: <mark>3–3</mark>! Then there were <mark>penalties</mark>, and Argentina won. <mark>Messi</mark> was the captain, and he scored <mark>two goals</mark> in the final.',
+    es:'En diciembre de 2022, Argentina jugó la final del Mundial contra Francia. ¡Fue un partido loco: 3 a 3! Después hubo penales, y Argentina ganó. Messi era el capitán, y metió dos goles en la final.'},
+   {t:'The first Xbox', en:'Microsoft made the <mark>first Xbox</mark> in <mark>2001</mark>. It was big and <mark>black</mark>, with a green X. The most famous game was <mark>Halo</mark>. In Halo, players <mark>fought aliens</mark>.',
+    es:'Microsoft hizo la primera Xbox en 2001. Era grande y negra, con una X verde. El juego más famoso era Halo. En Halo, los jugadores peleaban contra extraterrestres.'},
+   {t:'Minecraft', en:'A Swedish programmer, <mark>Markus Persson</mark>, made Minecraft. The first version came out in <mark>2009</mark>. Players <mark>built houses and cities</mark> with blocks. In <mark>2014</mark>, Microsoft <mark>bought</mark> the game.',
+    es:'Un programador sueco, Markus Persson, hizo Minecraft. La primera versión salió en 2009. Los jugadores construían casas y ciudades con bloques. En 2014, Microsoft compró el juego.'}
   ], qs:[
-   ['tidied','ordenó','cruzó','comió'],['shallow','poco profundo','muy peligroso','bastante alto'],['muddy','embarrado','soleado','nevado'],
-   ['oxen','bueyes','carretas','caballos'],['journey','viaje','diario','carpa'],['challenge','desafío','canción','desayuno'],
-   ['lucky','con suerte','cansados','mojados'],['pioneers','pioneros','animales','vecinos']
-  ].map(([e,...o])=>({q:'"'+e+'" quiere decir…', o, w:e+' = '+o[0]+'.'})), after:true},
- {id:'l6', name:'Preguntas del texto', sub:'el detector de respuestas', tips:[
-   {h:'El detector', l:['Antes de contestar: ¿qué tipo de cosa me piden?','En la prueba pusiste <span class="bad">wagons</span> (cosa) donde iban personas: <span class="en">pioneers</span>.','Y <span class="bad">5:30 AM</span> (hora) donde iba una acción: <span class="en">tidied</span>.']},
-   {h:'Las palabras clave', l:['<span class="en">Who?</span> persona · <span class="en">What?</span> cosa · <span class="en">Where?</span> lugar','<span class="en">When? What time?</span> momento · <span class="en">How many?</span> número','<span class="en">Why?</span> razón → <span class="en">Because…</span>']}
-  ], qs:[
-   ...[['Who moved west across America?','Una persona','Pedía personas: the pioneers.'],
-       ['In the morning, she ___ the wagon.','Una acción','Falta un verbo: tidied.'],
-       ['What did Samuel play?','Una cosa','Una cosa: the violin.'],
-       ['Why was the river high?','Una razón','Because of the rain.'],
-       ['How many km did they travel on April 8th?','Un número','24.']
-      ].map(([q,t,w])=>({q, sub:'¿Qué tipo de respuesta va?', o:[t,...pick(['Una persona','Una cosa','Una acción','Un momento','Un número','Una razón','Un lugar'].filter(y=>y!==t),2)], w})),
-   {q:'Who moved west on the Oregon Trail?', o:['The pioneers','The wagons','The oxen'], w:'Las personas eran the pioneers.'},
-   {q:'What pulled the heavy wagons?', o:['Oxen','Horses','Dogs'], w:'Los bueyes. En los caballos andaba la gente.'},
-   {q:'Who were Samuel and Jesse?', o:['Her brothers','Her parents','Her friends'], w:'Sus dos hermanos.'},
-   {q:'What time did Louisa get up?', o:['At 5:30 am','At 7:00 am','At 5:00 pm'], w:'A las 5:30. A las 7 salieron, a las 5 pararon.'},
-   {q:'What did they do after breakfast?', o:['They tidied the wagon.','They played the violin.','They crossed a river.'], w:'Ordenaron la carreta.'},
-   {q:'Why did some pioneers travel west?', o:['To find gold or start a new life.','Because their wagons were heavy.','To play music and dance at night.'], w:'Oro o una vida nueva.'},
-   {q:'Why did the tents get wet?', o:['Because it rained at night.','Because they crossed a river.','Because the oxen were tired.'], w:'Llovió de noche.'},
-   {q:'Why did Louisa feel tired on May 1st?', o:["She didn't sleep well.","She played the violin.","She tidied the wagon."], w:'No durmió bien.'},
-   {q:'How did they cross the river?', o:['They walked across a shallow part.','They rode their horses very fast.','They swam across the deep part.'], w:'Por una parte poco profunda, caminando.'},
-   {q:'"We were lucky, but other people weren\'t." It means…', o:["Some families had problems crossing.","Everybody crossed the river easily.","Louisa's family didn't cross it."], w:'A otras familias les fue mal.'},
-   {q:'Was the journey easy?', o:['No, it was long and difficult.','Yes, it was short and quick.','Yes, they travelled by train.'], w:'Duraba meses, con lluvia, barro y ríos.'}
+   {r:0, q:'Who did Argentina play in the final?', o:['France','Brazil','Qatar'], w:'Jugó contra Francia (France).'},
+   {r:0, q:'How many goals did Messi score in the final?', o:['Two','Three','One'], w:'Metió dos: two goals.'},
+   {r:0, q:'How did Argentina win?', o:['With penalties.','With a late goal.','With five goals.'], w:'Terminó 3 a 3 y ganó por penales.'},
+   {r:0, q:'Who was the captain?', sub:'¿Qué tipo de respuesta va?', o:['Una persona','Un número','Un momento'], w:'Who pide una persona: Messi.'},
+   {r:1, q:'When did Microsoft make the first Xbox?', o:['In 2001','In 2011','In 1991'], w:'En 2001.'},
+   {r:1, q:'What was the most famous game?', o:['Halo','Minecraft','FIFA'], w:'Halo. Minecraft es de la otra lectura.'},
+   {r:1, q:'What colour was the first Xbox?', o:['It was black.','It was green.','It was white.'], w:'Era negra. Lo verde era solo la X.'},
+   {r:2, q:'Who made Minecraft?', o:['Markus Persson','Microsoft','Lionel Messi'], w:'Lo hizo Markus Persson. Microsoft lo compró después.'},
+   {r:2, q:'What did players build?', o:['Houses and cities','Cars and planes','Football stadiums'], w:'Casas y ciudades con bloques.'},
+   {r:2, q:'What happened in 2014?', o:['Microsoft bought Minecraft.','Microsoft made Minecraft.','Argentina won the World Cup.'], w:'Microsoft lo compró (bought) en 2014.'},
+   {q:'Which two texts talk about Microsoft?', o:['Xbox and Minecraft','World Cup and Xbox','World Cup and Minecraft'], w:'Microsoft hizo la Xbox y compró Minecraft.'},
+   {q:'What happened first?', o:['The first Xbox','The first Minecraft','The World Cup final'], w:'Xbox en 2001, Minecraft en 2009 y la final en 2022.'}
   ]},
+ {id:'l6', name:'El texto del libro', sub:'The Oregon Trail, cortito', tips:[
+   {h:'El texto de tu libro', l:['Es The Oregon Trail, contado fácil en 3 pantallas.','En la prueba pusiste <span class="bad">wagons</span> (una cosa) donde iban personas: <span class="en">pioneers</span>.','Y <span class="bad">5:30 AM</span> (una hora) donde iba una acción: <span class="en">tidied</span>.']}
+  ], story:[
+   ['In the 1800s, many families travelled west across the USA in <mark>wagons</mark>. They were called <mark>pioneers</mark>. <mark>Oxen</mark> pulled the wagons. Some pioneers wanted to <mark>find gold</mark>.','En los años 1800, muchas familias viajaron al oeste de Estados Unidos en carretas. Los llamaban pioneros. Los bueyes tiraban de las carretas. Algunos pioneros querían encontrar oro.'],
+   ['<mark>Louisa</mark> was <mark>14</mark>. On April 8th, she <mark>got up at 5:30</mark> and <mark>tidied the wagon</mark>. After dinner, her brother <mark>Samuel</mark> played the <mark>violin</mark>. It was a <mark>warm, dry</mark> day.','Louisa tenía 14 años. El 8 de abril se levantó a las 5:30 y ordenó la carreta. Después de cenar, su hermano Samuel tocó el violín. Fue un día cálido y seco.'],
+   ['On May 1st, it was <mark>cold and rainy</mark>. Louisa <mark>didn\'t sleep well</mark>, so she felt <mark>tired</mark>. Then they found a <mark>river</mark>. They <mark>walked across</mark> a shallow part. They were <mark>lucky</mark>!','El 1 de mayo hizo frío y llovió. Louisa no durmió bien, así que estaba cansada. Después encontraron un río. Lo cruzaron caminando por una parte poco profunda. ¡Tuvieron suerte!']
+  ], qs:[
+   {q:'Who travelled west in wagons?', o:['The pioneers','The wagons','The oxen'], w:'Las personas eran the pioneers.'},
+   {q:'What pulled the wagons?', o:['Oxen','Horses','Dogs'], w:'Los bueyes: oxen.'},
+   {q:'Why did some pioneers travel west?', o:['To find gold.','To play football.','To buy a wagon.'], w:'Querían encontrar oro.'},
+   {q:'In the morning, Louisa ___ the wagon.', o:['tidied','5:30','Samuel'], w:'Falta una acción: tidied (ordenó).'},
+   {q:'What did Samuel play?', o:['The violin','The piano','Football'], w:'El violín.'},
+   {q:'What was the weather like on May 1st?', o:['Cold and rainy','Warm and dry','Hot and sunny'], w:'Hizo frío y llovió.'},
+   {q:'Why did Louisa feel tired?', o:["She didn't sleep well.","She played the violin.","She tidied the wagon."], w:'No durmió bien.'},
+   {q:'How did they cross the river?', o:['They walked across.','They swam across.','They rode horses.'], w:'Cruzaron caminando por una parte poco profunda.'}
+  ], after:true},
  {id:'l7', name:'Jefe final', sub:'simulacro del oral', boss:true, tips:[
    {h:'Jefe final: el oral', l:['6 preguntas habladas, como en el oral.','Escuchala y contestá <b>en voz alta</b>. Con una oración corta alcanza.','Después mirá la respuesta modelo y decí cómo te salió.']},
    {h:'Frases salvavidas', l:['<span class="en">Can you repeat the question, please?</span>','<span class="en">Let me think…</span>','<span class="en">I don\'t know.</span>']}
@@ -384,7 +377,11 @@ let L=null, steps=[], si=0, run={first:0,total:0};
 function build(lv){
   const out = lv.tips.map(t=>({t:'tip',...t}));
   if(lv.story) lv.story.forEach((s,i)=>out.push({t:'story',en:s[0],es:s[1],n:i+1,of:lv.story.length,key:'h'+pad(i+1)}));
-  if(lv.qs) shuffle(lv.qs.map((q,i)=>({...q,id:lv.id+'-'+i}))).forEach(q=>out.push(q.t==='tiles'?q:{t:'q',...q}));
+  const qs=(lv.qs||[]).map((q,i)=>({...q,id:lv.id+'-'+i})), asStep=q=>q.t==='tiles'?q:{t:'q',...q};
+  if(lv.reads){
+    lv.reads.forEach((rd,r)=>{ out.push({t:'story',title:rd.t,en:rd.en,es:rd.es,n:r+1,of:lv.reads.length,lab:'Lectura'}); shuffle(qs.filter(q=>q.r===r)).forEach(q=>out.push({...asStep(q),rt:rd.en})); });
+    shuffle(qs.filter(q=>q.r===undefined)).forEach(q=>out.push(asStep(q)));
+  } else shuffle(qs).forEach(q=>out.push(asStep(q)));
   if(lv.boss) shuffle(ORAL.map((_,i)=>i)).slice(0,6).forEach((k,n)=>out.push({t:'oral',k,n:n+1}));
   out.push({t:'end'});
   return out;
@@ -402,13 +399,13 @@ function show(){
     st.innerHTML='<div class="card"><div class="kicker">Tip</div><h2>'+s.h+'</h2>'+(hasEn&&canSpeak?'<p class="muted">Tocá el parlante, escuchá y repetilo en voz alta.</p>':'')+'<ul class="lines">'+s.l.map(x=>'<li><span class="tx">'+x+'</span>'+(/class="en"/.test(x)&&canSpeak?'<button class="mini" data-tip aria-label="Escuchar">'+SPK+'</button>':'')+'</li>').join('')+'</ul></div>'+nextBtn('Siguiente');
   }
   if(s.t==='story'){
-    st.innerHTML='<div class="card"><div class="kicker">La historia · '+s.n+' de '+s.of+'</div><p class="big">'+s.en+'</p>'
+    st.innerHTML='<div class="card"><div class="kicker">'+(s.lab||'La historia')+' · '+s.n+' de '+s.of+'</div>'+(s.title?'<h2>'+esc(s.title)+'</h2>':'')+'<p class="big">'+s.en+'</p>'
      +'<div class="row">'+(canSpeak?'<button class="sec" id="spk">'+SPK+'Escuchar</button>':'')+'<button class="sec" id="tr">¿En español?</button></div>'
      +'<p class="es hidden" id="es">'+esc(s.es)+'</p></div>'+nextBtn('Siguiente');
   }
   if(s.t==='q'){
     const opts=mix(s.o);
-    st.innerHTML='<div class="card" data-tries="0">'+(s.icon?ICON[s.icon]:'')+'<p class="big">'+esc(s.q)+'</p>'+(s.sub?'<p class="muted">'+esc(s.sub)+'</p>':'')
+    st.innerHTML='<div class="card" data-tries="0">'+(s.icon?ICON[s.icon]:'')+'<p class="big">'+esc(s.q)+'</p>'+(s.sub?'<p class="muted">'+esc(s.sub)+'</p>':'')+(s.rt?'<details><summary class="muted">Ver la lectura de nuevo</summary><p>'+s.rt+'</p></details>':'')
      +'<div class="opts">'+opts.map(([t,ok])=>'<button class="opt" data-ok="'+(ok?1:0)+'">'+esc(t)+'</button>').join('')+'</div><div id="fb"></div></div>'+nextBtn('Siguiente',true);
   }
   if(s.t==='tiles'){

@@ -510,7 +510,14 @@ document.addEventListener('click', e=>{
       addXp(tries===1?100:30); document.querySelectorAll('.tile').forEach(t=>t.disabled=true); $('clr').disabled=true;
       b.textContent='Siguiente'; b.id='next'; b.focus();
     } else {
-      fb.className='fb try'; fb.textContent=/bought|played|lost/.test(got)?'Usaste la palabra trampa: con did o didn\'t el verbo no va en pasado.':'El orden no es ese. Pregunta: palabra de pregunta + did + quién + verbo.';
+      const trap=s.w.filter(w=>!(' '+s.a+' ').includes(' '+w+' '));
+      const usedTrap=trap.some(t=>(' '+got+' ').includes(' '+t+' '));
+      let msg=usedTrap?'Usaste la palabra trampa: con did o didn\'t el verbo no va en pasado.':'El orden no es ese. Pista: '+(/^(what|why|where|when|did)\b/.test(s.a)?'pregunta + did + quién + verbo.':'quién + didn\'t + verbo.');
+      /* después de un error, saco la palabra trampa; después de dos, muestro cómo empieza */
+      document.querySelectorAll('.tile').forEach(t=>{ if(trap.includes(t.textContent)){ if(t.dataset.from!==undefined){ $('pool').querySelector('[data-k="'+t.dataset.from+'"]').classList.remove('used'); t.remove(); } else { t.classList.add('used'); t.disabled=true; } } });
+      if(trap.length) msg+=' Ya te saqué la palabra trampa.';
+      if(tries>=2) msg+=' Empieza así: '+s.a.split(' ').slice(0,2).join(' ')+'…';
+      fb.className='fb try'; fb.textContent=msg;
     }
     save(); return;
   }

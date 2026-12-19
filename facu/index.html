@@ -277,7 +277,7 @@ function addXp(n){ S.xp+=n; $('xp').textContent=S.xp+' XP'; save(); }
 
 /* ---------- voz ---------- */
 const hasTTS='speechSynthesis' in window;
-function say(t){ if(!hasTTS) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,'')); const v=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang)); u.voice=v.find(x=>/en[-_]US/i.test(x.lang))||v[0]||null; u.lang='en-US'; u.rate=.88; speechSynthesis.speak(u);}catch(e){} }
+function say(t){ if(!hasTTS) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,'').replace(/\s*[→·]\s*/g,', ').replace(/…/g,'')); const v=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang)); u.voice=v.find(x=>/en[-_]US/i.test(x.lang))||v[0]||null; u.lang='en-US'; u.rate=.88; speechSynthesis.speak(u);}catch(e){} }
 if(hasTTS) speechSynthesis.getVoices();
 const REC = ['o01','o02','o03','o04','o17','o18'];   // archivos grabados que existen en audio/, por ejemplo 'o01'
 const canSpeak=hasTTS||REC.length>0;

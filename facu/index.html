@@ -159,12 +159,12 @@ const LEVELS = [
  {id:'l1', name:'El clima', sub:'sunny, rainy, windy…', tips:[
    {h:'¿Cómo está el clima?', l:['<span class="en">What\'s the weather like?</span>','<span class="en">It\'s sunny.</span> → Está soleado. (hoy)','<span class="en">It was rainy.</span> → Estuvo lluvioso. (pasado)']},
    {h:'El truco: cosa + y', l:['<span class="en">rain → rainy</span>','<span class="en">sun → sunny</span> (doble n)','<span class="en">fog → foggy</span> (doble g)']},
-   {h:'Ojo con estas', l:['<span class="en">windy</span> = con viento','<span class="en">wet</span> = mojado (no es clima)','<span class="bad">The weather it\'s cloudy</span> → <span class="en">It\'s cloudy.</span>']}
+   {h:'Ojo con estas', l:['<span class="en">windy</span> = con viento','<span class="en">wet</span> = mojado. Para el clima, <span class="en">It\'s wet</span> = está lluvioso. Húmedo es <span class="en">humid</span>.','<span class="bad">The weather it\'s cloudy</span> → <span class="en">It\'s cloudy.</span>']}
   ], qs:[
    ...WX.map(([n,a,ns,as])=>({icon:a, q:"What's the weather like?", o:["It's "+a+".",...pick(WX.filter(x=>x[1]!==a).map(x=>"It's "+x[1]+"."),2)], w:a+' = '+as+'. Viene de '+n+' ('+ns+').'})),
    {q:'sun → ?', o:['sunny','suny','sunney'], w:'sunny = soleado. Se duplica la n.'},
    {q:'cloud → ?', o:['cloudy','clowdy','cloudly'], w:'cloudy = nublado. Es cloud (nube) + y, con ou como cloud.'},
-   {q:'"wet" quiere decir…', o:['mojado','ventoso','nublado'], w:'Wet es mojado. Ventoso es windy.'},
+   {q:'"wet" quiere decir…', o:['mojado','ventoso','nublado'], w:'Wet es mojado. Un día wet es un día de lluvia. Ventoso es windy.'},
    {q:'¿Cuál está bien?', o:["It's cloudy today.","The weather it's cloudy.","Today cloudy it is."], w:'Empezás con It\'s, sin repetir the weather.'}
   ]},
  {id:'l2', name:'Was o were', sub:'el pasado de "to be"', tips:[

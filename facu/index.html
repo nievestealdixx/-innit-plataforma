@@ -158,7 +158,7 @@ const IRR=[['go','went','goed','got','ir'],['get','got','getted','gone','consegu
 const LEVELS = [
  {id:'l1', name:'El clima', sub:'sunny, rainy, windy…', tips:[
    {h:'¿Cómo está el clima?', l:['<span class="en">What\'s the weather like?</span>','<span class="en">It\'s sunny.</span> → Está soleado. (hoy)','<span class="en">It was rainy.</span> → Estuvo lluvioso. (pasado)']},
-   {h:'El truco: cosa + y', l:['<span class="en">rain → rainy</span>','<span class="en">sun → sunny</span> (doble n)','<span class="en">fog → foggy</span> (doble g)']},
+   {h:'El truco: cosa + y', l:['<span class="en">rain</span> → <span class="en">rainy</span>','<span class="en">sun</span> → <span class="en">sunny</span> (doble n)','<span class="en">fog</span> → <span class="en">foggy</span> (doble g)']},
    {h:'Ojo con estas', l:['<span class="en">windy</span> = con viento','<span class="en">wet</span> = mojado. Para el clima, <span class="en">It\'s wet</span> = está lluvioso. Húmedo es <span class="en">humid</span>.','<span class="bad">The weather it\'s cloudy</span> → <span class="en">It\'s cloudy.</span>']}
   ], qs:[
    ...WX.map(([n,a,ns,as])=>({icon:a, q:"What's the weather like?", o:["It's "+a+".",...pick(WX.filter(x=>x[1]!==a).map(x=>"It's "+x[1]+"."),2)], w:a+' = '+as+'. Viene de '+n+' ('+ns+').'})),
@@ -190,9 +190,9 @@ const LEVELS = [
   ]},
  {id:'l3', name:'Pasado simple', sub:'played, went, bought…', tips:[
    {h:'¿Para qué se usa el pasado simple?', l:['Para contar cosas que ya pasaron y terminaron.','<span class="en">Yesterday I played football.</span> → Ayer jugué al fútbol.','<span class="en">Argentina won the World Cup.</span> → Argentina ganó el Mundial.']},
-   {h:'Regulares: + ed', l:['<span class="en">play → played</span>','<span class="en">dance → danced</span> (solo -d)','<span class="en">tidy → tidied</span>, <span class="en">cry → cried</span>']},
-   {h:'La trampa de la doble letra', l:['Cortos que terminan consonante-vocal-consonante duplican la última.','<span class="en">plan → planned</span>','<span class="en">stop → stopped</span>']},
-   {h:'Irregulares: de memoria', l:['<span class="en">go → went</span> (got es de get)','<span class="en">buy → bought · ride → rode</span>','<span class="en">swim → swam · feel → felt</span>']}
+   {h:'Regulares: + ed', l:['<span class="en">play</span> → <span class="en">played</span>','<span class="en">dance</span> → <span class="en">danced</span> (solo -d)','<span class="en">tidy</span> → <span class="en">tidied</span>, <span class="en">cry</span> → <span class="en">cried</span>']},
+   {h:'La trampa de la doble letra', l:['Cortos que terminan consonante-vocal-consonante duplican la última.','<span class="en">plan</span> → <span class="en">planned</span>','<span class="en">stop</span> → <span class="en">stopped</span>']},
+   {h:'Irregulares: de memoria', l:['<span class="en">go</span> → <span class="en">went</span> (got es de get)','<span class="en">buy</span> → <span class="en">bought</span> · <span class="en">ride</span> → <span class="en">rode</span>','<span class="en">swim</span> → <span class="en">swam</span> · <span class="en">feel</span> → <span class="en">felt</span>']}
   ], qs:[
    ...IRR.map(([b,p,x,y,es])=>({q:b+' → ?', o:[p,x,y], w:b+' ('+es+') → '+p+'.'+(b==='go'?' Got es el pasado de get.':'')})),
    {q:'plan → ?', o:['planned','planed','plannd'], w:'plan (planear). Se duplica la n.'},
@@ -202,7 +202,7 @@ const LEVELS = [
   ]},
  {id:'l4', name:'Did y didn\'t', sub:'negativas y preguntas', tips:[
    {h:'¿Qué es did?', l:['Para negar o preguntar en pasado usamos <span class="en">didn\'t</span> y <span class="en">did</span>.','<span class="en">I didn\'t play.</span> → No jugué.','<span class="en">Did you play?</span> → ¿Jugaste?']},
-   {h:'Con did, el verbo no cambia', l:['En pasado, el verbo cambia: <span class="en">play → played</span>, <span class="en">go → went</span>.','Pero si aparece <span class="en">did</span> o <span class="en">didn\'t</span>, ese ya dice que es pasado. Entonces el verbo queda como está en el diccionario: <span class="en">play</span>, <span class="en">go</span>.','<span class="en">I played.</span> → <span class="en">I didn\'t play.</span> Nunca <span class="bad">didn\'t played</span>']},
+   {h:'Con did, el verbo no cambia', l:['En pasado, el verbo cambia: <span class="en">play</span> → <span class="en">played</span>, <span class="en">go</span> → <span class="en">went</span>.','Pero si aparece <span class="en">did</span> o <span class="en">didn\'t</span>, ese ya dice que es pasado. Entonces el verbo queda como está en el diccionario: <span class="en">play</span>, <span class="en">go</span>.','<span class="en">I played.</span> → <span class="en">I didn\'t play.</span> Nunca <span class="bad">didn\'t played</span>']},
    {h:'Así', l:['<span class="en">She stopped.</span> → Ella paró.','<span class="en">She didn\'t stop.</span> → No paró. Nunca <span class="bad">didn\'t stopped</span>','<span class="en">What did she cook?</span> → ¿Qué cocinó? Nunca <span class="bad">did she cooked</span>']},
    {h:'Respuestas cortas', l:['<span class="en">Did you win?</span> → ¿Ganaste?','<span class="en">Yes, I did.</span> → Sí.','<span class="en">No, I didn\'t.</span> → No.']}
   ], qs:[

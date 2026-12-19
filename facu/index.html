@@ -529,7 +529,7 @@ function menu(){
   $('top').classList.add('hidden'); $('prog').classList.add('hidden');
   const nextI=LEVELS.findIndex(l=>!S.stars[l.id]);
   $('stage').innerHTML='<div class="home">'+PAD+'<h1>Misión inglés</h1><p class="sub">Pasá los 6 niveles y vencé al jefe final.</p>'
-   +(nextI>=0?'<button class="go resume" data-lv="'+nextI+'">'+(nextI===0?'Start':'Continue: level '+(nextI+1))+'</button>':'')
+   +'<button class="go resume" data-lv="'+Math.max(nextI,0)+'">'+(nextI===0?'Start':nextI>0?'Continue: level '+(nextI+1):'Play again')+'</button>'
    +'<div class="levels">'+LEVELS.map((l,i)=>'<button class="lvl'+(l.boss?' boss':'')+'" data-lv="'+i+'"><span class="n">'+(i+1)+'</span><span><b>'+esc(l.name)+'</b><small>'+esc(l.sub)+'</small></span><span class="stars">'+starsTxt(S.stars[l.id])+'</span></button>').join('')
    +'<button class="lvl" id="toresults"><span class="n">★</span><span><b>My results</b><small>para mandarle a Nieves</small></span><span class="stars"></span></button></div>'
    +'<div class="note">Respondé en voz alta todo lo que puedas: el oral es hablado. Lleva una hora más o menos, y podés cortar y seguir después en este mismo celu. Los audios que grabes en el jefe final mandalos antes de cerrar la página, porque no se guardan.</div></div>';

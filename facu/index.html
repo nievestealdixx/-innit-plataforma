@@ -212,10 +212,10 @@ const LEVELS = [
    {q:'¿Cuál está bien?', o:["Did they win the game?","Did they won the game?","Do they won the game?"], w:'Did + quién + verbo como en el diccionario.'},
    {q:'¿Cuál está bien?', o:["Where did they go?","Where did they went?","Where they went did?"], w:'Con did va go, no went.'},
    {q:'Did Messi play in the final?', o:["Yes, he did.","Yes, he does.","Yes, he was."], w:'Pregunta con did → respuesta con did: Yes, he did.'},
-   {t:'tiles', es:'¿Qué compraste ayer?', w:['What','did','you','buy','bought','yesterday','?'], a:'What did you buy yesterday ?'},
-   {t:'tiles', es:'¿Jugaste a la Xbox ayer?', w:['Did','you','play','played','Xbox','yesterday','?'], a:'Did you play Xbox yesterday ?'},
-   {t:'tiles', es:'Messi no jugó ayer.', w:['Messi','didn\'t','play','played','yesterday','.'], a:'Messi didn\'t play yesterday .'},
-   {t:'tiles', es:'¿Por qué perdieron el partido?', w:['Why','did','they','lose','lost','the game','?'], a:'Why did they lose the game ?'}
+   {t:'tiles', es:'¿Qué compraste ayer?', w:['what','did','you','buy','bought','yesterday'], a:'what did you buy yesterday', full:'What did you buy yesterday?'},
+   {t:'tiles', es:'¿Jugaste a la Xbox ayer?', w:['did','you','play','played','Xbox','yesterday'], a:'did you play Xbox yesterday', full:'Did you play Xbox yesterday?'},
+   {t:'tiles', es:'Messi no jugó ayer.', w:['Messi','didn\'t','play','played','yesterday'], a:'Messi didn\'t play yesterday', full:'Messi didn\'t play yesterday.'},
+   {t:'tiles', es:'¿Por qué perdieron el partido?', w:['why','did','they','lose','lost','the game'], a:'why did they lose the game', full:'Why did they lose the game?'}
   ]},
  {id:'l5', name:'Lecturas cortas', sub:'fútbol y videojuegos', tips:[
    {h:'Antes de contestar', l:['Preguntate: ¿qué me están pidiendo?','<span class="en">Who?</span> una persona · <span class="en">When?</span> un momento','<span class="en">How many?</span> un número · <span class="en">Why?</span> una razón']}
@@ -484,12 +484,12 @@ document.addEventListener('click', e=>{
     const fb=$('fb'), got=[...$('line').children].map(x=>x.textContent).join(' ');
     if(!got){ fb.className='fb try'; fb.textContent='Primero tocá las palabras.'; return; }
     const card=document.querySelector('.card'), tries=+card.dataset.tries+1; card.dataset.tries=tries;
-    const ok=got===s.a, tidy=x=>x.replace(/ ([?.])$/,'$1');
-    if(tries===1){ run.total++; if(!S.res[s.id]) S.res[s.id]={lv:L.id,q:s.es,ans:tidy(s.a),ok,first:tidy(got)}; }
+    const ok=got===s.a;
+    if(tries===1){ run.total++; if(!S.res[s.id]) S.res[s.id]={lv:L.id,q:s.es,ans:s.full,ok,first:got}; }
     if(ok){
       if(tries===1) run.first++;
-      const sp=s.a.replace(/ ([?.])$/,'$1');
-      fb.className='fb good'; fb.innerHTML=(tries===1?'¡Perfecto! +100 XP':'Ahora sí. +30 XP')+'<span>Con did, el verbo queda como en el diccionario.</span>'+(canSpeak?'<span class="rep"><button class="mini" id="resay" data-t="'+esc(sp)+'" aria-label="Escuchar de nuevo">'+SPK+'</button>Escuchá y repetilo en voz alta.</span>':'');
+      const sp=s.full;
+      fb.className='fb good'; fb.innerHTML=(tries===1?'¡Perfecto! +100 XP':'Ahora sí. +30 XP')+'<span class="en">'+esc(s.full)+'</span><span>Con did, el verbo queda como en el diccionario.</span>'+(canSpeak?'<span class="rep"><button class="mini" id="resay" data-t="'+esc(sp)+'" aria-label="Escuchar de nuevo">'+SPK+'</button>Escuchá y repetilo en voz alta.</span>':'');
       say(sp);
       addXp(tries===1?100:30); document.querySelectorAll('.tile').forEach(t=>t.disabled=true); $('clr').disabled=true;
       b.textContent='Siguiente'; b.id='next'; b.focus();

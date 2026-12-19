@@ -38,6 +38,34 @@ h1,h2,.ttl{font-family:"Chakra Petch","Arial Narrow",system-ui,sans-serif;font-w
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--xp);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:520px){
+  body{font-size:16px}
+  .app{padding:0 12px}
+  .top{padding:8px 0 6px;gap:8px}
+  .menu{min-height:40px;padding:6px 10px;font-size:15px}
+  .lv{font-size:13px}
+  .xp{padding:4px 10px;font-size:15px}
+  .prog{margin-bottom:8px}
+  .card{padding:14px 14px;gap:8px;border-radius:18px}
+  .card h2{font-size:24px}
+  .big{font-size:19px;line-height:1.3}
+  .ico{width:56px;height:56px}
+  .opt{min-height:46px;padding:9px 12px;font-size:17px}
+  .opts{gap:8px}
+  .lines{gap:6px}.lines li{padding:8px 10px}
+  .mini{width:40px;height:40px}
+  .fb{padding:8px 10px;font-size:15px}
+  .tile{min-height:42px;padding:6px 10px}
+  .line{min-height:52px}
+  .sec{min-height:42px;padding:8px 12px}
+  .go{min-height:50px;font-size:19px}
+  .pad{width:min(180px,50%);margin:4px auto 0}
+  .home h1{font-size:32px}.home .sub{margin:4px 0 10px}
+  .lvl{min-height:56px;padding:6px 10px;grid-template-columns:42px minmax(0,1fr) auto}
+  .lvl .n{width:42px;height:42px;font-size:20px}
+  .note{padding:8px 12px;margin:8px 0;font-size:14px}
+}
+.bar{position:sticky;bottom:0;background:var(--bg)}
 
 .app{min-height:100%;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding:0 16px}
 .top{display:flex;align-items:center;gap:10px;padding:12px 0 8px}
@@ -304,6 +332,23 @@ function play(key,text){
 }
 const pad=n=>String(n).padStart(2,'0');
 
+/* ruiditos: bien, mal y nivel terminado */
+let actx=null;
+function beep(type){
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended') actx.resume();
+    const t=actx.currentTime;
+    const notes=type==='ok'?[[660,0],[990,.1]]:type==='win'?[[523,0],[659,.12],[784,.24],[1047,.38]]:[[220,0],[165,.14]];
+    notes.forEach(([f,d])=>{
+      const o=actx.createOscillator(), g=actx.createGain();
+      o.type=type==='no'?'sawtooth':'triangle'; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t+d); g.gain.exponentialRampToValueAtTime(type==='no'?0.07:0.18,t+d+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+d+(type==='win'?0.3:0.2));
+      o.connect(g); g.connect(actx.destination); o.start(t+d); o.stop(t+d+0.35);
+    });
+  }catch(e){}
+}
+
 /* ---------- grabar respuestas (anda en la página publicada en Vercel, no en vistas previas que bloquean el micrófono) ---------- */
 const micOk=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 const RECS=[];   // {name,q,blob} solo mientras la página está abierta
@@ -436,6 +481,7 @@ function show(){
     setTimeout(()=>play('o'+pad(s.k+1),o[0]),250);
   }
   if(s.t==='end'){
+    beep('win');
     let stars, line;
     if(L.boss){ stars=run.oralOk>=5?3:run.oralOk>=3?2:1; line=run.oralOk+' de 6 te salieron bien.'; }
     else if(L.qs){ const p=run.total?run.first/run.total:1; stars=p>=.9?3:p>=.7?2:1; line=run.first+' de '+run.total+' bien a la primera.'; }
@@ -484,9 +530,9 @@ document.addEventListener('click', e=>{
       b.classList.add('ok'); card.querySelectorAll('.opt').forEach(x=>x.disabled=true);
       const sp=spoken(s);
       fb.className='fb good'; fb.innerHTML=(tries===1?'¡Bien! +100 XP':'Ahora sí. +30 XP')+'<span>'+esc(s.w)+'</span>'+(sp&&canSpeak?'<span class="rep"><button class="mini" id="resay" data-t="'+esc(sp)+'" aria-label="Escuchar de nuevo">'+SPK+'</button>Escuchá y repetilo en voz alta.</span>':'');
-      if(sp) say(sp);
+      beep('ok'); if(sp) setTimeout(()=>say(sp),450);
       addXp(tries===1?100:30); $('next').disabled=false; $('next').focus();
-    } else { b.classList.add('no'); b.disabled=true; fb.className='fb try'; fb.textContent='Casi. Probá otra.'; }
+    } else { beep('no'); b.classList.add('no'); b.disabled=true; fb.className='fb try'; fb.textContent='Casi. Probá otra.'; }
     save(); return;
   }
   if(b.classList.contains('tile')){
@@ -506,7 +552,7 @@ document.addEventListener('click', e=>{
       if(tries===1) run.first++;
       const sp=s.full;
       fb.className='fb good'; fb.innerHTML=(tries===1?'¡Perfecto! +100 XP':'Ahora sí. +30 XP')+'<span class="en">'+esc(s.full)+'</span><span>Con did, el verbo queda como en el diccionario.</span>'+(canSpeak?'<span class="rep"><button class="mini" id="resay" data-t="'+esc(sp)+'" aria-label="Escuchar de nuevo">'+SPK+'</button>Escuchá y repetilo en voz alta.</span>':'');
-      say(sp);
+      beep('ok'); setTimeout(()=>say(sp),450);
       addXp(tries===1?100:30); document.querySelectorAll('.tile').forEach(t=>t.disabled=true); $('clr').disabled=true;
       b.textContent='Next'; b.id='next'; b.focus();
     } else {
@@ -517,7 +563,7 @@ document.addEventListener('click', e=>{
       document.querySelectorAll('.tile').forEach(t=>{ if(trap.includes(t.textContent)){ if(t.dataset.from!==undefined){ $('pool').querySelector('[data-k="'+t.dataset.from+'"]').classList.remove('used'); t.remove(); } else { t.classList.add('used'); t.disabled=true; } } });
       if(trap.length) msg+=' Ya te saqué la palabra trampa.';
       if(tries>=2) msg+=' Empieza así: '+s.a.split(' ').slice(0,2).join(' ')+'…';
-      fb.className='fb try'; fb.textContent=msg;
+      beep('no'); fb.className='fb try'; fb.textContent=msg;
     }
     save(); return;
   }

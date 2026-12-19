@@ -558,7 +558,7 @@ function summary(){
 function results(){
   $('top').classList.remove('hidden'); $('prog').classList.add('hidden'); $('lvname').textContent='Mis resultados';
   const rows=LEVELS.filter(l=>l.qs).map(l=>{const rs=Object.values(S.res).filter(r=>r.lv===l.id);return [l.name,rs.filter(r=>r.ok).length,l.qs.length];});
-  $('stage').innerHTML='<div class="card"><h2>Tus resultados</h2><p>Tocá <b>Mandar todo a Nieves</b> y elegí WhatsApp. Va tu resumen'+(RECS.length?' y tus audios del oral':'')+' juntos.</p>'
+  $('stage').innerHTML='<div class="card"><h2>Tus resultados</h2><p>Tocá <b>Mandar todo a Nieves</b> y elegí WhatsApp. Va tu resumen'+(RECS.length?' y tus audios del oral, todo junto':'')+'.</p>'
    +'<div class="res">'+rows.map(([n,o,t])=>'<div><b>'+esc(n)+'</b><i><em style="width:'+(o/t*100)+'%"></em></i><span>'+o+'/'+t+'</span></div>').join('')+'</div>'
    +'<pre id="sum"></pre><p class="muted" id="msg" role="status"></p>'
    +(RECS.length?'<p><b>Audios grabados: '+RECS.length+'.</b> Van con el resumen.</p>':'')+'<ul class="files hidden" id="files"></ul>'

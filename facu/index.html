@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
+:root{color-scheme:light;
 --bg:light-dark(#eef2ec,#0d120f);
 --card:light-dark(#ffffff,#161d18);
 --ink:light-dark(#18211b,#e6eee8);
@@ -30,7 +30,7 @@
 --hi:light-dark(#fff1b8,#47390d);
 --pad:light-dark(#1b2420,#e6eee8);
 }
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
@@ -141,7 +141,7 @@ const ICON = {
   windy:'<svg class="ico" viewBox="0 0 64 64"><g fill="none" stroke="#6f8aa6" stroke-width="4" stroke-linecap="round"><path d="M8 24h32a7 7 0 1 0-7-7"/><path d="M8 34h42a7 7 0 1 1-7 7"/><path d="M8 44h20"/></g></svg>',
   foggy:'<svg class="ico" viewBox="0 0 64 64"><path d="M18 30h30a10 10 0 0 0 0-20 14 14 0 0 0-27-3A11 11 0 0 0 18 30z" fill="#c2ccd6"/><g stroke="#9aa8b6" stroke-width="4" stroke-linecap="round"><path d="M10 40h44M16 48h36M10 56h40"/></g></svg>',
   stormy:'<svg class="ico" viewBox="0 0 64 64"><path d="M18 34h30a10 10 0 0 0 0-20 14 14 0 0 0-27-3A11 11 0 0 0 18 34z" fill="#6f7f92"/><path d="M34 36l-8 12h7l-4 11 12-15h-7l4-8z" fill="#f5b82e"/></svg>',
-  snowy:'<svg class="ico" viewBox="0 0 64 64"><path d="M18 34h30a10 10 0 0 0 0-20 14 14 0 0 0-27-3A11 11 0 0 0 18 34z" fill="#a9b7c6"/><g fill="#6fa7d8"><circle cx="22" cy="46" r="3.5"/><circle cx="34" cy="52" r="3.5"/><circle cx="46" cy="46" r="3.5"/><circle cx="28" cy="58" r="3"/><circle cx="42" cy="58" r="3"/></g></svg>'
+  snowy:'<svg class="ico" viewBox="0 0 64 64"><path d="M18 32h30a10 10 0 0 0 0-20 14 14 0 0 0-27-3A11 11 0 0 0 18 32z" fill="#a9b7c6"/><g stroke="#4f93d1" stroke-width="2.5" stroke-linecap="round"><g transform="translate(20 46)"><path d="M0-7V7M-6-3.5L6 3.5M-6 3.5L6-3.5"/></g><g transform="translate(44 46)"><path d="M0-7V7M-6-3.5L6 3.5M-6 3.5L6-3.5"/></g><g transform="translate(32 55)"><path d="M0-7V7M-6-3.5L6 3.5M-6 3.5L6-3.5"/></g></g></svg>'
 };
 const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const PAD='<svg class="pad" viewBox="0 0 260 150" aria-hidden="true"><path d="M60 22h140c30 0 46 22 54 60s4 58-16 62c-18 4-32-10-48-30H70c-16 20-30 34-48 30-20-4-24-24-16-62s24-60 54-60z" fill="var(--pad)"/><rect x="58" y="52" width="14" height="44" rx="3" fill="var(--card)"/><rect x="43" y="67" width="44" height="14" rx="3" fill="var(--card)"/><circle cx="196" cy="56" r="9" fill="#43d17a"/><circle cx="216" cy="74" r="9" fill="#ff7a1a"/><circle cx="176" cy="74" r="9" fill="#3b8bd4"/><circle cx="196" cy="92" r="9" fill="#f5b82e"/><circle cx="100" cy="100" r="15" fill="var(--card)" opacity=".25"/><circle cx="160" cy="100" r="15" fill="var(--card)" opacity=".25"/></svg>';

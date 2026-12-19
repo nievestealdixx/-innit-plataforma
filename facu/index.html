@@ -153,7 +153,7 @@ const IRR=[['go','went','goed','got','ir'],['get','got','getted','gone','consegu
 /* t = tipo de pantalla: tip, q (pregunta), tiles, story, oral */
 const LEVELS = [
  {id:'l1', name:'El clima', sub:'sunny, rainy, windy…', tips:[
-   {h:'¿Cómo está el clima?', l:['<span class="en">What\'s the weather like?</span>','<span class="en">It\'s sunny.</span> → hoy','<span class="en">It was rainy.</span> → en el pasado']},
+   {h:'¿Cómo está el clima?', l:['<span class="en">What\'s the weather like?</span>','<span class="en">It\'s sunny.</span> → Está soleado. (hoy)','<span class="en">It was rainy.</span> → Estuvo lluvioso. (pasado)']},
    {h:'El truco: cosa + y', l:['<span class="en">rain → rainy</span>','<span class="en">sun → sunny</span> (doble n)','<span class="en">fog → foggy</span> (doble g)']},
    {h:'Ojo con estas', l:['<span class="en">windy</span> = con viento','<span class="en">wet</span> = mojado (no es clima)','<span class="bad">The weather it\'s cloudy</span> → <span class="en">It\'s cloudy.</span>']}
   ], qs:[
@@ -185,7 +185,7 @@ const LEVELS = [
    {q:'Was the game easy?', o:["No, it wasn't.","No, it weren't.","No, it didn't."], w:"It va con was: No, it wasn't."}
   ]},
  {id:'l3', name:'Pasado simple', sub:'played, went, bought…', tips:[
-   {h:'¿Para qué sirve?', l:['Para acciones terminadas en el pasado.','<span class="en">Yesterday I played football.</span>']},
+   {h:'¿Para qué sirve?', l:['Para contar cosas que ya pasaron y terminaron.','<span class="en">Yesterday I played football.</span> → Ayer jugué al fútbol.','<span class="en">Louisa walked a lot.</span> → Louisa caminó mucho.']},
    {h:'Regulares: + ed', l:['<span class="en">play → played</span>','<span class="en">dance → danced</span> (solo -d)','<span class="en">tidy → tidied</span>, <span class="en">cry → cried</span>']},
    {h:'La trampa de la doble letra', l:['Cortos que terminan consonante-vocal-consonante duplican la última.','<span class="en">plan → planned</span>','<span class="en">stop → stopped</span>']},
    {h:'Irregulares: de memoria', l:['<span class="en">go → went</span> (got es de get)','<span class="en">buy → bought · ride → rode</span>','<span class="en">swim → swam · feel → felt</span>']}
@@ -197,9 +197,10 @@ const LEVELS = [
    {q:'play → ?', o:['played','plaied','playd'], w:'play (jugar, tocar). Antes de la y hay vocal: queda played.'}
   ]},
  {id:'l4', name:'Did y didn\'t', sub:'negativas y preguntas', tips:[
+   {h:'¿Qué es did?', l:['Para negar o preguntar en pasado usamos <span class="en">didn\'t</span> y <span class="en">did</span>.','<span class="en">I didn\'t play.</span> → No jugué.','<span class="en">Did you play?</span> → ¿Jugaste?']},
    {h:'La regla de la mochila', l:['El pasado va en una sola mochila.','Si aparece <span class="en">did</span> o <span class="en">didn\'t</span>, ellos la cargan.','El verbo queda en forma base.']},
-   {h:'Así', l:['<span class="en">She stopped.</span>','<span class="en">She didn\'t stop.</span> · <span class="bad">didn\'t stopped</span>','<span class="en">What did she cook?</span> · <span class="bad">did she cooked</span>']},
-   {h:'Respuestas cortas', l:['<span class="en">Did you win? Yes, I did.</span>','<span class="en">No, I didn\'t.</span>']}
+   {h:'Así', l:['<span class="en">She stopped.</span> → Ella paró.','<span class="en">She didn\'t stop.</span> → No paró. Nunca <span class="bad">didn\'t stopped</span>','<span class="en">What did she cook?</span> → ¿Qué cocinó? Nunca <span class="bad">did she cooked</span>']},
+   {h:'Respuestas cortas', l:['<span class="en">Did you win?</span> → ¿Ganaste?','<span class="en">Yes, I did.</span> → Sí.','<span class="en">No, I didn\'t.</span> → No.']}
   ], qs:[
    {q:'¿Cuál está bien?', o:["What did she cook?","What did she cooked?","What she cooked did?"], w:'Did ya tiene el pasado: cook.'},
    {q:'¿Cuál está bien?', o:["Louisa didn't stop.","Louisa didn't stopped.","Louisa doesn't stopped."], w:'Didn\'t + verbo base.'},

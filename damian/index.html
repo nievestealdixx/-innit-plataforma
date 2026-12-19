@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Speaking 3-2-1 · Damián</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--ink:#1b2320;--mut:#5f6b66;--line:#dfe5e0;--g:#1f9d63;--gs:#e3f4ea;--a:#c77a0a;--as:#fdf1dc;--r:#d64545;--rs:#fbe6e4;--b:#2f6fb5;--bs:#e7f0fa}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;margin:0;line-height:1.15}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:22px 16px 60px}
+header .tag{display:inline-block;font:600 13px/1 "JetBrains Mono",monospace;color:var(--g);background:var(--gs);padding:6px 9px;border-radius:6px;margin-bottom:12px}
+h1{font-size:34px}
+.lead{color:var(--mut);margin:10px 0 18px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:26px}
+.how div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.how b{display:block;font:700 22px/1 "JetBrains Mono",monospace;color:var(--g);margin-bottom:4px}
+.how span{font-size:14px;color:var(--mut)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.row h2{font-size:21px}
+.ghost{background:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:15px}
+.ghost:hover{border-color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tile{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 12px 11px;display:flex;flex-direction:column;gap:3px;min-height:74px}
+.tile:hover{border-color:var(--g)}
+.tile .id{font:600 12px/1 "JetBrains Mono",monospace;color:var(--mut)}
+.tile .t{font-weight:600;line-height:1.3}
+.tile.done .id::after{content:" · sent ✓";color:var(--g)}
+.tile.cur{border-color:var(--g);box-shadow:0 0 0 2px var(--gs)}
+#card{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 18px}
+#card .id{font:600 13px/1 "JetBrains Mono",monospace;color:var(--mut)}
+#card h2{font-size:27px;margin:6px 0 8px}
+.q{font-size:19px;margin:0 0 16px}
+h3{font-size:16px;margin:18px 0 8px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+ul.ideas{margin:0;padding-left:20px}
+ul.ideas li{margin:3px 0}
+.words{display:grid;gap:6px}
+.w{border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+.w b{font-weight:600}
+.w .new{font:700 11px/1 "JetBrains Mono",monospace;color:var(--b);background:var(--bs);padding:3px 6px;border-radius:5px;margin-left:6px;vertical-align:2px}
+.w span{color:var(--mut);font-size:15px;display:block}
+.tip{margin-top:16px;background:var(--as);border-radius:10px;padding:10px 12px;font-size:16px}
+.tip .k{font:700 12px/1 "JetBrains Mono",monospace;color:var(--a);display:block;margin-bottom:5px}
+.rounds{margin-top:24px;border-top:1px dashed var(--line);padding-top:20px}
+.pills{display:flex;gap:8px;margin-bottom:14px}
+.pill{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:8px 4px;font:600 14px/1.2 "JetBrains Mono",monospace;color:var(--mut)}
+.pill small{display:block;font:400 12px/1.3 Inter,sans-serif}
+.pill.on{border-color:var(--ink);color:var(--ink)}
+.pill.ok{border-color:var(--g);background:var(--gs);color:var(--g)}
+.rinst{margin:0 0 12px}
+.timer{font:700 64px/1 "JetBrains Mono",monospace;text-align:center;margin:8px 0 14px;letter-spacing:-.02em}
+.timer.warn{color:var(--a)}
+.recst{text-align:center;color:var(--r);font-weight:600;min-height:24px;margin-bottom:8px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--r);margin-right:6px;animation:p 1s infinite}
+@keyframes p{50%{opacity:.25}}
+.main{display:block;width:100%;border:0;border-radius:12px;background:var(--g);color:#fff;font-weight:600;font-size:18px;padding:15px}
+.main.stop{background:var(--r)}
+.main:disabled{opacity:.5;cursor:default}
+audio{width:100%;margin-top:12px}
+.small{display:block;margin:10px auto 0;background:none;border:0;color:var(--b);text-decoration:underline;font-size:15px}
+.note{color:var(--mut);font-size:14px;margin:10px 0 0;text-align:center}
+.send{margin-top:18px;background:var(--gs);border-radius:12px;padding:14px}
+.send p{margin:0 0 10px}
+.send a{color:var(--b);font-weight:600}
+.err{background:var(--rs);color:#8a1f1f;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:15px}
+.hidden{display:none!important}
+footer{margin-top:30px;color:var(--mut);font-size:13px;text-align:center}
+@media (max-width:520px){h1{font-size:28px}.how{grid-template-columns:1fr}.how div{display:flex;gap:10px;align-items:baseline}.tiles{grid-template-columns:1fr 1fr}.timer{font-size:54px}#card h2{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="tag">SPEAKING · 3-2-1</span>
+  <h1>Talk three times. Get faster every time.</h1>
+  <p class="lead">Pick a card and talk about it three times: first for 3 minutes, then 2, then 1. Same topic, less time. The page records you, and at the end you send the recording to Nieves.</p>
+  <div class="how">
+    <div><b>3:00</b><span>Say everything you can. Use the ideas. Mistakes are OK, don't stop.</span></div>
+    <div><b>2:00</b><span>Same story, faster. Add two words from the card.</span></div>
+    <div><b>1:00</b><span>Your best version: short and clear.</span></div>
+  </div>
+</header>
+
+<div class="row"><h2>Cards</h2><button class="ghost" id="rand">Surprise me</button></div>
+<div class="tiles" id="tiles"></div>
+
+<section id="card" class="hidden" aria-live="polite"></section>
+
+<footer>Innit English Center</footer>
+</div>
+
+<script>
+const CARDS=[
+{id:'01',t:'My daily stand-up',q:'Tell your team about your work: yesterday, today and tomorrow.',
+ ideas:['What did you do yesterday?','What are you working on today?','What are you going to do tomorrow?','Is anything blocking you? Who can help?'],
+ words:[['a blocker','something that stops your work',0],['I\'m on it','I\'m working on it now',1],['wrap up','finish something',1],['I\'m waiting for…','you can\'t continue without something',0]],
+ tip:['Yesterday I <b>tested</b>… · Today I<b>\'m testing</b>… · Tomorrow I<b>\'m going to</b> test…','One helper, then the right form.']},
+{id:'02',t:'A bug I found',q:'Tell the story of a bug you found. What happened?',
+ ideas:['What were you testing?','What did you see? What went wrong?','What did you do next?','Who fixed it, and how?'],
+ words:[['it crashed','it stopped working suddenly',0],['reproduce a bug','make it happen again',0],['it turned out that…','in the end, the real reason was…',1],['a workaround','a quick way around the problem',1]],
+ tip:['I <b>didn\'t find</b> it (not didn\'t found) · <b>Did</b> it work? (not Did it worked?)','After did / didn\'t, the verb doesn\'t change.']},
+{id:'03',t:'My week',q:'Describe a normal week for you, Monday to Sunday.',
+ ideas:['What do you do on weekdays?','When do you have meetings? When do you have English?','What do you do on the weekend?','What is your favourite day? Why?'],
+ words:[['on Mondays','every Monday',0],['in the evening','after work',0],['a day off','a day without work',0],['I make time for…','I find time for something important',1]],
+ tip:['<b>On</b> Monday (not the Monday) · I love <b>spending</b> time… (not love spend)','Days take on. After love / like, use -ing.']},
+{id:'04',t:'My town by the sea',q:'Describe the place where you live. Would you recommend it?',
+ ideas:['Where is it? Is it big or small?','What is it like in summer? And in winter?','What can people do there?','Compare it with the place where you grew up.'],
+ words:[['quiet / crowded','with few people / with a lot of people',0],['the seaside','the area next to the sea',0],['it gets busy','it becomes crowded',1],['laid-back','relaxed, not stressful',1]],
+ tip:['It\'s <b>quieter than</b>… · It\'s <b>the most beautiful</b>… · It isn\'t <b>as big as</b>…','Short words take -er, long words take more.']},
+{id:'05',t:'My game',q:'Tell me about the dystopian game you are making.',
+ ideas:['What is the world like? When is it?','Who is the main character? What does he or she want?','What do players have to do? What can\'t they do?','What are you going to add next?'],
+ words:[['the setting','where and when the story happens',0],['the storyline','what happens in the story',0],['survive','stay alive',0],['a plot twist','a surprise in the story',1]],
+ tip:['Players <b>have to</b> find… · They <b>can\'t</b> leave… · I<b>\'m going to</b> add…','Have to / can / can\'t + the base verb (no to after can).']},
+{id:'06',t:'The book I\'m reading',q:'Talk about Sword of Destiny. Would you recommend it?',
+ ideas:['What is it about? Who is the main character?','What happened in the part you read last?','What do you like? What don\'t you like?','Who would enjoy it?'],
+ words:[['the plot','the main story',0],['a monster hunter','a person who kills monsters for money',1],['a page-turner','a book you can\'t stop reading',1],['I\'m into it','I really like it',1]],
+ tip:['I<b>\'m reading</b> it now · In the last chapter, Geralt <b>met</b>… · The book <b>is</b> about…','Now = am/is + -ing. A story in the past = past simple.']},
+{id:'07',t:'AI agents at my job',q:'Explain to a friend how you use AI agents in your work.',
+ ideas:['What do the agents do?','What do you do? What do you check?','Give one example from last week.','What is good and what is bad about it?'],
+ words:[['run an agent','start it and let it work',0],['check the output','look at what it made',0],['it saves time','you finish faster',0],['keep an eye on','watch something carefully',1]],
+ tip:['The agent <b>writes</b> the tests · <b>Does</b> it work? Yes, it <b>does</b>. · It <b>is</b> fast (not it is gets)','Do/does for actions, is/are for descriptions. Never both.']},
+{id:'08',t:'A trip I remember',q:'Tell me about a trip you took in the past.',
+ ideas:['Where and when did you go? Who did you go with?','How did you get there?','What did you do there?','What was the best part? Did anything go wrong?'],
+ words:[['take a trip to…','travel to a place',0],['get lost','not know where you are',0],['the highlight','the best part',1],['on the way','during the journey',1]],
+ tip:['I <b>took a trip to</b> Chile <b>last year</b> · We <b>went</b>… · We <b>didn\'t see</b>…','Irregular verbs: took, went, saw, found, had, bought, began.']},
+{id:'09',t:'My plans for next year',q:'What are your plans for 2027, at work and outside work?',
+ ideas:['What are you going to do at work?','What are you going to learn?','Where would you like to travel?','What do you think will be difficult?'],
+ words:[['set a goal','decide something you want to do',0],['take time off','have a holiday from work',0],['look forward to + -ing','be happy about something in the future',1],['step by step','slowly, one part at a time',1]],
+ tip:['I<b>\'m going to</b> learn… (a plan) · I think it <b>will</b> be hard (a prediction)','I\'m looking forward <b>to visiting</b>… (-ing after to here).']},
+{id:'10',t:'Then and now',q:'How was your life when you were a kid? How is it different now?',
+ ideas:['Where did you use to live?','What did you use to do after school?','What didn\'t you use to like?','What is different now?'],
+ words:[['used to','something you did many times in the past, not now',0],['back then','at that time in the past',1],['grow up','become an adult',0],['nowadays','now, these days',0]],
+ tip:['I <b>used to</b> play… · I <b>didn\'t use to</b> like… · <b>Did</b> you <b>use to</b>…?','With did / didn\'t, it\'s use to (no d).']},
+{id:'11',t:'Rules at work and at home',q:'What rules do you have in your team? And at home?',
+ ideas:['What do you have to do every day at work?','What don\'t you have to do?','What mustn\'t you do?','Which rule would you change?'],
+ words:[['a deadline','the last day to finish something',0],['it\'s up to me','I can decide',1],['be on time','arrive at the right time',0],['flexible hours','you choose when you work',0]],
+ tip:['I <b>have to</b> report my hours · I <b>don\'t have to</b> go to an office · You <b>mustn\'t</b> share passwords','Don\'t have to = it\'s not necessary. Mustn\'t = it\'s not allowed.']},
+{id:'12',t:'Interview a new teammate',q:'A new person joins your team. Ask them as many questions as you can, and answer each one as them.',
+ ideas:['Ask about their job before this one.','Ask about their skills and tools.','Ask about their plans and what they like.','Ask about where they live and their free time.'],
+ words:[['What is it like to…?','how does it feel to…?',1],['What did you do before this job?','ask about the past',0],['What do you do for fun?','what are your hobbies?',0],['Are you into…?','do you like…?',1]],
+ tip:['<b>When is</b> your birthday? · <b>Can you</b> give me…? (not you can give me…?) · <b>Where do you</b> work?','Question order: helper + person + verb.']}
+];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LEN=[180,120,60], RINST=[
+ 'Round 1 · 3 minutes. Say everything you can. Use the ideas on the card. If you make a mistake, keep going.',
+ 'Round 2 · 2 minutes. Same story, less time. Add two words from the card that you didn\'t use.',
+ 'Round 3 · 1 minute. Your best version. Short and clear.'];
+const SENT=JSON.parse(localStorage.getItem('dm321:sent')||'[]');
+const micOk=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+let cur=null, r=0, state='idle', recs=[null,null,null], mr=null, stream=null, chunks=[], t0=0, tick=null, actx=null;
+
+function tiles(){
+  $('tiles').innerHTML=CARDS.map((c,i)=>'<button class="tile'+(SENT.includes(c.id)?' done':'')+(cur===i?' cur':'')+'" data-i="'+i+'"><span class="id">CARD '+c.id+'</span><span class="t">'+esc(c.t)+'</span></button>').join('');
+}
+$('tiles').onclick=e=>{const b=e.target.closest('.tile'); if(b) open(+b.dataset.i);};
+$('rand').onclick=()=>{
+  const left=CARDS.map((c,i)=>i).filter(i=>!SENT.includes(CARDS[i].id)&&i!==cur);
+  const pool=left.length?left:CARDS.map((c,i)=>i).filter(i=>i!==cur);
+  open(pool[Math.floor(Math.random()*pool.length)]);
+};
+
+function open(i){
+  if(state==='rec'){ if(!confirm('You are recording. Stop and change card?')) return; stopRec(true); }
+  if(recs.some(Boolean)&&cur!==i&&!sentNow){ if(!confirm('Your recording for this card isn\'t sent yet. Change card anyway?')) return; }
+  cur=i; r=0; state='idle'; recs=[null,null,null]; sentNow=false;
+  const c=CARDS[i];
+  $('card').innerHTML=
+   '<span class="id">CARD '+c.id+'</span><h2>'+esc(c.t)+'</h2><p class="q">'+esc(c.q)+'</p>'+
+   '<h3>Ideas</h3><ul class="ideas">'+c.ideas.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+
+   '<h3>Words to use</h3><div class="words">'+c.words.map(w=>'<div class="w"><b>'+esc(w[0])+'</b>'+(w[2]?'<span class="new">NEW</span>':'')+'<span>'+esc(w[1])+'</span></div>').join('')+'</div>'+
+   '<div class="tip"><span class="k">WATCH OUT</span>'+c.tip[0]+'<br><span style="color:var(--mut)">'+esc(c.tip[1])+'</span></div>'+
+   '<div class="rounds">'+
+     (micOk?'':'<div class="err">I can\'t use the microphone here. Open this page in Chrome (Android) or Safari (iPhone) and allow the microphone.</div>')+
+     '<div class="pills" id="pills"></div><p class="rinst" id="rinst"></p>'+
+     '<div class="timer" id="timer">3:00</div><div class="recst" id="recst"></div>'+
+     '<button class="main" id="mainb"></button><audio id="au" controls class="hidden"></audio>'+
+     '<button class="small hidden" id="again">Record this round again</button>'+
+     '<div class="send hidden" id="send"><p><b>Well done!</b> Now send your recording to Nieves. It\'s one file with your three rounds.</p>'+
+       '<button class="main" id="sendb">Send to Nieves</button><p class="note" id="sendmsg"></p><div id="dl"></div></div>'+
+     '<p class="note">The recording stays on this page until you send it. Send it before you close the page.</p>'+
+   '</div>';
+  $('card').classList.remove('hidden');
+  $('mainb').onclick=mainClick; $('again').onclick=()=>{recs[r]=null; state='idle'; paint();}; $('sendb').onclick=send;
+  tiles(); paint();
+  $('card').scrollIntoView({behavior:'smooth',block:'start'});
+}
+let sentNow=false;
+
+function fmt(s){s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function paint(){
+  $('pills').innerHTML=LEN.map((l,k)=>'<div class="pill'+(recs[k]?' ok':'')+(k===r&&!allDone()?' on':'')+'">'+fmt(l)+'<small>Round '+(k+1)+(recs[k]?' ✓':'')+'</small></div>').join('');
+  const b=$('mainb'), au=$('au'), again=$('again');
+  $('send').classList.toggle('hidden',!allDone());
+  $('rinst').textContent=allDone()?'You did all three rounds. Listen again if you want.':RINST[r];
+  b.classList.remove('stop'); b.disabled=!micOk;
+  if(state==='rec'){ b.textContent='Stop'; b.classList.add('stop'); au.classList.add('hidden'); again.classList.add('hidden'); return; }
+  if(allDone()){ b.classList.add('hidden'); au.src=recs[2].url; au.classList.remove('hidden'); again.classList.remove('hidden'); r=2; $('timer').textContent=fmt(recs[2].secs); $('timer').classList.remove('warn'); $('recst').textContent=''; return; }
+  b.classList.remove('hidden');
+  if(recs[r]){
+    au.src=recs[r].url; au.classList.remove('hidden'); again.classList.remove('hidden');
+    b.textContent='Next: round '+(r+2)+' · '+fmt(LEN[r+1]); $('timer').textContent=fmt(recs[r].secs); $('recst').textContent='Round '+(r+1)+' done. You spoke for '+fmt(recs[r].secs)+'.';
+    $('recst').style.color='var(--g)';
+  }else{
+    au.classList.add('hidden'); again.classList.add('hidden');
+    b.textContent='Start round '+(r+1)+' · '+fmt(LEN[r]); $('timer').textContent=fmt(LEN[r]); $('recst').textContent=''; $('timer').classList.remove('warn');
+  }
+}
+function allDone(){return recs.every(Boolean);}
+function mainClick(){
+  if(state==='rec'){ stopRec(); return; }
+  if(recs[r]&&r<2){ r++; paint(); startRec(); return; }
+  startRec();
+}
+
+function beep(f,d){
+  try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume();
+    const o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime; o.type='sine'; o.frequency.value=f;
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.2,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+d+0.05);
+  }catch(e){}
+}
+async function startRec(){
+  try{ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); }
+  catch(e){ $('recst').style.color='var(--r)'; $('recst').textContent='I couldn\'t use the microphone. Allow it in the browser and try again.'; return; }
+  chunks=[]; mr=new MediaRecorder(stream); const round=r;
+  mr.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); };
+  mr.onstop=()=>keep(new Blob(chunks,{type:mr.mimeType||'audio/webm'}), round, (performance.now()-t0)/1000);
+  beep(880,0.15); mr.start(); t0=performance.now(); state='rec'; paint();
+  $('recst').style.color='var(--r)'; $('recst').innerHTML='<span class="dot"></span>Recording… talk!';
+  tick=setInterval(()=>{
+    const left=LEN[round]-(performance.now()-t0)/1000;
+    $('timer').textContent=fmt(left); $('timer').classList.toggle('warn',left<=10);
+    if(left<=0){ beep(520,0.4); stopRec(); }
+  },200);
+}
+function stopRec(discard){
+  clearInterval(tick);
+  if(mr&&mr.state==='recording'){ if(discard) mr.onstop=null; mr.stop(); }
+  if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
+  state='idle';
+  if(discard) return;
+  $('recst').style.color='var(--mut)'; $('recst').textContent='Saving…'; $('mainb').disabled=true;
+}
+async function keep(raw, round, secs){
+  let pcm=null;
+  try{ pcm=await toPcm(raw); }catch(e){}
+  const url=URL.createObjectURL(pcm?wav(pcm):raw);
+  recs[round]={raw,pcm,secs:Math.min(secs,LEN[round]),url};
+  paint();
+}
+
+/* audio: everything to mono 16 kHz, then one WAV file with a short beep between rounds */
+const RATE=16000;
+async function toPcm(blob){
+  const AC=window.AudioContext||window.webkitAudioContext, ac=new AC();
+  const buf=await ac.decodeAudioData(await blob.arrayBuffer()); if(ac.close) ac.close();
+  const off=new OfflineAudioContext(1,Math.max(1,Math.ceil(buf.duration*RATE)),RATE);
+  const src=off.createBufferSource(); src.buffer=buf; src.connect(off.destination); src.start();
+  return (await off.startRendering()).getChannelData(0);
+}
+function wav(pcm){
+  const dv=new DataView(new ArrayBuffer(44+pcm.length*2)), w=(o,t)=>{for(let i=0;i<t.length;i++)dv.setUint8(o+i,t.charCodeAt(i));};
+  w(0,'RIFF'); dv.setUint32(4,36+pcm.length*2,true); w(8,'WAVE'); w(12,'fmt '); dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,1,true);
+  dv.setUint32(24,RATE,true); dv.setUint32(28,RATE*2,true); dv.setUint16(32,2,true); dv.setUint16(34,16,true); w(36,'data'); dv.setUint32(40,pcm.length*2,true);
+  for(let i=0;i<pcm.length;i++){ const v=Math.max(-1,Math.min(1,pcm[i])); dv.setInt16(44+i*2,v<0?v*0x8000:v*0x7fff,true); }
+  return new Blob([dv],{type:'audio/wav'});
+}
+function joined(){
+  const tone=n=>{const a=new Float32Array(Math.round(RATE*n)); return a;};
+  const parts=[];
+  recs.forEach((x,k)=>{
+    if(k){ parts.push(tone(0.4)); const b=new Float32Array(Math.round(RATE*0.35)); for(let i=0;i<b.length;i++) b[i]=0.25*Math.sin(2*Math.PI*660*i/RATE)*Math.min(1,i/300,(b.length-i)/300); parts.push(b); parts.push(tone(0.4)); }
+    parts.push(x.pcm);
+  });
+  const out=new Float32Array(parts.reduce((s,p)=>s+p.length,0)); let o=0; parts.forEach(p=>{out.set(p,o); o+=p.length;});
+  return wav(out);
+}
+function slug(s){return s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
+async function send(){
+  const c=CARDS[cur], m=$('sendmsg');
+  const text='Damián · Speaking 3-2-1 · Card '+c.id+': '+c.t+'\nRound 1: '+fmt(recs[0].secs)+' · Round 2: '+fmt(recs[1].secs)+' · Round 3: '+fmt(recs[2].secs);
+  let files;
+  if(recs.every(x=>x.pcm)){ files=[new File([joined()],'damian-321-card'+c.id+'-'+slug(c.t)+'.wav',{type:'audio/wav'})]; }
+  else{ files=recs.map((x,k)=>new File([x.raw],'damian-321-card'+c.id+'-round'+(k+1)+(/mp4/.test(x.raw.type)?'.m4a':'.webm'),{type:x.raw.type})); }
+  try{
+    if(navigator.share&&navigator.canShare&&navigator.canShare({files})){
+      await navigator.share({title:'Speaking 3-2-1 · Card '+c.id,text,files});
+      done(c); m.textContent='Done! Check that it arrived to Nieves.'; return;
+    }
+  }catch(e){ if(e.name==='AbortError') return; }
+  $('dl').innerHTML='<p style="margin:12px 0 6px">Download '+(files.length>1?'these files':'this file')+' and send '+(files.length>1?'them':'it')+' to Nieves by email or WhatsApp, with this text:</p>'+
+    files.map(f=>'<p style="margin:4px 0"><a href="'+URL.createObjectURL(f)+'" download="'+esc(f.name)+'">⬇ '+esc(f.name)+'</a></p>').join('')+
+    '<p class="mono" style="font-size:13px;background:#fff;border-radius:8px;padding:8px;white-space:pre-wrap;margin:8px 0 0">'+esc(text)+'</p>';
+  done(c); m.textContent='';
+}
+function done(c){ sentNow=true; if(!SENT.includes(c.id)){SENT.push(c.id); localStorage.setItem('dm321:sent',JSON.stringify(SENT));} tiles(); }
+window.addEventListener('beforeunload',e=>{ if(recs.some(Boolean)&&!sentNow){ e.preventDefault(); e.returnValue=''; } });
+tiles();
+</script>
+</body>
+</html>

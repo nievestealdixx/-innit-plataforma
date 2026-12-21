@@ -285,6 +285,43 @@ const LEVELS = [
    {q:'Which happened first?', o:['Leo and Mara started Space Kick','Tomi scored his first goal','Tomi\'s school won the final'], w:'Space Kick en 2019, el gol de Tomi en 2022 y la final en 2025.'},
    {t:'w', q:'When Tomi was born, was there a Space Kick game?', sub:'Escribí la respuesta corta.', a:["no there wasn't","no there was not"], show:"No, there wasn't.", w:'Tomi nació en 2010 y Space Kick empezó en 2019: No, there wasn\'t.'}
   ]},
+ {id:'ot', name:'The Oregon Trail', sub:'el texto del libro', tips:[
+   {h:'El texto del libro', l:['Ahora leés el texto de la Oregon Trail en 4 partes.','Después de cada parte escribís respuestas cortas y te grabás.','Buscá en el texto fechas, números y nombres.']},
+   {h:'Palabras nuevas', l:['<span class="en">pioneers</span> → pioneros','<span class="en">wagon</span> → carreta · <span class="en">oxen</span> → bueyes','<span class="en">journey</span> → viaje · <span class="en">diary</span> → diario']}
+  ], reads:[
+   {t:'The Oregon Trail · 1', oral:21, en:'Between <mark>1843</mark> and <mark>1869</mark>, more than <mark>500,000 pioneers</mark> left their homes in the east of the USA to travel more than 3,000 km west to <mark>Oregon</mark> and <mark>California</mark>. Some people wanted to find <mark>gold</mark> and others wanted to start a new life.',
+    es:'Entre 1843 y 1869, más de 500.000 pioneros dejaron sus casas en el este de Estados Unidos para viajar más de 3000 km al oeste, a Oregón y California. Algunos querían encontrar oro y otros querían empezar una vida nueva.'},
+   {t:'The Oregon Trail · 2', oral:22, en:'The pioneers used <mark>wagons</mark> to cross the country. They took things like tables, chairs, tents and food, and also things they loved, like <mark>pianos</mark>! <mark>Oxen</mark> pulled the heavy wagons, but the adults and children usually <mark>walked</mark> or <mark>rode horses</mark>. The journey took between <mark>four and six months</mark>.',
+    es:'Los pioneros usaban carretas para cruzar el país. Llevaban cosas como mesas, sillas, carpas y comida, y también cosas que querían mucho, ¡como pianos! Los bueyes tiraban de las carretas pesadas, pero los adultos y los chicos por lo general caminaban o andaban a caballo. El viaje duraba entre cuatro y seis meses.'},
+   {t:'Louisa\'s diary · 5 April 1850', oral:23, en:'<mark>Louisa Evans</mark>, aged <mark>14</mark>, made the journey with her parents and two brothers, <mark>Samuel</mark> and <mark>Jesse</mark>.<br><br><b>5 April 1850</b><br>I got up at <mark>5:30 am</mark> with mother and we made <mark>Johnny cakes</mark> for breakfast. Then we packed the wagon and we left at <mark>7 am</mark>. We didn\'t stop until <mark>5 pm</mark>. After dinner, Samuel played his <mark>violin</mark> and we sang songs and danced. It was a <mark>warm, dry</mark> day and we travelled <mark>24 km</mark>.',
+    es:'Louisa Evans, de 14 años, hizo el viaje con sus papás y sus dos hermanos, Samuel y Jesse. 5 de abril de 1850: Me levanté a las 5:30 con mamá e hicimos Johnny cakes (unas tortitas) para el desayuno. Después cargamos la carreta y salimos a las 7. No paramos hasta las 5 de la tarde. Después de cenar, Samuel tocó el violín y cantamos canciones y bailamos. Fue un día cálido y seco y viajamos 24 km.'},
+   {t:'Louisa\'s diary · 1 May 1850', oral:24, en:'<b>1 May 1850</b><br>Last night it was <mark>cold and rainy</mark> and all the tents got wet. I didn\'t sleep well and I felt <mark>tired</mark> all day. It wasn\'t easy to walk on the muddy ground. We didn\'t travel far today and we faced a new challenge: a <mark>river</mark>! It was high because of the <mark>rain</mark> and it looked dangerous. Did we manage to cross it? <mark>Yes, we did!</mark> We found a shallow part and walked across. We were lucky, but other people weren\'t!',
+    es:'1 de mayo de 1850: Anoche hizo frío y llovió, y se mojaron todas las carpas. No dormí bien y estuve cansada todo el día. No era fácil caminar sobre el barro. Hoy no avanzamos mucho y tuvimos un desafío nuevo: ¡un río! Estaba alto por la lluvia y parecía peligroso. ¿Pudimos cruzarlo? ¡Sí! Encontramos una parte poco profunda y lo cruzamos caminando. Tuvimos suerte, ¡pero otras personas no!'}
+  ], qs:[
+   {r:0, t:'w', q:'When did the pioneers travel to Oregon?', k:['1843','1869'], show:'Between 1843 and 1869.', w:'Entre 1843 y 1869.'},
+   {r:0, t:'w', q:'How many pioneers left their homes?', k:['500000','500 000','half a million'], show:'More than 500,000.', w:'Más de 500.000 pioneros.'},
+   {r:0, t:'w', q:'Where did they go?', k:['oregon','california'], show:'To Oregon and California.', w:'A Oregón y California, al oeste.'},
+   {r:0, q:'Why did some people go west?', o:['They wanted to find gold.','They wanted to see the sea.','They wanted to buy horses.'], w:'Algunos querían encontrar oro y otros empezar una vida nueva.'},
+   {r:1, t:'w', q:'What did the pioneers use to cross the country?', k:['wagon','wagons'], show:'Wagons.', w:'Usaban carretas: wagons.'},
+   {r:1, t:'w', q:'What pulled the wagons?', k:['oxen','ox'], show:'Oxen.', w:'Los bueyes: oxen.'},
+   {r:1, t:'w', q:'Did the children usually ride in the wagons?', sub:'Escribí la respuesta corta.', a:["no they didn't","no they did not"], show:"No, they didn't.", w:"Caminaban o andaban a caballo. Pregunta con did → No, they didn't."},
+   {r:1, t:'w', q:'How long was the journey?', k:['4','four','6','six'], show:'Between four and six months.', w:'Entre cuatro y seis meses.'},
+   {r:2, t:'w', q:'How old was Louisa?', k:['14','fourteen'], show:'She was 14.', w:'Tenía 14 años.'},
+   {r:2, t:'w', q:'What are her brothers\' names?', k:['samuel','jesse'], show:'Samuel and Jesse.', w:'Samuel y Jesse.'},
+   {r:2, t:'w', q:'What time did Louisa get up on 5 April?', k:['5:30','530','five thirty'], show:'At 5:30 am.', w:'A las 5:30. Got up es el pasado de get up.'},
+   {r:2, t:'w', q:'What did they make for breakfast?', k:['johnny'], show:'Johnny cakes.', w:'Hicieron Johnny cakes.'},
+   {r:2, t:'w', q:'What did Samuel play after dinner?', k:['violin'], show:'His violin.', w:'Tocó el violín.'},
+   {r:2, t:'w', q:'What was the weather like on 5 April?', k:['warm','dry'], show:'It was warm and dry.', w:'Fue un día cálido y seco.'},
+   {r:2, t:'w', q:'How far did they travel on 5 April?', k:['24'], show:'24 km.', w:'Viajaron 24 km.'},
+   {r:2, q:'In the text, what is the past of sing?', o:['sang','singed','sung'], w:'sing → sang: we sang songs.'},
+   {r:3, t:'w', q:'1 May: What was the weather like last night?', k:['cold','rainy','rain'], show:'It was cold and rainy.', w:'Hizo frío y llovió.'},
+   {r:3, t:'w', q:'Did Louisa sleep well?', sub:'Escribí la respuesta corta.', a:["no she didn't","no she did not"], show:"No, she didn't.", w:"Pregunta con did → No, she didn't."},
+   {r:3, t:'w', q:'How did she feel all day?', k:['tired'], show:'She felt tired.', w:'Estaba cansada: tired. Felt es el pasado de feel.'},
+   {r:3, q:'Was it easy to walk on 1 May?', o:["No, it wasn't.","Yes, it was.","No, it didn't."], w:"Pregunta con was → No, it wasn't."},
+   {r:3, t:'w', q:'What was the new challenge?', k:['river'], show:'A river.', w:'Un río.'},
+   {r:3, t:'w', q:'Why was the river high?', k:['rain'], show:'Because of the rain.', w:'Por la lluvia.'},
+   {r:3, t:'w', q:'Did they cross the river?', sub:'Escribí la respuesta corta.', a:['yes they did'], show:'Yes, they did.', w:'Pregunta con did → Yes, they did.'}
+  ]},
  {id:'m5', name:'Jefe final 2', sub:'el oral, con grabación', boss:true, tips:[
    {h:'Jefe final: el oral', l:['6 preguntas habladas, un poco más difíciles.','Tocá <b>Record</b>, contestá en voz alta y tocá <b>Stop</b>.','Para seguir, tenés que grabarte. Tus audios le llegan a Nieves.']},
    {h:'Contestá completo', l:['No digas solo <span class="bad">Yes.</span>','Decí <span class="en">Yes, I did.</span> o <span class="en">Yes, I was.</span>','Y si podés, sumá una oración más: <span class="en">I watched it with my family.</span>']}
@@ -312,9 +349,13 @@ const ORAL = [
   ['How many people were there at the school final?','¿Cuánta gente había en la final de la escuela?','There were 200 people.'],
   ['What did Leo and Mara do in 2024?','¿Qué hicieron Leo y Mara en 2024?','They changed the name of the game.'],
   ['Did you sleep well last night?','¿Dormiste bien anoche?','Yes, I did. I slept well.'],
-  ['Where did you go last summer?','¿Adónde fuiste el verano pasado?','I went to the beach. (o to my grandma\'s house…)']
+  ['Where did you go last summer?','¿Adónde fuiste el verano pasado?','I went to the beach. (o to my grandma\'s house…)'],
+  ['When did the pioneers travel to Oregon?','¿Cuándo viajaron los pioneros a Oregón?','They travelled between 1843 and 1869.'],
+  ['How did the pioneers travel?','¿Cómo viajaban los pioneros?','They used wagons. They walked or rode horses.'],
+  ['What did Louisa do on 5 April?','¿Qué hizo Louisa el 5 de abril?','She got up at 5:30 and made Johnny cakes. They travelled 24 km.'],
+  ['What happened on 1 May?','¿Qué pasó el 1 de mayo?','It was cold and rainy. They crossed a river.']
 ];
-const BOSS_POOL=[4,6,8,10,11,16,20];
+const BOSS_POOL=[4,6,8,10,11,16,20,23,24];
 
 /* ---------- estado ---------- */
 const KEY='facu-mision2-v1';
@@ -645,7 +686,7 @@ function starsTxt(n){ return n?'★'.repeat(n)+'<s>'+'★'.repeat(3-n)+'</s>':''
 function menu(){
   $('top').classList.add('hidden'); $('prog').classList.add('hidden');
   const nextI=LEVELS.findIndex(l=>!S.stars[l.id]);
-  $('stage').innerHTML='<div class="home">'+PAD+'<h1>Misión inglés 2</h1><p class="sub">Un poco más difícil. Pasá los 5 niveles y vencé al jefe final.</p>'
+  $('stage').innerHTML='<div class="home">'+PAD+'<h1>Misión inglés 2</h1><p class="sub">Un poco más difícil. Pasá los 6 niveles y vencé al jefe final.</p>'
    +'<button class="go resume" data-lv="'+Math.max(nextI,0)+'">'+(nextI===0?'Start':nextI>0?'Continue: level '+(nextI+1):'Play again')+'</button>'
    +'<div class="levels">'+LEVELS.map((l,i)=>'<button class="lvl'+(l.boss?' boss':'')+'" data-lv="'+i+'"><span class="n">'+(i+1)+'</span><span><b>'+esc(l.name)+'</b><small>'+esc(l.sub)+'</small></span><span class="stars">'+starsTxt(S.stars[l.id])+'</span></button>').join('')
    +'<button class="lvl" id="toresults"><span class="n">★</span><span><b>My results</b><small>para mandarle a Nieves</small></span><span class="stars"></span></button></div>'

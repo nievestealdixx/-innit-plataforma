@@ -93,6 +93,9 @@ mark{background:var(--hi);color:inherit;border-radius:5px;padding:0 3px}
 .muted{color:var(--muted);font-size:16px}
 .ico{width:84px;height:84px}
 .opts{display:grid;gap:10px;margin-top:4px}
+.wr{width:100%;min-height:54px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-size:20px;font-family:inherit}
+.wr:focus{outline:none;border-color:var(--green,#1f9d45)}
+.wr.okk{border-color:#1f9d45;background:#eaf7ee}
 .opt{min-height:56px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:700;text-align:left;font-size:19px}
 .opt:hover:not(:disabled){border-color:var(--g)}
 .opt.ok{background:var(--gsoft);border-color:var(--g);color:var(--g)}
@@ -184,96 +187,106 @@ const IRR=[['go','went','goed','got','ir'],['get','got','getted','gone','consegu
 
 /* t = tipo de pantalla: tip, q (pregunta), tiles, story, oral */
 const LEVELS = [
- {id:'m1', name:'Was o were', sub:'nivel difícil', tips:[
+ {id:'m1', name:'Was o were', sub:'nivel difícil', oral:[15,9], tips:[
+   {h:'Esta vez escribís vos', l:['Casi todas las respuestas las vas a escribir.','No importan las mayúsculas.','Y al final de cada nivel te grabás contestando.']},
    {h:'Repaso rápido', l:['<span class="en">I, he, she, it</span> → <span class="en">was</span>','<span class="en">you, we, they</span> → <span class="en">were</span>','<span class="en">you</span> siempre va con <span class="en">were</span>, aunque sea una sola persona.']},
    {h:'Ojo con el sujeto', l:['Mirá quién hace la acción, aunque esté lejos del verbo.','<span class="en">The fans</span> = they → <span class="en">were</span>','<span class="en">My brother</span> = he → <span class="en">was</span>']},
    {h:'No y preguntas', l:['<span class="en">wasn\'t</span> / <span class="en">weren\'t</span> → No estaba(n)','<span class="en">Were you tired?</span> → <span class="en">Yes, I was.</span>','<span class="en">Was it easy?</span> → <span class="en">No, it wasn\'t.</span> Nunca <span class="bad">No, it didn\'t.</span>']},
    {h:'There was / there were', l:['<span class="en">There was</span> + uno: <span class="en">There was a penalty.</span>','<span class="en">There were</span> + varios: <span class="en">There were two goals.</span>','Preguntas y negativas con <span class="en">any</span>: <span class="en">Were there any goals?</span>']}
   ], qs:[
-   {q:'The fans ___ very happy after the game.', o:['were','was'], w:'The fans = they → were.'},
-   {q:'My brother ___ at the club yesterday.', o:['was','were'], w:'My brother = he → was.'},
-   {q:'You ___ late for school this morning.', o:['were','was'], w:'You siempre va con were.'},
+   {t:'w', q:'The fans ___ very happy after the game.', a:['were'], w:'The fans = they → were.'},
+   {t:'w', q:'My brother ___ at the club yesterday.', a:['was'], w:'My brother = he → was.'},
+   {t:'w', q:'You ___ late for school this morning.', a:['were'], w:'You siempre va con were.'},
    {q:'Tomi and Sofi ___ in the team.', o:['were','was'], w:'Tomi and Sofi = they → were.'},
-   {q:'I ___ tired after the match.', o:['was','were'], w:'I va con was.'},
-   {q:'The players ___ happy. They lost.', o:["weren't","wasn't"], w:"The players = they → weren't."},
+   {t:'w', q:'I ___ tired after the match.', a:['was'], w:'I va con was.'},
+   {t:'w', q:'The players ___ happy. They lost.', sub:'Escribilo en negativo: no estaban felices.', a:["weren't","were not"], show:"weren't", w:"The players = they → weren't."},
    {q:'The game ___ easy. It was very difficult.', o:["wasn't","weren't"], w:"The game = it → wasn't."},
    {q:'___ you at home yesterday?', o:['Were','Was','Did'], w:'You → Were you…? Con un lugar va to be, no did.'},
-   {q:'___ the match exciting?', o:['Was','Were','Did'], w:'The match = it → Was…?'},
-   {q:'Was the test difficult?', o:["No, it wasn't.","No, it didn't.","No, it weren't."], w:"Pregunta con was → respuesta con was: No, it wasn't."},
-   {q:'Were your friends at the party?', o:['Yes, they were.','Yes, they was.','Yes, they did.'], w:'They → were: Yes, they were.'},
-   {q:'There ___ two goals in the first half.', o:['were','was'], w:'Dos goles: there were.'},
+   {t:'w', q:'Was the test difficult? (No)', sub:'Escribí la respuesta corta.', a:["no it wasn't","no it was not"], show:"No, it wasn't.", w:"Pregunta con was → respuesta con was. Nunca No, it didn't."},
+   {t:'w', q:'Were your friends at the party? (Yes)', sub:'Escribí la respuesta corta.', a:['yes they were'], show:'Yes, they were.', w:'Your friends = they → Yes, they were.'},
+   {t:'w', q:'There ___ two goals in the first half.', a:['were'], w:'Dos goles: there were.'},
    {q:'There ___ a big problem with my Xbox.', o:['was','were'], w:'Un problema: there was.'},
-   {q:"There weren't ___ players on the bench.", o:['any','some'], w:"Negativa → any."},
-   {q:'I bought ___ new games yesterday.', o:['some','any'], w:'Afirmativa → some.'}
+   {t:'w', q:"There weren't ___ players on the bench.", sub:'¿some o any?', a:['any'], w:'Negativa → any.'},
+   {q:'I bought ___ new games yesterday.', o:['some','any'], w:'Afirmativa → some.'},
+   {t:'w', q:'___ there any people at the park?', a:['were'], show:'Were', w:'People son varios: Were there…?'}
   ]},
- {id:'m2', name:'Pasado: los difíciles', sub:'left, slept, stopped…', tips:[
+ {id:'m2', name:'Pasado: los difíciles', sub:'left, slept, stopped…', oral:[19,14], tips:[
    {h:'Los que te costaron', l:['<span class="en">leave</span> → <span class="en">left</span> (irse) · nunca <span class="bad">leaved</span>','<span class="en">sleep</span> → <span class="en">slept</span> (dormir) · nunca <span class="bad">sleeped</span>','<span class="en">stop</span> → <span class="en">stopped</span> (doble p)']},
    {h:'Más irregulares', l:['<span class="en">win</span> → <span class="en">won</span> · <span class="en">lose</span> → <span class="en">lost</span>','<span class="en">think</span> → <span class="en">thought</span> · <span class="en">catch</span> → <span class="en">caught</span>','<span class="en">run</span> → <span class="en">ran</span> · <span class="en">write</span> → <span class="en">wrote</span>']},
-   {h:'Al revés', l:['Ahora te muestro el pasado y vos buscás el verbo como en el diccionario.','<span class="en">went</span> → <span class="en">go</span>','<span class="en">bought</span> → <span class="en">buy</span>']}
+   {h:'Al revés', l:['A veces te muestro el pasado y vos buscás el verbo como en el diccionario.','<span class="en">went</span> → <span class="en">go</span>','<span class="en">bought</span> → <span class="en">buy</span>']}
   ], qs:[
-   {q:'leave → ?', o:['left','leaved','leaft'], w:'leave (irse) → left.'},
-   {q:'sleep → ?', o:['slept','sleeped','sleept'], w:'sleep (dormir) → slept.'},
-   {q:'stop → ?', o:['stopped','stoped','stopt'], w:'stop (parar): se duplica la p.'},
-   {q:'win → ?', o:['won','winned','wan'], w:'win (ganar) → won.'},
-   {q:'lose → ?', o:['lost','losed','loosed'], w:'lose (perder) → lost.'},
+   {t:'w', q:'leave → ?', sub:'Escribí el pasado.', a:['left'], w:'leave (irse) → left.'},
+   {t:'w', q:'sleep → ?', sub:'Escribí el pasado.', a:['slept'], w:'sleep (dormir) → slept.'},
+   {t:'w', q:'stop → ?', sub:'Escribí el pasado.', a:['stopped'], w:'stop (parar): se duplica la p.'},
+   {t:'w', q:'win → ?', sub:'Escribí el pasado.', a:['won'], w:'win (ganar) → won.'},
+   {t:'w', q:'lose → ?', sub:'Escribí el pasado.', a:['lost'], w:'lose (perder) → lost.'},
    {q:'think → ?', o:['thought','thinked','thank'], w:'think (pensar) → thought.'},
    {q:'catch → ?', o:['caught','catched','cought'], w:'catch (atrapar) → caught.'},
-   {q:'run → ?', o:['ran','runned','run'], w:'run (correr) → ran.'},
-   {q:'write → ?', o:['wrote','writed','wrot'], w:'write (escribir) → wrote.'},
+   {t:'w', q:'run → ?', sub:'Escribí el pasado.', a:['ran'], w:'run (correr) → ran.'},
+   {t:'w', q:'write → ?', sub:'Escribí el pasado.', a:['wrote'], w:'write (escribir) → wrote.'},
    {q:'drink → ?', o:['drank','drinked','drunk'], w:'drink (tomar) → drank.'},
    {q:'went ← ?', sub:'¿De qué verbo viene?', o:['go','went','get'], w:'went es el pasado de go (ir).'},
    {q:'bought ← ?', sub:'¿De qué verbo viene?', o:['buy','bring','bite'], w:'bought es el pasado de buy (comprar).'},
-   {q:'felt ← ?', sub:'¿De qué verbo viene?', o:['feel','fall','fill'], w:'felt es el pasado de feel (sentir).'},
-   {q:'Yesterday we ___ the match 2–1!', o:['won','win','winned'], w:'Pasado de win: won.'},
-   {q:'I ___ very well last night.', o:['slept','sleep','sleeped'], w:'Pasado de sleep: slept.'},
-   {q:'They ___ the house at 8 o\'clock.', o:['left','leave','leaved'], w:'Pasado de leave: left.'}
+   {t:'w', q:'Yesterday we ___ the match 2–1! (win)', a:['won'], w:'Pasado de win: won.'},
+   {t:'w', q:'I ___ very well last night. (sleep)', a:['slept'], w:'Pasado de sleep: slept.'},
+   {t:'w', q:'They ___ the house at 8 o\'clock. (leave)', a:['left'], w:'Pasado de leave: left.'},
+   {t:'w', q:'The bus ___ in front of the school. (stop)', a:['stopped'], w:'Pasado de stop: stopped, con doble p.'}
   ]},
- {id:'m3', name:'¿Did o was?', sub:'la trampa del oral', tips:[
+ {id:'m3', name:'¿Did o was?', sub:'la trampa del oral', oral:[13,7], tips:[
    {h:'¿Cuál uso para preguntar?', l:['Si hay una acción (play, watch, go), va <span class="en">did</span>.','Si hay cómo estabas o dónde estabas (tired, happy, at home), va <span class="en">was</span> o <span class="en">were</span>.']},
    {h:'Ejemplos', l:['<span class="en">Did you watch the final?</span> → <span class="en">Yes, I did.</span>','<span class="en">Were you tired?</span> → <span class="en">Yes, I was.</span>','<span class="en">Where were you yesterday?</span> → <span class="en">I was at home.</span>']},
    {h:'La respuesta copia la pregunta', l:['Pregunta con <span class="en">did</span> → respuesta con <span class="en">did</span> / <span class="en">didn\'t</span>.','Pregunta con <span class="en">was</span> o <span class="en">were</span> → respuesta con <span class="en">was</span> o <span class="en">were</span>.']}
   ], qs:[
-   {q:'___ you watch the World Cup final?', o:['Did','Were','Was'], w:'Watch es una acción → Did.'},
-   {q:'___ you tired after football?', o:['Were','Did','Was'], w:'Tired es cómo estabas, y es you → Were.'},
-   {q:'Where ___ you yesterday?', o:['were','did','was'], w:'Dónde estabas → were you.'},
+   {t:'w', q:'___ you watch the World Cup final?', a:['did'], show:'Did', w:'Watch es una acción → Did.'},
+   {t:'w', q:'___ you tired after football?', a:['were'], show:'Were', w:'Tired es cómo estabas, y es you → Were.'},
+   {t:'w', q:'Where ___ you yesterday?', a:['were'], w:'Dónde estabas → were you.'},
    {q:'What ___ you do last weekend?', o:['did','were','was'], w:'Do es una acción → did.'},
-   {q:'___ Tomi happy after the final?', o:['Was','Did','Were'], w:'Happy es cómo estaba, y Tomi = he → Was.'},
+   {t:'w', q:'___ Tomi happy after the final?', a:['was'], show:'Was', w:'Happy es cómo estaba, y Tomi = he → Was.'},
    {q:'___ Tomi\'s school win the final?', o:['Did','Was','Were'], w:'Win es una acción → Did.'},
-   {q:'Did you watch the World Cup final?', o:['Yes, I did.','Yes, I was.','Yes, I watched.'], w:'Pregunta con did → Yes, I did.'},
-   {q:'Were you tired after football?', o:['Yes, I was.','Yes, I did.','Yes, I were.'], w:'Pregunta con were → Yes, I was. Ojo: I va con was.'},
-   {q:'Where were you yesterday?', o:['I was at home.','I did at home.','I were at home.'], w:'I va con was: I was at home.'},
-   {q:'Did they play well?', o:["No, they didn't.","No, they weren't.","No, they don't."], w:"Pregunta con did → No, they didn't."},
+   {t:'w', q:'Did you watch the World Cup final? (Sí)', sub:'Escribí la respuesta corta.', a:['yes i did'], show:'Yes, I did.', w:'Pregunta con did → Yes, I did.'},
+   {t:'w', q:'Were you tired after football? (Sí)', sub:'Escribí la respuesta corta.', a:['yes i was'], show:'Yes, I was.', w:'Pregunta con were → Yes, I was. Ojo: I va con was.'},
+   {t:'w', q:'Where were you yesterday? (en casa = at home)', sub:'Escribí la respuesta completa.', a:['i was at home'], show:'I was at home.', w:'I va con was: I was at home.'},
+   {t:'w', q:'Did they play well? (No)', sub:'Escribí la respuesta corta.', a:["no they didn't","no they did not"], show:"No, they didn't.", w:"Pregunta con did → No, they didn't."},
+   {q:'Were you at school yesterday? (No)', o:["No, I wasn't.","No, I didn't.","No, I weren't."], w:"Pregunta con were → No, I wasn't."},
    {t:'tiles', es:'¿Estabas en el club ayer?', w:['were','you','did','at the club','yesterday'], a:'were you at the club yesterday', full:'Were you at the club yesterday?'},
-   {t:'tiles', es:'¿Ganaron el partido?', w:['did','they','win','won','the match'], a:'did they win the match', full:'Did they win the match?'},
-   {t:'tiles', es:'No estaba cansado.', w:['I','wasn\'t','didn\'t','tired'], a:'I wasn\'t tired', full:'I wasn\'t tired.'},
-   {t:'tiles', es:'¿Dónde estuviste el sábado?', w:['where','were','did','you','on Saturday'], a:'where were you on Saturday', full:'Where were you on Saturday?'}
+   {t:'tiles', es:'No estaba cansado.', w:['I','wasn\'t','didn\'t','tired'], a:'I wasn\'t tired', full:'I wasn\'t tired.'}
   ]},
- {id:'m4', name:'Lecturas difíciles', sub:'fechas, números y detalles', tips:[
-   {h:'Ahora hay que leer con atención', l:['Estas lecturas tienen varias fechas y números.','Antes de elegir, buscá en el texto el número exacto.','Si dudás, tocá "Read the text again".']}
+ {id:'m4', name:'Lecturas', sub:'leé y escribí las respuestas', tips:[
+   {h:'Leé con atención', l:['Hay fechas y números: buscalos en el texto.','Escribí la respuesta corta: un número, un lugar o un nombre alcanza.','Si dudás, tocá "Read the text again".']}
   ], reads:[
-   {t:'Tomi\'s story', en:'Tomi was born in <mark>2010</mark> in a small town called <mark>Villa Verde</mark>. When he was <mark>9</mark>, he started to play football at the <mark>Red Lions</mark> club. He scored his first goal for the team in <mark>2022</mark>. In <mark>2024</mark>, he moved to a bigger club in the city, the <mark>Blue Eagles</mark>. Last year, he was the captain.',
+   {t:'Cristiano Ronaldo', oral:12, en:'Cristiano Ronaldo was born in <mark>1985</mark> in <mark>Funchal</mark>, on the island of <mark>Madeira</mark>, in Portugal. When he was <mark>12</mark>, he moved to <mark>Lisbon</mark> to play for Sporting. In <mark>2003</mark>, he went to England to play for <mark>Manchester United</mark>. In <mark>2009</mark>, he moved to <mark>Real Madrid</mark>. In <mark>2016</mark>, he was the captain of Portugal, and they won the Euro.',
+    es:'Cristiano Ronaldo nació en 1985 en Funchal, en la isla de Madeira, en Portugal. Cuando tenía 12 años, se mudó a Lisboa para jugar en el Sporting. En 2003 se fue a Inglaterra a jugar en el Manchester United. En 2009 se pasó al Real Madrid. En 2016 era el capitán de Portugal, y ganaron la Eurocopa.'},
+   {t:'Tomi\'s story', oral:5, en:'Tomi was born in <mark>2010</mark> in a small town called <mark>Villa Verde</mark>. When he was <mark>9</mark>, he started to play football at the <mark>Red Lions</mark> club. He scored his first goal for the team in <mark>2022</mark>. In <mark>2024</mark>, he moved to a bigger club in the city, the <mark>Blue Eagles</mark>. Last year, he was the captain.',
     es:'Tomi nació en 2010 en un pueblo chico que se llama Villa Verde. Cuando tenía 9 años, empezó a jugar al fútbol en el club Red Lions. Metió su primer gol para el equipo en 2022. En 2024 se fue a un club más grande de la ciudad, los Blue Eagles. El año pasado fue el capitán.'},
-   {t:'The school final', en:'In <mark>November 2025</mark>, Tomi\'s school played the final against <mark>North School</mark>. It was a <mark>rainy</mark> day, and there were <mark>200 people</mark> at the game. There was only <mark>one goal</mark>: <mark>Sofi</mark>, a girl in Tomi\'s class, scored it in the second half. Tomi\'s school won <mark>1–0</mark>. Tomi was very happy: it was the <mark>first cup</mark> for his school.',
+   {t:'The school final', oral:17, en:'In <mark>November 2025</mark>, Tomi\'s school played the final against <mark>North School</mark>. It was a <mark>rainy</mark> day, and there were <mark>200 people</mark> at the game. There was only <mark>one goal</mark>: <mark>Sofi</mark>, a girl in Tomi\'s class, scored it in the second half. Tomi\'s school won <mark>1–0</mark>. Tomi was very happy: it was the <mark>first cup</mark> for his school.',
     es:'En noviembre de 2025, la escuela de Tomi jugó la final contra North School. Era un día lluvioso y había 200 personas en el partido. Hubo un solo gol: lo metió Sofi, una chica del curso de Tomi, en el segundo tiempo. La escuela de Tomi ganó 1 a 0. Tomi estaba muy feliz: era la primera copa de su escuela.'},
-   {t:'Space Kick', en:'<mark>Space Kick</mark> is a video game. Two friends, <mark>Leo</mark> and <mark>Mara</mark>, started it in <mark>2019</mark> in Leo\'s kitchen. In <mark>2021</mark>, they finished the first version. It was free, and <mark>5,000 people</mark> played it in the first week. In <mark>2024</mark>, they changed its name. Now it is called <mark>Galaxy Cup</mark>, but it is still a football game, in space.',
+   {t:'Space Kick', oral:18, en:'<mark>Space Kick</mark> is a video game. Two friends, <mark>Leo</mark> and <mark>Mara</mark>, started it in <mark>2019</mark> in Leo\'s <mark>kitchen</mark>. In <mark>2021</mark>, they finished the first version. It was free, and <mark>5,000 people</mark> played it in the first week. In <mark>2024</mark>, they changed its name. Now it is called <mark>Galaxy Cup</mark>, but it is still a football game, in space.',
     es:'Space Kick es un videojuego. Dos amigos, Leo y Mara, lo empezaron en 2019 en la cocina de Leo. En 2021 terminaron la primera versión. Era gratis y 5000 personas lo jugaron la primera semana. En 2024 le cambiaron el nombre. Ahora se llama Galaxy Cup, pero sigue siendo un juego de fútbol, en el espacio.'}
   ], qs:[
-   {r:0, q:'Where was Tomi born?', o:['In Villa Verde','In the city','At the Red Lions club'], w:'Nació en Villa Verde.'},
-   {r:0, q:'How old was Tomi when he started to play football?', o:['9','10','12'], w:'Tenía 9 años.'},
-   {r:0, q:'When did he score his first goal for the Red Lions?', o:['In 2022','In 2010','In 2024'], w:'En 2022. 2010 es cuando nació.'},
-   {r:0, q:'Where did he go in 2024?', o:['To the Blue Eagles','To the Red Lions','To Villa Verde'], w:'A los Blue Eagles, un club de la ciudad.'},
-   {r:1, q:'Who did Tomi\'s school play in the final?', o:['North School','The Blue Eagles','The Red Lions'], w:'Contra North School.'},
-   {r:1, q:'Who scored the goal?', o:['Sofi','Tomi','Leo'], w:'Lo metió Sofi, una chica de su curso.'},
-   {r:1, q:'What was the weather like?', o:['It was rainy.','It was sunny.','It was windy.'], w:'Era un día lluvioso: It was rainy.'},
-   {r:1, q:'Why was Tomi very happy?', o:['It was the first cup for his school.','He scored the only goal of the final.','There were 2,000 people at the game.'], w:'Era la primera copa de su escuela. El gol fue de Sofi.'},
-   {r:2, q:'When did Leo and Mara start the game?', o:['In 2019','In 2021','In 2024'], w:'En 2019. En 2021 terminaron la primera versión.'},
-   {r:2, q:'How many people played it in the first week?', o:['5,000','500','50,000'], w:'5000 personas.'},
-   {r:2, q:'What happened in 2024?', o:['The game changed its name.','Leo and Mara started the game.','The game was free for the first time.'], w:'Le cambiaron el nombre a Galaxy Cup.'},
+   {r:0, t:'w', q:'When was Cristiano born?', k:['1985'], show:'In 1985.', w:'Nació en 1985.'},
+   {r:0, t:'w', q:'Where was he born?', k:['madeira','funchal','portugal'], show:'In Funchal, on Madeira (Portugal).', w:'Nació en Funchal, en la isla de Madeira.'},
+   {r:0, t:'w', q:'How old was he when he moved to Lisbon?', k:['12','twelve'], show:'12.', w:'Tenía 12 años.'},
+   {r:0, t:'w', q:'When did he go to Manchester United?', k:['2003'], show:'In 2003.', w:'En 2003. En 2009 se fue al Real Madrid.'},
+   {r:0, t:'w', q:'Did Portugal win the Euro in 2016?', sub:'Escribí la respuesta corta.', a:['yes they did','yes it did'], show:'Yes, they did.', w:'Pregunta con did → Yes, they did.'},
+   {r:1, t:'w', q:'Where was Tomi born?', k:['villa verde'], show:'In Villa Verde.', w:'Nació en Villa Verde.'},
+   {r:1, t:'w', q:'How old was Tomi when he started to play football?', k:['9','nine'], show:'9.', w:'Tenía 9 años.'},
+   {r:1, t:'w', q:'When did he score his first goal for the Red Lions?', k:['2022'], show:'In 2022.', w:'En 2022. 2010 es cuando nació.'},
+   {r:1, t:'w', q:'Which club did he go to in 2024?', k:['blue eagles'], show:'The Blue Eagles.', w:'A los Blue Eagles, un club de la ciudad.'},
+   {r:1, t:'w', q:'Was Tomi the captain last year?', sub:'Escribí la respuesta corta.', a:['yes he was'], show:'Yes, he was.', w:'Pregunta con was → Yes, he was.'},
+   {r:2, t:'w', q:'Who did Tomi\'s school play in the final?', k:['north school','north'], show:'North School.', w:'Contra North School.'},
+   {r:2, t:'w', q:'Who scored the goal?', k:['sofi'], show:'Sofi.', w:'Lo metió Sofi, una chica de su curso.'},
+   {r:2, t:'w', q:'What was the weather like?', k:['rainy','rain'], show:'It was rainy.', w:'Era un día lluvioso: It was rainy.'},
+   {r:2, t:'w', q:'How many people were there at the game?', k:['200','two hundred'], show:'There were 200 people.', w:'Había 200 personas.'},
+   {r:2, t:'w', q:'Did Tomi score the goal?', sub:'Escribí la respuesta corta.', a:["no he didn't","no he did not"], show:"No, he didn't.", w:"Lo metió Sofi. Pregunta con did → No, he didn't."},
+   {r:3, t:'w', q:'When did Leo and Mara start the game?', k:['2019'], show:'In 2019.', w:'En 2019. En 2021 terminaron la primera versión.'},
+   {r:3, t:'w', q:'Where did they start it?', k:['kitchen'], show:'In Leo\'s kitchen.', w:'En la cocina de Leo.'},
+   {r:3, t:'w', q:'How many people played it in the first week?', k:['5000','five thousand'], show:'5,000 people.', w:'5000 personas.'},
+   {r:3, t:'w', q:'What is the game called now?', k:['galaxy cup'], show:'Galaxy Cup.', w:'Ahora se llama Galaxy Cup.'},
    {q:'Which happened first?', o:['Leo and Mara started Space Kick','Tomi scored his first goal','Tomi\'s school won the final'], w:'Space Kick en 2019, el gol de Tomi en 2022 y la final en 2025.'},
-   {q:'When Tomi was born, was there a Space Kick game?', o:["No, there wasn't.",'Yes, there was.',"No, it didn't."], w:'Tomi nació en 2010 y Space Kick empezó en 2019: No, there wasn\'t.'}
+   {t:'w', q:'When Tomi was born, was there a Space Kick game?', sub:'Escribí la respuesta corta.', a:["no there wasn't","no there was not"], show:"No, there wasn't.", w:'Tomi nació en 2010 y Space Kick empezó en 2019: No, there wasn\'t.'}
   ]},
  {id:'m5', name:'Jefe final 2', sub:'el oral, con grabación', boss:true, tips:[
-   {h:'Jefe final: el oral', l:['6 preguntas habladas, un poco más difíciles.','Tocá <b>Record</b>, contestá en voz alta y tocá <b>Stop</b>.','Tu audio le llega a Nieves.']},
+   {h:'Jefe final: el oral', l:['6 preguntas habladas, un poco más difíciles.','Tocá <b>Record</b>, contestá en voz alta y tocá <b>Stop</b>.','Para seguir, tenés que grabarte. Tus audios le llegan a Nieves.']},
    {h:'Contestá completo', l:['No digas solo <span class="bad">Yes.</span>','Decí <span class="en">Yes, I did.</span> o <span class="en">Yes, I was.</span>','Y si podés, sumá una oración más: <span class="en">I watched it with my family.</span>']}
   ]}
 ];
@@ -281,17 +294,27 @@ const LEVELS = [
 const ORAL = [
   ['Did you watch the World Cup final?','¿Viste la final del Mundial?',"Yes, I did. I watched it with my family."],
   ['Where were you yesterday?','¿Dónde estuviste ayer?','I was at home. (o at school, at the club…)'],
-  ['When did Leo and Mara start Space Kick?','¿Cuándo empezaron Leo y Mara Space Kick?','In 2019.'],
+  ['When did Leo and Mara start Space Kick?','¿Cuándo empezaron Leo y Mara Space Kick?','They started it in 2019.'],
   ['Were you tired after football?','¿Estabas cansado después del fútbol?',"Yes, I was. / No, I wasn't."],
   ['What did you do last Saturday?','¿Qué hiciste el sábado pasado?','I played football and I watched TV.'],
   ['Where was Tomi born?','¿Dónde nació Tomi?','He was born in Villa Verde.'],
   ['Who scored in the school final?','¿Quién hizo el gol en la final de la escuela?','Sofi scored.'],
-  ['Was the game easy?','¿El partido fue fácil?',"No, it wasn't."],
+  ['Was your last English test easy?','¿Tu última prueba de inglés fue fácil?',"Yes, it was. / No, it wasn't."],
   ['Did Tomi play for the Red Lions?','¿Tomi jugó en los Red Lions?','Yes, he did.'],
   ['What was the weather like yesterday?','¿Cómo estuvo el clima ayer?','It was sunny. (o cloudy, rainy…)'],
   ['Where were you on Saturday night?','¿Dónde estuviste el sábado a la noche?','I was at home. (o at my friend\'s house…)'],
-  ['What did you eat yesterday?','¿Qué comiste ayer?','I ate pizza. (ate: pasado de eat)']
+  ['What did you eat yesterday?','¿Qué comiste ayer?','I ate pizza. (ate: pasado de eat)'],
+  ['Where was Cristiano Ronaldo born?','¿Dónde nació Cristiano Ronaldo?','He was born in Madeira, in Portugal.'],
+  ['Did you play football last week?','¿Jugaste al fútbol la semana pasada?','Yes, I did. I played with my friends.'],
+  ['What time did you go to bed last night?','¿A qué hora te fuiste a dormir anoche?','I went to bed at 11.'],
+  ['Were your friends at school yesterday?','¿Tus amigos estaban en la escuela ayer?',"Yes, they were. / No, they weren't."],
+  ['What did you buy last weekend?','¿Qué compraste el fin de semana pasado?','I bought a game. (bought: pasado de buy)'],
+  ['How many people were there at the school final?','¿Cuánta gente había en la final de la escuela?','There were 200 people.'],
+  ['What did Leo and Mara do in 2024?','¿Qué hicieron Leo y Mara en 2024?','They changed the name of the game.'],
+  ['Did you sleep well last night?','¿Dormiste bien anoche?','Yes, I did. I slept well.'],
+  ['Where did you go last summer?','¿Adónde fuiste el verano pasado?','I went to the beach. (o to my grandma\'s house…)']
 ];
+const BOSS_POOL=[4,6,8,10,11,16,20];
 
 /* ---------- estado ---------- */
 const KEY='facu-mision2-v1';
@@ -372,7 +395,8 @@ async function saveRec(raw, s){
   const item={k:s.k,q,name,blob}; if(i>=0) RECS[i]=item; else RECS.push(item);
   const au=$('recau'), b=$('recb');
   const here=()=>au&&steps[si]===s&&$('recst');
-  if(here()){ au.src=URL.createObjectURL(blob); au.classList.remove('hidden'); b.textContent='Record again'; b.classList.remove('rec'); $('recst').textContent=CODE?'Enviando a Nieves…':'Escuchate.'; }
+  s.rec=1;
+  if(here()){ $('rev')&&($('rev').disabled=false); $('must')?.remove(); au.src=URL.createObjectURL(blob); au.classList.remove('hidden'); b.textContent='Record again'; b.classList.remove('rec'); $('recst').textContent=CODE?'Enviando a Nieves…':'Escuchate.'; }
   if(CODE){ let ok=false; try{ ok=await upRec(item); }catch(e){} item.sent=ok;
     if(here()) $('recst').textContent=ok?'Le llegó a Nieves ✓ Escuchate.':'No se pudo enviar. Al final mandalo desde My results.'; }
 }
@@ -431,12 +455,13 @@ let L=null, steps=[], si=0, run={first:0,total:0};
 function build(lv){
   const out = lv.tips.map(t=>({t:'tip',...t}));
   if(lv.story) lv.story.forEach((s,i)=>out.push({t:'story',en:s[0],es:s[1],n:i+1,of:lv.story.length,key:'h'+pad(i+1)}));
-  const qs=(lv.qs||[]).map((q,i)=>({...q,id:lv.id+'-'+i})), asStep=q=>q.t==='tiles'?q:{t:'q',...q};
+  const qs=(lv.qs||[]).map((q,i)=>({...q,id:lv.id+'-'+i})), asStep=q=>(q.t==='tiles'||q.t==='w')?q:{t:'q',...q};
   if(lv.reads){
-    lv.reads.forEach((rd,r)=>{ out.push({t:'story',title:rd.t,en:rd.en,es:rd.es,n:r+1,of:lv.reads.length,lab:'Lectura'}); shuffle(qs.filter(q=>q.r===r)).forEach(q=>out.push({...asStep(q),rt:rd.en})); });
+    lv.reads.forEach((rd,r)=>{ out.push({t:'story',title:rd.t,en:rd.en,es:rd.es,n:r+1,of:lv.reads.length,lab:'Lectura'}); shuffle(qs.filter(q=>q.r===r)).forEach(q=>out.push({...asStep(q),rt:rd.en})); if(rd.oral!==undefined) out.push({t:'oral',k:rd.oral}); });
     shuffle(qs.filter(q=>q.r===undefined)).forEach(q=>out.push(asStep(q)));
   } else shuffle(qs).forEach(q=>out.push(asStep(q)));
-  if(lv.boss) shuffle([0,1,2,3].concat(shuffle(ORAL.map((_,i)=>i).slice(4)).slice(0,2))).forEach((k,n)=>out.push({t:'oral',k,n:n+1}));
+  if(lv.oral) lv.oral.forEach(k=>out.push({t:'oral',k}));
+  if(lv.boss) shuffle([0,1,2,3].concat(shuffle(BOSS_POOL).slice(0,2))).forEach((k,n)=>out.push({t:'oral',k,n:n+1}));
   out.push({t:'end'});
   return out;
 }
@@ -462,6 +487,11 @@ function show(){
     st.innerHTML='<div class="card" data-tries="0">'+(s.icon?ICON[s.icon]:'')+'<p class="big">'+esc(s.q)+'</p>'+(s.sub?'<p class="muted">'+esc(s.sub)+'</p>':'')+(s.rt?'<details><summary class="muted">Read the text again</summary><p>'+s.rt+'</p></details>':'')
      +'<div class="opts">'+opts.map(([t,ok])=>'<button class="opt" data-ok="'+(ok?1:0)+'">'+esc(t)+'</button>').join('')+'</div><div id="fb"></div></div>'+nextBtn('Siguiente',true);
   }
+  if(s.t==='w'){
+    st.innerHTML='<div class="card" data-tries="0"><div class="kicker">Escribí la respuesta</div><p class="big">'+esc(s.q)+'</p>'+(s.sub?'<p class="muted">'+esc(s.sub)+'</p>':'')+(s.rt?'<details><summary class="muted">Read the text again</summary><p>'+s.rt+'</p></details>':'')
+     +'<input class="wr" id="wr" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Tu respuesta"><div id="fb"></div></div>'
+     +'<div class="bar"><button class="go" id="wchk">Check</button></div>';
+  }
   if(s.t==='tiles'){
     const ord=shuffle(s.w.map((w,k)=>[w,k]));
     st.innerHTML='<div class="card" data-tries="0"><div class="kicker">Armá la frase en inglés</div><p class="big">'+esc(s.es)+'</p><p class="muted">Hay una palabra trampa: no la uses.</p>'
@@ -471,20 +501,20 @@ function show(){
   }
   if(s.t==='oral'){
     const o=ORAL[s.k];
-    st.innerHTML='<div class="card"><div class="kicker">Jefe final · pregunta '+s.n+' de 6</div>'
+    st.innerHTML='<div class="card"><div class="kicker">'+(s.n?'Jefe final · pregunta '+s.n+' de 6':'Hablá y grabate')+'</div>'
      +(canSpeak?'<p class="big">Escuchá la pregunta</p><div class="row"><button class="sec" id="spk">'+SPK+'Listen</button><button class="sec" id="showq">Read it</button></div>':'')
      +'<p class="big '+(canSpeak?'hidden':'')+'" id="oq">'+esc(o[0])+'</p>'
      +'<div class="row"><button class="sec" id="hint">Hint</button></div><p class="muted hidden" id="oh">'+esc(o[1])+'</p>'
      +(micOk?'<div class="recbox"><div class="row"><button class="sec" id="recb">Record</button><span id="recst" class="muted"></span></div><audio id="recau" controls class="hidden"></audio></div>':'')
-     +'<div id="om" class="hidden"><div class="fb good">Una buena respuesta:<span class="en">'+esc(o[2])+'</span></div><p>¿Cómo te salió?</p>'
-     +'<div class="opts"><button class="opt" data-rate="bien">Good</button><button class="opt" data-rate="mas o menos">So-so</button><button class="opt" data-rate="repasar">Practice again</button></div></div></div>'
-     +'<div class="bar"><button class="go" id="rev">Done</button></div>';
+     +(micOk?'<p class="muted" id="must">Grabate contestando para poder seguir.</p>':'')
+     +'<div id="om" class="hidden"><div class="fb good">Una buena respuesta:<span class="en">'+esc(o[2])+'</span></div></div></div>'
+     +'<div class="bar"><button class="go" id="rev"'+(micOk&&!s.rec?' disabled':'')+'>Done</button></div>';
     setTimeout(()=>play('o'+pad(s.k+1),o[0]),250);
   }
   if(s.t==='end'){
     beep('win');
     let stars, line;
-    if(L.boss){ stars=run.oralOk>=5?3:run.oralOk>=3?2:1; line=run.oralOk+' de 6 te salieron bien.'; }
+    if(L.boss){ stars=run.oralOk>=6?3:run.oralOk>=4?2:1; line='Contestaste las 6 preguntas.'; }
     else if(L.qs){ const p=run.total?run.first/run.total:1; stars=p>=.9?3:p>=.7?2:1; line=run.first+' de '+run.total+' bien a la primera.'; }
     else { stars=3; line=''; }
     S.stars[L.id]=Math.max(S.stars[L.id]||0,stars); save();
@@ -500,6 +530,40 @@ function show(){
   window.scrollTo(0,0);
 }
 
+
+/* respuestas escritas */
+function norm(t){ return (t||'').toLowerCase().replace(/[’‘`´]/g,"'").replace(/(\d)[.,](\d)/g,'$1$2').replace(/[.,!?¿¡"()]/g,' ').replace(/\b(was|were|did|do|does|is|are)nt\b/g,'$1 not').replace(/n't\b/g,' not').replace(/\s+/g,' ').trim(); }
+function wOk(s,v){
+  const n=norm(v); if(!n) return false;
+  if(s.a&&s.a.some(x=>norm(x)===n)) return true;
+  if(s.a&&/___/.test(s.q)&&s.a.some(x=>norm(s.q.replace('___',x).replace(/\(.*?\)/g,''))===n.replace(/\(.*?\)/g,'').trim())) return true;
+  if(s.k&&n.length<=70) return s.k.some(x=>(' '+n+' ').includes(' '+norm(x)+' '));
+  return false;
+}
+function wSay(s){ const m=s.show||s.a[0]; return /___/.test(s.q)?s.q.replace(/\s*\(.*?\)\s*$/,'').replace('___',m):m.replace(/\s*\(.*?\)/g,''); }
+function checkW(s,b){
+  const inp=$('wr'), fb=$('fb'), v=inp.value.trim();
+  if(!v){ fb.className='fb try'; fb.textContent='Primero escribí tu respuesta.'; inp.focus(); return; }
+  const card=document.querySelector('.card'), tries=+card.dataset.tries+1; card.dataset.tries=tries;
+  const ok=wOk(s,v), model=s.show||s.a[0];
+  if(tries===1){ run.total++; if(!S.res[s.id]) S.res[s.id]={lv:L.id,q:s.q,ans:model,ok,first:v}; }
+  if(ok){
+    if(tries===1) run.first++;
+    const sp=wSay(s);
+    inp.classList.add('okk'); inp.readOnly=true;
+    fb.className='fb good'; fb.innerHTML=(tries===1?'¡Bien! +100 XP':'Ahora sí. +30 XP')+'<span class="en">'+esc(model)+'</span><span>'+esc(s.w)+'</span>'+(canSpeak?'<span class="rep"><button class="mini" id="resay" data-t="'+esc(sp)+'" aria-label="Escuchar de nuevo">'+SPK+'</button>Escuchá y repetilo en voz alta.</span>':'');
+    beep('ok'); setTimeout(()=>say(sp),450);
+    addXp(tries===1?100:30); b.textContent='Next'; b.id='next'; b.focus();
+  } else {
+    beep('no'); fb.className='fb try';
+    if(tries===1) fb.textContent='Casi. Fijate bien y probá de nuevo.';
+    else { fb.innerHTML='Es así: <span class="en">'+esc(model)+'</span><span>'+esc(s.w)+' Escribilo vos para seguir.</span>'; }
+    inp.select?.(); inp.focus();
+  }
+  save();
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.id==='wr'){ e.preventDefault(); ($('wchk')||$('next'))?.click(); } });
+
 /* ---------- clicks ---------- */
 document.addEventListener('click', e=>{
   const b=e.target.closest('button'); if(!b) return;
@@ -512,10 +576,10 @@ document.addEventListener('click', e=>{
   if(b.id==='tr'){ $('es').classList.toggle('hidden'); return; }
   if(b.id==='showq'){ $('oq').classList.remove('hidden'); return; }
   if(b.id==='hint'){ $('oh').classList.remove('hidden'); return; }
-  if(b.id==='rev'){ $('om').classList.remove('hidden'); $('oq').classList.remove('hidden'); b.parentElement.remove(); $('om').scrollIntoView?.({block:'nearest'}); return; }
+  if(b.id==='rev'){ stopRec(); $('om').classList.remove('hidden'); $('oq').classList.remove('hidden'); $('must')?.remove(); if(!s.done){ s.done=1; S.oral.push({q:ORAL[s.k][0],r:s.rec?'grabó':'sin grabar'}); run.oralOk++; addXp(80); beep('ok'); } b.textContent='Next'; b.id='next'; $('om').scrollIntoView?.({block:'nearest'}); return; }
+  if(b.id==='wchk'){ checkW(s,b); return; }
   if(b.id==='recb'){ toggleRec(s); return; }
   if(b.id==='sendall'){ sendAll(); return; }
-  if(b.dataset.rate){ stopRec(); const r=b.dataset.rate; S.oral.push({q:ORAL[s.k][0],r}); if(r==='bien') run.oralOk++; addXp(r==='bien'?80:r==='mas o menos'?40:0); si++; show(); return; }
   if(b.id==='nxl'){ startLevel(LEVELS.indexOf(L)+1); return; }
   if(b.id==='again'){ startLevel(LEVELS.indexOf(L)); return; }
   if(b.id==='tores'){ results(); return; }
@@ -593,11 +657,10 @@ function summary(){
     t+='- '+l.name+': '+rs.filter(r=>r.ok).length+' de '+l.qs.length+(rs.length<l.qs.length?' (contestó '+rs.length+')':'')+'\n';
     rs.filter(r=>!r.ok).forEach(r=>errs.push('- ['+l.name+'] '+r.q+'\n  '+r.first+' → '+r.ans));
   });
-  t+='\nErrores (lo que eligió → lo correcto):\n'+(errs.length?errs.join('\n'):'- Ninguno por ahora');
+  t+='\nErrores (lo que puso → lo correcto):\n'+(errs.length?errs.join('\n'):'- Ninguno por ahora');
   if(S.oral.length){
-    const c=r=>S.oral.filter(x=>x.r===r).length;
-    t+='\n\nJefe final, oral ('+S.oral.length+' preguntas): bien '+c('bien')+', más o menos '+c('mas o menos')+', para repasar '+c('repasar');
-    const f=[...new Set(S.oral.filter(x=>x.r!=='bien').map(x=>x.q+' ('+(x.r==='repasar'?'repasar':'más o menos')+')'))];
+    t+='\n\nOral: contestó '+S.oral.length+' preguntas hablando';
+    const f=[...new Set(S.oral.filter(x=>x.r!=='grabó').map(x=>x.q+' (sin grabar)'))];
     if(f.length) t+='\n'+f.map(x=>'- '+x).join('\n');
   } else t+='\n\nJefe final: todavía no lo hizo';
   if(RECS.length) t+='\n\nGrabó '+RECS.length+' respuestas:\n'+RECS.map(x=>'- '+x.name+': '+x.q+(x.sent?' (ya está en tu panel)':'')).join('\n');

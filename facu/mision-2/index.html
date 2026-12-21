@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misión inglés 2</title>
+<meta name="claude:search" content="Un juego de estudio de inglés con estilo de videojuego: siete niveles, puntos de experiencia y un jefe final que simula un examen oral. Muestra una pantalla por vez con poco texto: un consejo corto, una pregunta o una parte de una historia, y se avanza tocando un botón. Cubre clima, was y were, pasado simple, did y didn't, una lectura y preguntas habladas, y al final arma un resumen de resultados para copiar. Parecido a una app de práctica tipo quiz por niveles.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#1f9d45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Misión inglés 2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--bg:light-dark(#eef2ec,#0d120f);
+--card:light-dark(#ffffff,#161d18);
+--ink:light-dark(#18211b,#e6eee8);
+--muted:light-dark(#5b6860,#a3b0a7);
+--line:light-dark(#d6dfd6,#2a352d);
+--g:light-dark(#1f9d45,#43d17a);
+--gsoft:light-dark(#e1f5e7,#14301f);
+--xp:light-dark(#ff7a1a,#ff9a4a);
+--xpsoft:light-dark(#fff0e3,#33200f);
+--no:light-dark(#d23a28,#f27662);
+--nosoft:light-dark(#fde6e2,#3a1a15);
+--en:light-dark(#145fb0,#8cc1f5);
+--hi:light-dark(#fff1b8,#47390d);
+--pad:light-dark(#1b2420,#e6eee8);
+}
+:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.ttl{font-family:"Chakra Petch","Arial Narrow",system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--xp);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:520px){
+  body{font-size:16px}
+  .app{padding:0 12px}
+  .top{padding:8px 0 6px;gap:8px}
+  .menu{min-height:40px;padding:6px 10px;font-size:15px}
+  .lv{font-size:13px}
+  .xp{padding:4px 10px;font-size:15px}
+  .prog{margin-bottom:8px}
+  .card{padding:14px 14px;gap:8px;border-radius:18px}
+  .card h2{font-size:24px}
+  .big{font-size:19px;line-height:1.3}
+  .ico{width:56px;height:56px}
+  .opt{min-height:46px;padding:9px 12px;font-size:17px}
+  .opts{gap:8px}
+  .lines{gap:6px}.lines li{padding:8px 10px}
+  .mini{width:40px;height:40px}
+  .fb{padding:8px 10px;font-size:15px}
+  .tile{min-height:42px;padding:6px 10px}
+  .line{min-height:52px}
+  .sec{min-height:42px;padding:8px 12px}
+  .go{min-height:50px;font-size:19px}
+  .pad{width:min(180px,50%);margin:4px auto 0}
+  .home h1{font-size:32px}.home .sub{margin:4px 0 10px}
+  .lvl{min-height:56px;padding:6px 10px;grid-template-columns:42px minmax(0,1fr) auto}
+  .lvl .n{width:42px;height:42px;font-size:20px}
+  .note{padding:8px 12px;margin:8px 0;font-size:14px}
+}
+.bar{position:sticky;bottom:0;background:var(--bg)}
+
+.app{min-height:100%;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding:0 16px}
+.top{display:flex;align-items:center;gap:10px;padding:12px 0 8px}
+.menu{min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.menu svg{width:18px;height:18px}
+.lv{flex:1;font-weight:700;color:var(--muted);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xp{background:var(--xpsoft);color:var(--xp);border-radius:999px;padding:6px 12px;font-family:"Chakra Petch",sans-serif;font-weight:700;white-space:nowrap}
+.prog{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-bottom:14px}
+.prog i{display:block;height:100%;background:var(--g);width:0;transition:width .3s}
+.stage{flex:1;display:flex;flex-direction:column}
+.card{background:var(--card);border-radius:22px;padding:22px 20px;flex:1;display:flex;flex-direction:column;gap:12px;animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.kicker{font-weight:700;color:var(--g);font-size:15px}
+.card h2{font-size:clamp(28px,7vw,38px)}
+.big{font-size:clamp(22px,5.4vw,27px);font-weight:700;line-height:1.3}
+.en{color:var(--en);font-weight:700}
+.bad{text-decoration:line-through;text-decoration-color:var(--no);text-decoration-thickness:2px;color:var(--muted)}
+mark{background:var(--hi);color:inherit;border-radius:5px;padding:0 3px}
+.lines{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.lines li{background:var(--bg);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.lines li>span.tx{flex:1}
+.mini{flex:none;width:46px;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center}
+.mini svg{width:22px;height:22px}
+.rep{display:flex;gap:10px;align-items:center;margin-top:8px;font-weight:700;color:var(--ink)}
+.muted{color:var(--muted);font-size:16px}
+.ico{width:84px;height:84px}
+.opts{display:grid;gap:10px;margin-top:4px}
+.opt{min-height:56px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:700;text-align:left;font-size:19px}
+.opt:hover:not(:disabled){border-color:var(--g)}
+.opt.ok{background:var(--gsoft);border-color:var(--g);color:var(--g)}
+.opt.no{background:var(--nosoft);border-color:var(--no);color:var(--no)}
+.opt:disabled{cursor:default}
+.fb{border-radius:14px;padding:12px 14px;font-weight:700}
+.fb.good{background:var(--gsoft);color:var(--g)}
+.fb.try{background:var(--nosoft);color:var(--no)}
+.fb span{display:block;font-weight:400;color:var(--ink);margin-top:2px}
+.bar{padding:14px 0 18px;display:flex;gap:10px;flex-wrap:wrap}
+.go{flex:1;min-height:56px;border:0;border-radius:16px;background:var(--g);color:#fff;font-family:"Chakra Petch",sans-serif;font-size:21px;font-weight:700}
+.go:disabled{opacity:.35;cursor:default}
+.sec{min-height:48px;padding:10px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.sec svg{width:20px;height:20px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.line{min-height:60px;border:2px dashed var(--line);border-radius:14px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.line:empty::before{content:"Tocá las palabras en orden";color:var(--muted);padding:0 8px;font-size:16px}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.tile{min-height:48px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:700}
+.tile.used{visibility:hidden}
+.es{color:var(--muted);border-top:2px dashed var(--line);padding-top:10px}
+
+/* menú */
+.home{padding:6px 0 24px}
+.pad{width:min(260px,70%);display:block;margin:8px auto 4px}
+.home h1{font-size:clamp(34px,9vw,48px);text-align:center}
+.home .sub{text-align:center;color:var(--muted);margin:6px 0 16px}
+.levels{display:grid;gap:10px}
+.lvl{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;min-height:68px;padding:10px 14px;border-radius:16px;border:2px solid var(--line);background:var(--card)}
+.lvl:hover{border-color:var(--g)}
+.lvl .n{width:52px;height:52px;border-radius:14px;background:var(--gsoft);color:var(--g);display:grid;place-items:center;font-family:"Chakra Petch",sans-serif;font-size:24px;font-weight:700}
+.lvl.boss .n{background:var(--xpsoft);color:var(--xp)}
+.lvl b{display:block}
+.lvl small{color:var(--muted);font-size:15px}
+.stars{font-family:"Chakra Petch",sans-serif;color:var(--xp);font-weight:700;white-space:nowrap}
+.stars s{color:var(--line);text-decoration:none}
+.note{background:var(--xpsoft);border-radius:16px;padding:12px 16px;margin:14px 0;font-size:16px}
+.resume{width:100%;margin-bottom:12px}
+pre{white-space:pre-wrap;background:var(--bg);border-radius:14px;padding:14px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:340px;overflow:auto;margin:0}
+.res{display:grid;gap:8px}
+.res div{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:16px}
+.res i{display:block;height:10px;border-radius:8px;background:var(--line);overflow:hidden}
+.res i em{display:block;height:100%;background:var(--g)}
+.res span{font-weight:700;font-variant-numeric:tabular-nums}
+.hidden{display:none!important}
+.rec{background:var(--nosoft);color:var(--no);border-color:var(--no)}
+.recbox{background:var(--bg);border-radius:14px;padding:12px 14px;display:grid;gap:8px}
+.recbox audio{width:100%}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--no);display:inline-block;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.files{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.files a{color:var(--en);font-weight:700}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top" id="top">
+    <button class="menu" id="tomenu" aria-label="Volver a los niveles"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3h6v6H2zM12 3h6v6h-6zM2 11h6v6H2zM12 11h6v6h-6z" fill="currentColor"/></svg>Levels</button>
+    <div class="lv" id="lvname"></div>
+    <div class="xp" id="xp">0 XP</div>
+  </div>
+  <div class="prog" id="prog"><i id="progi"></i></div>
+  <div class="stage" id="stage"></div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function pick(a,n){return shuffle(a).slice(0,n);}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+/* ---------- íconos ---------- */
+const ICON = {
+  sunny:'<svg class="ico" viewBox="0 0 64 64"><circle cx="32" cy="32" r="12" fill="#f5b82e"/><g stroke="#f5b82e" stroke-width="4" stroke-linecap="round"><path d="M32 6v8M32 50v8M6 32h8M50 32h8M13.6 13.6l5.6 5.6M44.8 44.8l5.6 5.6M13.6 50.4l5.6-5.6M44.8 19.2l5.6-5.6"/></g></svg>',
+  cloudy:'<svg class="ico" viewBox="0 0 64 64"><path d="M18 46h30a10 10 0 0 0 0-20 14 14 0 0 0-27-3A11 11 0 0 0 18 46z" fill="#a9b7c6"/></svg>',
+  rainy:'<svg class="ico" viewBox="0 0 64 64"><path d="M18 36h30a10 10 0 0 0 0-20 14 14 0 0 0-27-3A11 11 0 0 0 18 36z" fill="#8fa1b5"/><g stroke="#3b8bd4" stroke-width="4" stroke-linecap="round"><path d="M22 44l-3 8M34 44l-3 8M46 44l-3 8"/></g></svg>',
+  windy:'<svg class="ico" viewBox="0 0 64 64"><g fill="none" stroke="#6f8aa6" stroke-width="4" stroke-linecap="round"><path d="M8 24h32a7 7 0 1 0-7-7"/><path d="M8 34h42a7 7 0 1 1-7 7"/><path d="M8 44h20"/></g></svg>',
+  foggy:'<svg class="ico" viewBox="0 0 64 64"><path d="M18 30h30a10 10 0 0 0 0-20 14 14 0 0 0-27-3A11 11 0 0 0 18 30z" fill="#c2ccd6"/><g stroke="#9aa8b6" stroke-width="4" stroke-linecap="round"><path d="M10 40h44M16 48h36M10 56h40"/></g></svg>',
+  stormy:'<svg class="ico" viewBox="0 0 64 64"><path d="M18 34h30a10 10 0 0 0 0-20 14 14 0 0 0-27-3A11 11 0 0 0 18 34z" fill="#6f7f92"/><path d="M34 36l-8 12h7l-4 11 12-15h-7l4-8z" fill="#f5b82e"/></svg>',
+  snowy:'<svg class="ico" viewBox="0 0 64 64"><path d="M18 32h30a10 10 0 0 0 0-20 14 14 0 0 0-27-3A11 11 0 0 0 18 32z" fill="#a9b7c6"/><g stroke="#4f93d1" stroke-width="2.5" stroke-linecap="round"><g transform="translate(20 46)"><path d="M0-7V7M-6-3.5L6 3.5M-6 3.5L6-3.5"/></g><g transform="translate(44 46)"><path d="M0-7V7M-6-3.5L6 3.5M-6 3.5L6-3.5"/></g><g transform="translate(32 55)"><path d="M0-7V7M-6-3.5L6 3.5M-6 3.5L6-3.5"/></g></g></svg>'
+};
+const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const PAD='<svg class="pad" viewBox="0 0 260 150" aria-hidden="true"><path d="M60 22h140c30 0 46 22 54 60s4 58-16 62c-18 4-32-10-48-30H70c-16 20-30 34-48 30-20-4-24-24-16-62s24-60 54-60z" fill="var(--pad)"/><rect x="58" y="52" width="14" height="44" rx="3" fill="var(--card)"/><rect x="43" y="67" width="44" height="14" rx="3" fill="var(--card)"/><circle cx="196" cy="56" r="9" fill="#43d17a"/><circle cx="216" cy="74" r="9" fill="#ff7a1a"/><circle cx="176" cy="74" r="9" fill="#3b8bd4"/><circle cx="196" cy="92" r="9" fill="#f5b82e"/><circle cx="100" cy="100" r="15" fill="var(--card)" opacity=".25"/><circle cx="160" cy="100" r="15" fill="var(--card)" opacity=".25"/></svg>';
+
+/* ---------- contenido ---------- */
+const WX=[['sun','sunny','sol','soleado'],['cloud','cloudy','nube','nublado'],['rain','rainy','lluvia','lluvioso'],['wind','windy','viento','ventoso'],['fog','foggy','niebla','con niebla'],['storm','stormy','tormenta','tormentoso'],['snow','snowy','nieve','nevado']];
+const IRR=[['go','went','goed','got','ir'],['get','got','getted','gone','conseguir, llegar'],['ride','rode','rided','rade','andar a caballo o en bici'],['swim','swam','swimed','swom','nadar'],['buy','bought','buyed','brought','comprar'],['sing','sang','singed','song','cantar'],['feel','felt','feeled','fell','sentir'],['leave','left','leaved','lived','irse, salir'],['find','found','finded','fund','encontrar'],['take','took','taked','tooked','llevar, tomar'],['make','made','maked','mad','hacer'],['sleep','slept','sleeped','slipt','dormir'],['eat','ate','eated','eat','comer'],['come','came','comed','come','venir']];
+
+/* t = tipo de pantalla: tip, q (pregunta), tiles, story, oral */
+const LEVELS = [
+ {id:'m1', name:'Was o were', sub:'nivel difícil', tips:[
+   {h:'Repaso rápido', l:['<span class="en">I, he, she, it</span> → <span class="en">was</span>','<span class="en">you, we, they</span> → <span class="en">were</span>','<span class="en">you</span> siempre va con <span class="en">were</span>, aunque sea una sola persona.']},
+   {h:'Ojo con el sujeto', l:['Mirá quién hace la acción, aunque esté lejos del verbo.','<span class="en">The fans</span> = they → <span class="en">were</span>','<span class="en">My brother</span> = he → <span class="en">was</span>']},
+   {h:'No y preguntas', l:['<span class="en">wasn\'t</span> / <span class="en">weren\'t</span> → No estaba(n)','<span class="en">Were you tired?</span> → <span class="en">Yes, I was.</span>','<span class="en">Was it easy?</span> → <span class="en">No, it wasn\'t.</span> Nunca <span class="bad">No, it didn\'t.</span>']},
+   {h:'There was / there were', l:['<span class="en">There was</span> + uno: <span class="en">There was a penalty.</span>','<span class="en">There were</span> + varios: <span class="en">There were two goals.</span>','Preguntas y negativas con <span class="en">any</span>: <span class="en">Were there any goals?</span>']}
+  ], qs:[
+   {q:'The fans ___ very happy after the game.', o:['were','was'], w:'The fans = they → were.'},
+   {q:'My brother ___ at the club yesterday.', o:['was','were'], w:'My brother = he → was.'},
+   {q:'You ___ late for school this morning.', o:['were','was'], w:'You siempre va con were.'},
+   {q:'Messi and Di María ___ in the team.', o:['were','was'], w:'Messi and Di María = they → were.'},
+   {q:'I ___ tired after the match.', o:['was','were'], w:'I va con was.'},
+   {q:'The players ___ happy. They lost.', o:["weren't","wasn't"], w:"The players = they → weren't."},
+   {q:'The game ___ easy. It was very difficult.', o:["wasn't","weren't"], w:"The game = it → wasn't."},
+   {q:'___ you at home yesterday?', o:['Were','Was','Did'], w:'You → Were you…? Con un lugar va to be, no did.'},
+   {q:'___ the match exciting?', o:['Was','Were','Did'], w:'The match = it → Was…?'},
+   {q:'Was the test difficult?', o:["No, it wasn't.","No, it didn't.","No, it weren't."], w:"Pregunta con was → respuesta con was: No, it wasn't."},
+   {q:'Were your friends at the party?', o:['Yes, they were.','Yes, they was.','Yes, they did.'], w:'They → were: Yes, they were.'},
+   {q:'There ___ two goals in the first half.', o:['were','was'], w:'Dos goles: there were.'},
+   {q:'There ___ a big problem with my Xbox.', o:['was','were'], w:'Un problema: there was.'},
+   {q:"There weren't ___ players on the bench.", o:['any','some'], w:"Negativa → any."},
+   {q:'I bought ___ new games yesterday.', o:['some','any'], w:'Afirmativa → some.'}
+  ]},
+ {id:'m2', name:'Pasado: los difíciles', sub:'left, slept, stopped…', tips:[
+   {h:'Los que te costaron', l:['<span class="en">leave</span> → <span class="en">left</span> (irse) · nunca <span class="bad">leaved</span>','<span class="en">sleep</span> → <span class="en">slept</span> (dormir) · nunca <span class="bad">sleeped</span>','<span class="en">stop</span> → <span class="en">stopped</span> (doble p)']},
+   {h:'Más irregulares', l:['<span class="en">win</span> → <span class="en">won</span> · <span class="en">lose</span> → <span class="en">lost</span>','<span class="en">think</span> → <span class="en">thought</span> · <span class="en">catch</span> → <span class="en">caught</span>','<span class="en">run</span> → <span class="en">ran</span> · <span class="en">write</span> → <span class="en">wrote</span>']},
+   {h:'Al revés', l:['Ahora te muestro el pasado y vos buscás el verbo como en el diccionario.','<span class="en">went</span> → <span class="en">go</span>','<span class="en">bought</span> → <span class="en">buy</span>']}
+  ], qs:[
+   {q:'leave → ?', o:['left','leaved','leaft'], w:'leave (irse) → left.'},
+   {q:'sleep → ?', o:['slept','sleeped','sleept'], w:'sleep (dormir) → slept.'},
+   {q:'stop → ?', o:['stopped','stoped','stopt'], w:'stop (parar): se duplica la p.'},
+   {q:'win → ?', o:['won','winned','wan'], w:'win (ganar) → won.'},
+   {q:'lose → ?', o:['lost','losed','loosed'], w:'lose (perder) → lost.'},
+   {q:'think → ?', o:['thought','thinked','thank'], w:'think (pensar) → thought.'},
+   {q:'catch → ?', o:['caught','catched','cought'], w:'catch (atrapar) → caught.'},
+   {q:'run → ?', o:['ran','runned','run'], w:'run (correr) → ran.'},
+   {q:'write → ?', o:['wrote','writed','wrot'], w:'write (escribir) → wrote.'},
+   {q:'drink → ?', o:['drank','drinked','drunk'], w:'drink (tomar) → drank.'},
+   {q:'went ← ?', sub:'¿De qué verbo viene?', o:['go','went','get'], w:'went es el pasado de go (ir).'},
+   {q:'bought ← ?', sub:'¿De qué verbo viene?', o:['buy','bring','bite'], w:'bought es el pasado de buy (comprar).'},
+   {q:'felt ← ?', sub:'¿De qué verbo viene?', o:['feel','fall','fill'], w:'felt es el pasado de feel (sentir).'},
+   {q:'Yesterday we ___ the match 2–1!', o:['won','win','winned'], w:'Pasado de win: won.'},
+   {q:'I ___ very well last night.', o:['slept','sleep','sleeped'], w:'Pasado de sleep: slept.'},
+   {q:'They ___ the house at 8 o\'clock.', o:['left','leave','leaved'], w:'Pasado de leave: left.'}
+  ]},
+ {id:'m3', name:'¿Did o was?', sub:'la trampa del oral', tips:[
+   {h:'¿Cuál uso para preguntar?', l:['Si hay una acción (play, watch, go), va <span class="en">did</span>.','Si hay cómo estabas o dónde estabas (tired, happy, at home), va <span class="en">was</span> o <span class="en">were</span>.']},
+   {h:'Ejemplos', l:['<span class="en">Did you watch the final?</span> → <span class="en">Yes, I did.</span>','<span class="en">Were you tired?</span> → <span class="en">Yes, I was.</span>','<span class="en">Where were you yesterday?</span> → <span class="en">I was at home.</span>']},
+   {h:'La respuesta copia la pregunta', l:['Pregunta con <span class="en">did</span> → respuesta con <span class="en">did</span> / <span class="en">didn\'t</span>.','Pregunta con <span class="en">was</span> o <span class="en">were</span> → respuesta con <span class="en">was</span> o <span class="en">were</span>.']}
+  ], qs:[
+   {q:'___ you watch the World Cup final?', o:['Did','Were','Was'], w:'Watch es una acción → Did.'},
+   {q:'___ you tired after football?', o:['Were','Did','Was'], w:'Tired es cómo estabas, y es you → Were.'},
+   {q:'Where ___ you yesterday?', o:['were','did','was'], w:'Dónde estabas → were you.'},
+   {q:'What ___ you do last weekend?', o:['did','were','was'], w:'Do es una acción → did.'},
+   {q:'___ Messi happy after the final?', o:['Was','Did','Were'], w:'Happy es cómo estaba, y Messi = he → Was.'},
+   {q:'___ Argentina win the Copa América in 2021?', o:['Did','Was','Were'], w:'Win es una acción → Did.'},
+   {q:'Did you watch the World Cup final?', o:['Yes, I did.','Yes, I was.','Yes, I watched.'], w:'Pregunta con did → Yes, I did.'},
+   {q:'Were you tired after football?', o:['Yes, I was.','Yes, I did.','Yes, I were.'], w:'Pregunta con were → Yes, I was. Ojo: I va con was.'},
+   {q:'Where were you yesterday?', o:['I was at home.','I did at home.','I were at home.'], w:'I va con was: I was at home.'},
+   {q:'Did they play well?', o:["No, they didn't.","No, they weren't.","No, they don't."], w:"Pregunta con did → No, they didn't."},
+   {t:'tiles', es:'¿Estabas en el club ayer?', w:['were','you','did','at the club','yesterday'], a:'were you at the club yesterday', full:'Were you at the club yesterday?'},
+   {t:'tiles', es:'¿Ganaron el partido?', w:['did','they','win','won','the match'], a:'did they win the match', full:'Did they win the match?'},
+   {t:'tiles', es:'No estaba cansado.', w:['I','wasn\'t','didn\'t','tired'], a:'I wasn\'t tired', full:'I wasn\'t tired.'},
+   {t:'tiles', es:'¿Dónde estuviste el sábado?', w:['where','were','did','you','on Saturday'], a:'where were you on Saturday', full:'Where were you on Saturday?'}
+  ]},
+ {id:'m4', name:'Lecturas difíciles', sub:'fechas, números y detalles', tips:[
+   {h:'Ahora hay que leer con atención', l:['Estas lecturas tienen varias fechas y números.','Antes de elegir, buscá en el texto el número exacto.','Si dudás, tocá "Read the text again".']}
+  ], reads:[
+   {t:'Messi\'s story', en:'Lionel Messi was born in <mark>Rosario</mark> in <mark>1987</mark>. When he was <mark>13</mark>, he moved to <mark>Barcelona</mark>, in Spain. He scored his first goal for Barcelona in <mark>2005</mark>. He played there for many years and won a lot of cups. In <mark>2021</mark>, he left Barcelona and went to <mark>Paris</mark>. In <mark>2023</mark>, he moved to <mark>Miami</mark>.',
+    es:'Lionel Messi nació en Rosario en 1987. Cuando tenía 13 años, se mudó a Barcelona, en España. Metió su primer gol para el Barcelona en 2005. Jugó ahí muchos años y ganó muchas copas. En 2021 se fue del Barcelona y fue a París. En 2023 se mudó a Miami.'},
+   {t:'Copa América 2021', en:'In <mark>July 2021</mark>, Argentina played the Copa América final against <mark>Brazil</mark>. The game was in Brazil, at the famous <mark>Maracanã</mark> stadium. There was only <mark>one goal</mark>: <mark>Di María</mark> scored it in the first half. Argentina won <mark>1–0</mark>. Messi was very happy: it was his <mark>first big cup</mark> with Argentina.',
+    es:'En julio de 2021, Argentina jugó la final de la Copa América contra Brasil. El partido fue en Brasil, en el famoso estadio Maracaná. Hubo un solo gol: lo metió Di María en el primer tiempo. Argentina ganó 1 a 0. Messi estaba muy feliz: era su primera copa grande con Argentina.'},
+   {t:'From FIFA to EA Sports FC', en:'The first <mark>FIFA</mark> video game started in <mark>1993</mark>. For many years, there was a new FIFA game <mark>every year</mark>. Millions of people played it on PlayStation and Xbox. In <mark>2023</mark>, the game changed its name. Now it is called <mark>EA Sports FC</mark>, but it is still a football game.',
+    es:'El primer videojuego FIFA empezó en 1993. Durante muchos años hubo un FIFA nuevo cada año. Millones de personas lo jugaron en PlayStation y Xbox. En 2023 el juego cambió de nombre. Ahora se llama EA Sports FC, pero sigue siendo un juego de fútbol.'}
+  ], qs:[
+   {r:0, q:'Where was Messi born?', o:['In Rosario','In Barcelona','In Miami'], w:'Nació en Rosario.'},
+   {r:0, q:'How old was Messi when he moved to Barcelona?', o:['13','17','21'], w:'Tenía 13 años.'},
+   {r:0, q:'When did he score his first goal for Barcelona?', o:['In 2005','In 1987','In 2021'], w:'En 2005. 1987 es cuando nació.'},
+   {r:0, q:'Where did he go in 2021?', o:['To Paris','To Miami','To Rosario'], w:'A París. A Miami fue en 2023.'},
+   {r:1, q:'Who did Argentina play in the final?', o:['Brazil','France','Germany'], w:'Contra Brasil.'},
+   {r:1, q:'Who scored the goal?', o:['Di María','Messi','Maradona'], w:'Lo metió Di María.'},
+   {r:1, q:'Why was Messi very happy?', o:['It was his first big cup with Argentina.','He scored the only goal of the final.','The game was in his city, Rosario.'], w:'Era su primera copa grande con Argentina. El gol fue de Di María.'},
+   {r:1, q:'How many goals were there in the final?', o:['One','Two','Three'], w:'Un solo gol: 1 a 0.'},
+   {r:2, q:'When did the first FIFA game start?', o:['In 1993','In 2023','In 2001'], w:'En 1993.'},
+   {r:2, q:'What happened in 2023?', o:['The game changed its name.','The first FIFA game started.','Microsoft bought the game.'], w:'Cambió de nombre a EA Sports FC.'},
+   {r:2, q:'Is EA Sports FC a football game?', o:['Yes, it is.','No, it isn\'t.','Yes, it was.'], w:'Sí, sigue siendo de fútbol: Yes, it is.'},
+   {q:'Which happened first?', o:['The first FIFA game','Messi\'s first goal for Barcelona','The Copa América final'], w:'FIFA en 1993, el gol de Messi en 2005 y la Copa en 2021.'},
+   {q:'When Messi was born, was there a FIFA game?', o:["No, there wasn't.",'Yes, there was.',"No, it didn't."], w:'Messi nació en 1987 y el primer FIFA es de 1993: No, there wasn\'t.'}
+  ]},
+ {id:'m5', name:'Jefe final 2', sub:'el oral, con grabación', boss:true, tips:[
+   {h:'Jefe final: el oral', l:['6 preguntas habladas, un poco más difíciles.','Tocá <b>Record</b>, contestá en voz alta y tocá <b>Stop</b>.','Tus audios le llegan a Nieves.']},
+   {h:'Contestá completo', l:['No digas solo <span class="bad">Yes.</span>','Decí <span class="en">Yes, I did.</span> o <span class="en">Yes, I was.</span>','Y si podés, sumá una oración más: <span class="en">I watched it with my family.</span>']}
+  ]}
+];
+
+const ORAL = [
+  ['Did you watch the World Cup final?','¿Viste la final del Mundial?',"Yes, I did. I watched it with my family."],
+  ['Where were you yesterday?','¿Dónde estuviste ayer?','I was at home. (o at school, at the club…)'],
+  ['When did Microsoft make the first Xbox?','¿Cuándo hizo Microsoft la primera Xbox?','In 2001.'],
+  ['Were you tired after football?','¿Estabas cansado después del fútbol?',"Yes, I was. / No, I wasn't."],
+  ['What did you do last Saturday?','¿Qué hiciste el sábado pasado?','I played football and I watched TV.'],
+  ['Where was Messi born?','¿Dónde nació Messi?','He was born in Rosario.'],
+  ['Who scored in the 2021 Copa América final?','¿Quién hizo el gol en la final de la Copa América 2021?','Di María scored.'],
+  ['Was the game easy?','¿El partido fue fácil?',"No, it wasn't."],
+  ['Did Messi play for Barcelona?','¿Messi jugó en el Barcelona?','Yes, he did.'],
+  ['What was the weather like yesterday?','¿Cómo estuvo el clima ayer?','It was sunny. (o cloudy, rainy…)'],
+  ['Where were you on Saturday night?','¿Dónde estuviste el sábado a la noche?','I was at home. (o at my friend\'s house…)'],
+  ['What did you eat yesterday?','¿Qué comiste ayer?','I ate pizza. (ate: pasado de eat)']
+];
+
+/* ---------- estado ---------- */
+const KEY='facu-mision2-v1';
+let S={xp:0,res:{},oral:[],stars:{}};
+try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d&&typeof d.xp==='number') S={xp:d.xp,res:d.res||{},oral:d.oral||[],stars:d.stars||{}}; }catch(e){}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+window.claude?.hot?.snapshot?.(()=>S);
+function addXp(n){ S.xp+=n; $('xp').textContent=S.xp+' XP'; save(); }
+
+/* ---------- voz ---------- */
+const hasTTS='speechSynthesis' in window;
+function say(t){ if(!hasTTS) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,'').replace(/\s*[→·]\s*/g,', ').replace(/…/g,'')); const v=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang)); u.voice=v.find(x=>/en[-_]US/i.test(x.lang))||v[0]||null; u.lang='en-US'; u.rate=.88; speechSynthesis.speak(u);}catch(e){} }
+if(hasTTS) speechSynthesis.getVoices();
+const REC = [];
+/* grabaciones: si CODE tiene el código de Facu del panel de Nieves, cada audio se sube solo */
+const CODE='';
+const SB={url:'https://huctiqpdfmgbwkummchb.supabase.co',key:'sb_publishable_vA2mvF6MuQUWBi5izMeCdw_lQghZr4g'};
+let sbId=null;
+const sbH=x=>Object.assign({apikey:SB.key},/^eyJ/.test(SB.key)?{Authorization:'Bearer '+SB.key}:{},x||{});
+async function sbRpc(fn,args){ const r=await fetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:sbH({'Content-Type':'application/json'}),body:JSON.stringify(args)}); if(!r.ok) throw new Error(fn+' '+r.status); const t=await r.text(); return t?JSON.parse(t):null; }
+async function upRec(it){
+  if(!CODE) return false;
+  if(!sbId){ const r=await sbRpc('ip_login',{p_code:CODE}); sbId=r&&r.id; if(!sbId) throw new Error('code'); }
+  const type=(it.blob.type||'audio/webm').split(';')[0], ext=/wav/.test(type)?'wav':/mp4/.test(type)?'m4a':'webm';
+  const path=sbId+'/'+Date.now()+'-mision2-'+pad(it.k+1)+'.'+ext;
+  const r=await fetch(SB.url+'/storage/v1/object/ip-rec/'+path,{method:'POST',headers:sbH({'Content-Type':type,'x-upsert':'false'}),body:it.blob});
+  if(!r.ok) throw new Error('upload '+r.status);
+  await sbRpc('ip_add_recording',{p_code:CODE,p_item_key:'facu-mision2-'+pad(it.k+1),p_prompt:'Misión inglés 2 — '+it.q,p_path:path});
+  return true;
+}   // archivos grabados que existen en audio/, por ejemplo 'o01'
+const canSpeak=hasTTS||REC.length>0;
+let cur=null;
+function play(key,text){
+  if(REC.includes(key)){ try{ if(cur) cur.pause(); if(hasTTS) speechSynthesis.cancel(); cur=new Audio('audio/'+key+'.mp3'); cur.play().catch(()=>say(text)); return; }catch(e){} }
+  say(text);
+}
+const pad=n=>String(n).padStart(2,'0');
+
+/* ruiditos: bien, mal y nivel terminado */
+let actx=null;
+function beep(type){
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended') actx.resume();
+    const t=actx.currentTime;
+    const notes=type==='ok'?[[660,0],[990,.1]]:type==='win'?[[523,0],[659,.12],[784,.24],[1047,.38]]:[[220,0],[165,.14]];
+    notes.forEach(([f,d])=>{
+      const o=actx.createOscillator(), g=actx.createGain();
+      o.type=type==='no'?'sawtooth':'triangle'; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t+d); g.gain.exponentialRampToValueAtTime(type==='no'?0.07:0.18,t+d+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+d+(type==='win'?0.3:0.2));
+      o.connect(g); g.connect(actx.destination); o.start(t+d); o.stop(t+d+0.35);
+    });
+  }catch(e){}
+}
+
+/* ---------- grabar respuestas (anda en la página publicada en Vercel, no en vistas previas que bloquean el micrófono) ---------- */
+const micOk=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+const RECS=[];   // {name,q,blob} solo mientras la página está abierta
+let mr=null, chunks=[], recFor=null, stream=null;
+async function toggleRec(s){
+  if(mr&&mr.state==='recording'){ stopRec(); return; }
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    chunks=[]; recFor=s; mr=new MediaRecorder(stream);
+    mr.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); };
+    mr.onstop=()=>saveRec(new Blob(chunks,{type:mr.mimeType||'audio/webm'}), recFor);
+    mr.start(); $('recb').textContent='Stop'; $('recb').classList.add('rec'); $('recst').innerHTML='<span class="dot"></span> Grabando…';
+  }catch(e){ $('recst').textContent='No se pudo usar el micrófono. Contestá en voz alta igual.'; }
+}
+function stopRec(){
+  if(mr&&mr.state==='recording'){ mr.stop(); }
+  if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
+}
+async function saveRec(raw, s){
+  let blob=raw, ext=/mp4/.test(raw.type)?'m4a':'webm';
+  try{ blob=await toWav(raw); ext='wav'; }catch(e){}
+  const q=ORAL[s.k][0], i=RECS.findIndex(x=>x.k===s.k), name='facu-respuesta-'+pad(s.k+1)+'.'+ext;
+  const item={k:s.k,q,name,blob}; if(i>=0) RECS[i]=item; else RECS.push(item);
+  const au=$('recau'), b=$('recb');
+  const here=()=>au&&steps[si]===s&&$('recst');
+  if(here()){ au.src=URL.createObjectURL(blob); au.classList.remove('hidden'); b.textContent='Record again'; b.classList.remove('rec'); $('recst').textContent=CODE?'Enviando a Nieves…':'Escuchate.'; }
+  if(CODE){ let ok=false; try{ ok=await upRec(item); }catch(e){} item.sent=ok;
+    if(here()) $('recst').textContent=ok?'Le llegó a Nieves ✓ Escuchate.':'No se pudo enviar. Al final mandalo desde My results.'; }
+}
+async function toWav(blob){
+  const AC=window.AudioContext||window.webkitAudioContext, ac=new AC();
+  const buf=await ac.decodeAudioData(await blob.arrayBuffer()); ac.close?.();
+  const rate=16000, len=Math.ceil(buf.duration*rate), off=new OfflineAudioContext(1,len,rate);
+  const src=off.createBufferSource(); src.buffer=buf; src.connect(off.destination); src.start();
+  const out=(await off.startRendering()).getChannelData(0);
+  const dv=new DataView(new ArrayBuffer(44+out.length*2)), w=(o,t)=>{for(let i=0;i<t.length;i++)dv.setUint8(o+i,t.charCodeAt(i));};
+  w(0,'RIFF'); dv.setUint32(4,36+out.length*2,true); w(8,'WAVE'); w(12,'fmt '); dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,1,true);
+  dv.setUint32(24,rate,true); dv.setUint32(28,rate*2,true); dv.setUint16(32,2,true); dv.setUint16(34,16,true); w(36,'data'); dv.setUint32(40,out.length*2,true);
+  for(let i=0;i<out.length;i++){ const v=Math.max(-1,Math.min(1,out[i])); dv.setInt16(44+i*2,v<0?v*0x8000:v*0x7fff,true); }
+  return new Blob([dv],{type:'audio/wav'});
+}
+async function sendAll(){
+  const text=summary(), m=$('msg');
+  const files=RECS.filter(x=>!x.sent).map(x=>new File([x.blob],x.name,{type:x.blob.type}));
+  const data={title:'Resultados de Facu', text};
+  if(files.length) data.files=files;
+  try{
+    if(navigator.share && (!files.length || (navigator.canShare&&navigator.canShare({files})))){
+      await navigator.share(data); m.textContent='Listo. Fijate que le haya llegado todo a Nieves.'; return;
+    }
+  }catch(e){ if(e.name==='AbortError') return; }
+  /* sin compartir archivos (por ejemplo en compu): copia el resumen y abre WhatsApp */
+  try{ await navigator.clipboard.writeText(text); }catch(e){}
+  const ul=$('files');
+  if(files.length){ ul.classList.remove('hidden'); ul.innerHTML=RECS.map(x=>'<li><a href="'+URL.createObjectURL(x.blob)+'" download="'+esc(x.name)+'">'+esc(x.name)+'</a> · '+esc(x.q)+'</li>').join(''); }
+  m.textContent='Se abrió WhatsApp con tu resumen.'+(files.length?' Los audios bajalos de acá abajo y adjuntalos en el mismo chat.':'');
+  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+}
+
+/* opciones siempre mezcladas, sin que la correcta quede 3 veces seguidas en el mismo lugar */
+const lastPos=[];
+function mix(o){
+  let out, pos, n=0;
+  do{ out=shuffle(o.map((t,k)=>[t,k===0])); pos=out.findIndex(x=>x[1]); n++; }
+  while(n<20 && lastPos.length>=2 && lastPos[lastPos.length-1]===pos && lastPos[lastPos.length-2]===pos);
+  lastPos.push(pos); if(lastPos.length>5) lastPos.shift();
+  return out;
+}
+
+/* qué decir en voz alta después de acertar */
+function spoken(s){
+  const a=s.o[0], q=s.q;
+  const m=q.match(/^"([^"]+)" quiere decir/); if(m) return m[1];
+  if(/→ \?$/.test(q)) return q.replace(' → ?','')+'. '+a+'.';
+  if(/^(Una|Un) /.test(a) || /[áéíóúñ¿]/i.test(a)) return null;
+  if(/___/.test(q)) return q.replace('___',a);
+  return a;
+}
+
+/* ---------- armar las pantallas de un nivel ---------- */
+let L=null, steps=[], si=0, run={first:0,total:0};
+function build(lv){
+  const out = lv.tips.map(t=>({t:'tip',...t}));
+  if(lv.story) lv.story.forEach((s,i)=>out.push({t:'story',en:s[0],es:s[1],n:i+1,of:lv.story.length,key:'h'+pad(i+1)}));
+  const qs=(lv.qs||[]).map((q,i)=>({...q,id:lv.id+'-'+i})), asStep=q=>q.t==='tiles'?q:{t:'q',...q};
+  if(lv.reads){
+    lv.reads.forEach((rd,r)=>{ out.push({t:'story',title:rd.t,en:rd.en,es:rd.es,n:r+1,of:lv.reads.length,lab:'Lectura'}); shuffle(qs.filter(q=>q.r===r)).forEach(q=>out.push({...asStep(q),rt:rd.en})); });
+    shuffle(qs.filter(q=>q.r===undefined)).forEach(q=>out.push(asStep(q)));
+  } else shuffle(qs).forEach(q=>out.push(asStep(q)));
+  if(lv.boss) shuffle([0,1,2,3].concat(shuffle(ORAL.map((_,i)=>i).slice(4)).slice(0,2))).forEach((k,n)=>out.push({t:'oral',k,n:n+1}));
+  out.push({t:'end'});
+  return out;
+}
+function startLevel(i){ L=LEVELS[i]; steps=build(L); si=0; run={first:0,total:0,oralOk:0}; show(); }
+function nextBtn(label,dis){ return '<div class="bar"><button class="go" id="next"'+(dis?' disabled':'')+'>'+label+'</button></div>'; }
+
+function show(){
+  $('top').classList.remove('hidden'); $('prog').classList.remove('hidden');
+  $('lvname').textContent='Nivel '+(LEVELS.indexOf(L)+1)+' · '+L.name;
+  $('progi').style.width=(si/(steps.length-1)*100)+'%';
+  const s=steps[si], st=$('stage');
+  if(s.t==='tip'){
+    const hasEn=s.l.some(x=>/class="en"/.test(x));
+    st.innerHTML='<div class="card"><div class="kicker">Tip</div><h2>'+s.h+'</h2>'+(hasEn&&canSpeak?'<p class="muted">Tocá el parlante, escuchá y repetilo en voz alta.</p>':'')+'<ul class="lines">'+s.l.map(x=>'<li><span class="tx">'+x+'</span>'+(/class="en"/.test(x)&&canSpeak?'<button class="mini" data-tip aria-label="Escuchar">'+SPK+'</button>':'')+'</li>').join('')+'</ul></div>'+nextBtn('Next');
+  }
+  if(s.t==='story'){
+    st.innerHTML='<div class="card"><div class="kicker">'+(s.lab||'La historia')+' · '+s.n+' de '+s.of+'</div>'+(s.title?'<h2>'+esc(s.title)+'</h2>':'')+'<p class="big">'+s.en+'</p>'
+     +'<div class="row">'+(canSpeak?'<button class="sec" id="spk">'+SPK+'Listen</button>':'')+'<button class="sec" id="tr">In Spanish</button></div>'
+     +'<p class="es hidden" id="es">'+esc(s.es)+'</p></div>'+nextBtn('Next');
+  }
+  if(s.t==='q'){
+    const opts=mix(s.o);
+    st.innerHTML='<div class="card" data-tries="0">'+(s.icon?ICON[s.icon]:'')+'<p class="big">'+esc(s.q)+'</p>'+(s.sub?'<p class="muted">'+esc(s.sub)+'</p>':'')+(s.rt?'<details><summary class="muted">Read the text again</summary><p>'+s.rt+'</p></details>':'')
+     +'<div class="opts">'+opts.map(([t,ok])=>'<button class="opt" data-ok="'+(ok?1:0)+'">'+esc(t)+'</button>').join('')+'</div><div id="fb"></div></div>'+nextBtn('Siguiente',true);
+  }
+  if(s.t==='tiles'){
+    const ord=shuffle(s.w.map((w,k)=>[w,k]));
+    st.innerHTML='<div class="card" data-tries="0"><div class="kicker">Armá la frase en inglés</div><p class="big">'+esc(s.es)+'</p><p class="muted">Hay una palabra trampa: no la uses.</p>'
+     +'<div class="line" id="line"></div><div class="pool" id="pool">'+ord.map(([w,k])=>'<button class="tile" data-k="'+k+'">'+esc(w)+'</button>').join('')+'</div>'
+     +'<div class="row"><button class="sec" id="clr">Clear</button></div><div id="fb"></div></div>'
+     +'<div class="bar"><button class="go" id="chk">Check</button></div>';
+  }
+  if(s.t==='oral'){
+    const o=ORAL[s.k];
+    st.innerHTML='<div class="card"><div class="kicker">Jefe final · pregunta '+s.n+' de 6</div>'
+     +(canSpeak?'<p class="big">Escuchá la pregunta</p><div class="row"><button class="sec" id="spk">'+SPK+'Listen</button><button class="sec" id="showq">Read it</button></div>':'')
+     +'<p class="big '+(canSpeak?'hidden':'')+'" id="oq">'+esc(o[0])+'</p>'
+     +'<div class="row"><button class="sec" id="hint">Hint</button></div><p class="muted hidden" id="oh">'+esc(o[1])+'</p>'
+     +(micOk?'<div class="recbox"><div class="row"><button class="sec" id="recb">Record</button><span id="recst" class="muted"></span></div><audio id="recau" controls class="hidden"></audio></div>':'')
+     +'<div id="om" class="hidden"><div class="fb good">Una buena respuesta:<span class="en">'+esc(o[2])+'</span></div><p>¿Cómo te salió?</p>'
+     +'<div class="opts"><button class="opt" data-rate="bien">Good</button><button class="opt" data-rate="mas o menos">So-so</button><button class="opt" data-rate="repasar">Practice again</button></div></div></div>'
+     +'<div class="bar"><button class="go" id="rev">Done</button></div>';
+    setTimeout(()=>play('o'+pad(s.k+1),o[0]),250);
+  }
+  if(s.t==='end'){
+    beep('win');
+    let stars, line;
+    if(L.boss){ stars=run.oralOk>=5?3:run.oralOk>=3?2:1; line=run.oralOk+' de 6 te salieron bien.'; }
+    else if(L.qs){ const p=run.total?run.first/run.total:1; stars=p>=.9?3:p>=.7?2:1; line=run.first+' de '+run.total+' bien a la primera.'; }
+    else { stars=3; line=''; }
+    S.stars[L.id]=Math.max(S.stars[L.id]||0,stars); save();
+    const i=LEVELS.indexOf(L), nx=LEVELS[i+1];
+    st.innerHTML='<div class="card" style="justify-content:center;text-align:center"><div class="kicker">'+(L.boss?'Jefe derrotado':'Nivel completado')+'</div><h2>'+esc(L.name)+'</h2>'
+     +'<p class="stars" style="font-size:42px">'+'★'.repeat(stars)+'<s>'+'★'.repeat(3-stars)+'</s></p><p class="big">'+line+'</p>'
+     +(L.boss?(RECS.length?'<p><b>Grabaste '+RECS.length+(RECS.length===1?' respuesta.':' respuestas.')+'</b> '+(CODE&&RECS.every(x=>x.sent)?'Ya le llegaron a Nieves.':'Mandáselas a Nieves desde My results.')+'</p>':'')+'<p class="muted">Podés volver a pelear: cada vez te tocan otras preguntas.</p>':'')
+     +'</div>'
+     +'<div class="bar">'+(nx?'<button class="go" id="nxl">Next level</button>':'<button class="go" id="tores">My results</button>')
+     +'<button class="sec" id="again">Play again</button></div>';
+  }
+  st.querySelector('h2,.big')?.setAttribute('tabindex','-1'); st.querySelector('h2,.big')?.focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+
+/* ---------- clicks ---------- */
+document.addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  const s=steps[si];
+  if(b.id==='tomenu'){ menu(); return; }
+  if(b.id==='next'){ si++; show(); return; }
+  if(b.hasAttribute('data-tip')){ say([...b.parentElement.querySelectorAll('.en')].map(x=>x.textContent).join('. ')); return; }
+  if(b.id==='resay'){ say(b.dataset.t); return; }
+  if(b.id==='spk'){ s.t==='oral'?play('o'+pad(s.k+1),ORAL[s.k][0]):play(s.key,s.en); return; }
+  if(b.id==='tr'){ $('es').classList.toggle('hidden'); return; }
+  if(b.id==='showq'){ $('oq').classList.remove('hidden'); return; }
+  if(b.id==='hint'){ $('oh').classList.remove('hidden'); return; }
+  if(b.id==='rev'){ $('om').classList.remove('hidden'); $('oq').classList.remove('hidden'); b.parentElement.remove(); $('om').scrollIntoView?.({block:'nearest'}); return; }
+  if(b.id==='recb'){ toggleRec(s); return; }
+  if(b.id==='sendall'){ sendAll(); return; }
+  if(b.dataset.rate){ stopRec(); const r=b.dataset.rate; S.oral.push({q:ORAL[s.k][0],r}); if(r==='bien') run.oralOk++; addXp(r==='bien'?80:r==='mas o menos'?40:0); si++; show(); return; }
+  if(b.id==='nxl'){ startLevel(LEVELS.indexOf(L)+1); return; }
+  if(b.id==='again'){ startLevel(LEVELS.indexOf(L)); return; }
+  if(b.id==='tores'){ results(); return; }
+  if(b.dataset.lv){ startLevel(+b.dataset.lv); return; }
+  if(b.id==='toresults'){ results(); return; }
+  if(b.id==='copy'){ copy(); return; }
+  if(b.id==='wipe'){ wipe(b); return; }
+  if(b.classList.contains('opt') && s?.t==='q'){
+    const card=b.closest('.card'), fb=$('fb'); const tries=+card.dataset.tries+1; card.dataset.tries=tries;
+    if(tries===1){ run.total++; if(!S.res[s.id]) S.res[s.id]={lv:L.id,q:s.icon?'Dibujo del clima ('+s.icon+')':s.q,ans:s.o[0],ok:b.dataset.ok==='1',first:b.textContent}; }
+    if(b.dataset.ok==='1'){
+      if(tries===1) run.first++;
+      b.classList.add('ok'); card.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+      const sp=spoken(s);
+      fb.className='fb good'; fb.innerHTML=(tries===1?'¡Bien! +100 XP':'Ahora sí. +30 XP')+'<span>'+esc(s.w)+'</span>'+(sp&&canSpeak?'<span class="rep"><button class="mini" id="resay" data-t="'+esc(sp)+'" aria-label="Escuchar de nuevo">'+SPK+'</button>Escuchá y repetilo en voz alta.</span>':'');
+      beep('ok'); if(sp) setTimeout(()=>say(sp),450);
+      addXp(tries===1?100:30); $('next').disabled=false; $('next').focus();
+    } else { beep('no'); b.classList.add('no'); b.disabled=true; fb.className='fb try'; fb.textContent='Casi. Probá otra.'; }
+    save(); return;
+  }
+  if(b.classList.contains('tile')){
+    const line=$('line'); if(!line || b.disabled) return;
+    if(b.parentElement.id==='pool'){ b.classList.add('used'); const c=document.createElement('button'); c.className='tile'; c.dataset.from=b.dataset.k; c.textContent=b.textContent; line.appendChild(c); }
+    else { $('pool').querySelector('[data-k="'+b.dataset.from+'"]').classList.remove('used'); b.remove(); }
+    return;
+  }
+  if(b.id==='clr'){ $('line').innerHTML=''; $('pool').querySelectorAll('.tile').forEach(t=>t.classList.remove('used')); return; }
+  if(b.id==='chk'){
+    const fb=$('fb'), got=[...$('line').children].map(x=>x.textContent).join(' ');
+    if(!got){ fb.className='fb try'; fb.textContent='Primero tocá las palabras.'; return; }
+    const card=document.querySelector('.card'), tries=+card.dataset.tries+1; card.dataset.tries=tries;
+    const ok=got===s.a;
+    if(tries===1){ run.total++; if(!S.res[s.id]) S.res[s.id]={lv:L.id,q:s.es,ans:s.full,ok,first:got}; }
+    if(ok){
+      if(tries===1) run.first++;
+      const sp=s.full;
+      fb.className='fb good'; fb.innerHTML=(tries===1?'¡Perfecto! +100 XP':'Ahora sí. +30 XP')+'<span class="en">'+esc(s.full)+'</span><span>Con did, el verbo queda como en el diccionario.</span>'+(canSpeak?'<span class="rep"><button class="mini" id="resay" data-t="'+esc(sp)+'" aria-label="Escuchar de nuevo">'+SPK+'</button>Escuchá y repetilo en voz alta.</span>':'');
+      beep('ok'); setTimeout(()=>say(sp),450);
+      addXp(tries===1?100:30); document.querySelectorAll('.tile').forEach(t=>t.disabled=true); $('clr').disabled=true;
+      b.textContent='Next'; b.id='next'; b.focus();
+    } else {
+      const trap=s.w.filter(w=>!(' '+s.a+' ').includes(' '+w+' '));
+      const usedTrap=trap.some(t=>(' '+got+' ').includes(' '+t+' '));
+      let msg=usedTrap?'Usaste la palabra trampa: con did o didn\'t el verbo no va en pasado.':'El orden no es ese. Pista: '+(/^(what|why|where|when|did)\b/.test(s.a)?'pregunta + did + quién + verbo.':'quién + didn\'t + verbo.');
+      /* después de un error, saco la palabra trampa; después de dos, muestro cómo empieza */
+      document.querySelectorAll('.tile').forEach(t=>{ if(trap.includes(t.textContent)){ if(t.dataset.from!==undefined){ $('pool').querySelector('[data-k="'+t.dataset.from+'"]').classList.remove('used'); t.remove(); } else { t.classList.add('used'); t.disabled=true; } } });
+      if(trap.length) msg+=' Ya te saqué la palabra trampa.';
+      if(tries>=2) msg+=' Empieza así: '+s.a.split(' ').slice(0,2).join(' ')+'…';
+      beep('no'); fb.className='fb try'; fb.textContent=msg;
+    }
+    save(); return;
+  }
+});
+
+/* ---------- menú ---------- */
+function starsTxt(n){ return n?'★'.repeat(n)+'<s>'+'★'.repeat(3-n)+'</s>':''; }
+function menu(){
+  $('top').classList.add('hidden'); $('prog').classList.add('hidden');
+  const nextI=LEVELS.findIndex(l=>!S.stars[l.id]);
+  $('stage').innerHTML='<div class="home">'+PAD+'<h1>Misión inglés 2</h1><p class="sub">Un poco más difícil. Pasá los 5 niveles y vencé al jefe final.</p>'
+   +'<button class="go resume" data-lv="'+Math.max(nextI,0)+'">'+(nextI===0?'Start':nextI>0?'Continue: level '+(nextI+1):'Play again')+'</button>'
+   +'<div class="levels">'+LEVELS.map((l,i)=>'<button class="lvl'+(l.boss?' boss':'')+'" data-lv="'+i+'"><span class="n">'+(i+1)+'</span><span><b>'+esc(l.name)+'</b><small>'+esc(l.sub)+'</small></span><span class="stars">'+starsTxt(S.stars[l.id])+'</span></button>').join('')
+   +'<button class="lvl" id="toresults"><span class="n">★</span><span><b>My results</b><small>para mandarle a Nieves</small></span><span class="stars"></span></button></div>'
+   +'<div class="note">Las estrellas muestran cómo te fue en cada nivel: ★★★ casi todo bien a la primera, ★★ bastante bien, ★ conviene repetirlo.</div>'
+   +'<div class="note">Respondé en voz alta todo lo que puedas: el oral es hablado. Lleva una hora más o menos, y podés cortar y seguir después en este mismo celu. Los audios que grabes en el jefe final mandalos antes de cerrar la página, porque no se guardan.</div></div>';
+  window.scrollTo(0,0);
+}
+
+/* ---------- resultados ---------- */
+function summary(){
+  let t='Misión inglés 2 · resultados de Facu\n'+S.xp+' XP\n\nBien a la primera:\n';
+  const errs=[];
+  LEVELS.filter(l=>l.qs).forEach(l=>{
+    const rs=Object.values(S.res).filter(r=>r.lv===l.id);
+    t+='- '+l.name+': '+rs.filter(r=>r.ok).length+' de '+l.qs.length+(rs.length<l.qs.length?' (contestó '+rs.length+')':'')+'\n';
+    rs.filter(r=>!r.ok).forEach(r=>errs.push('- ['+l.name+'] '+r.q+'\n  '+r.first+' → '+r.ans));
+  });
+  t+='\nErrores (lo que eligió → lo correcto):\n'+(errs.length?errs.join('\n'):'- Ninguno por ahora');
+  if(S.oral.length){
+    const c=r=>S.oral.filter(x=>x.r===r).length;
+    t+='\n\nJefe final, oral ('+S.oral.length+' preguntas): bien '+c('bien')+', más o menos '+c('mas o menos')+', para repasar '+c('repasar');
+    const f=[...new Set(S.oral.filter(x=>x.r!=='bien').map(x=>x.q+' ('+(x.r==='repasar'?'repasar':'más o menos')+')'))];
+    if(f.length) t+='\n'+f.map(x=>'- '+x).join('\n');
+  } else t+='\n\nJefe final: todavía no lo hizo';
+  if(RECS.length) t+='\n\nGrabó '+RECS.length+' respuestas:\n'+RECS.map(x=>'- '+x.name+': '+x.q+(x.sent?' (ya está en tu panel)':'')).join('\n');
+  return t;
+}
+function results(){
+  $('top').classList.remove('hidden'); $('prog').classList.add('hidden'); $('lvname').textContent='My results';
+  const rows=LEVELS.filter(l=>l.qs).map(l=>{const rs=Object.values(S.res).filter(r=>r.lv===l.id);return [l.name,rs.filter(r=>r.ok).length,l.qs.length];});
+  $('stage').innerHTML='<div class="card"><h2>Tus resultados</h2><p>Tocá <b>Send to Nieves</b> y elegí WhatsApp. Va tu resumen'+(RECS.length?' y tus audios del oral, todo junto':'')+'.</p>'
+   +'<div class="res">'+rows.map(([n,o,t])=>'<div><b>'+esc(n)+'</b><i><em style="width:'+(o/t*100)+'%"></em></i><span>'+o+'/'+t+'</span></div>').join('')+'</div>'
+   +'<pre id="sum"></pre><p class="muted" id="msg" role="status"></p>'
+   +(RECS.length?'<p><b>Audios grabados: '+RECS.length+'.</b> Van con el resumen.</p>':'')+'<ul class="files hidden" id="files"></ul>'
+   +'</div>'
+   +'<div class="bar"><button class="go" id="sendall">Send to Nieves</button><button class="sec" id="wipe">Delete all</button></div>';
+  $('sum').textContent=summary(); window.scrollTo(0,0);
+}
+async function copy(){
+  const m=$('msg');
+  try{ await navigator.clipboard.writeText($('sum').textContent); m.textContent='Copiado. Pegalo en el chat con Nieves.'; }
+  catch(e){ try{ const r=document.createRange(); r.selectNodeContents($('sum')); const s=getSelection(); s.removeAllRanges(); s.addRange(r); m.textContent='Quedó seleccionado: tocá Copiar en tu celu, o sacale captura.'; }catch(e2){ m.textContent='No se pudo copiar: sacale una captura.'; } }
+}
+function wipe(b){
+  if(b.dataset.armed!=='1'){ b.dataset.armed='1'; b.textContent='Yes, delete'; $('msg').textContent='Se borran tus XP y resultados. Tocá de nuevo para confirmar.'; return; }
+  S={xp:0,res:{},oral:[],stars:{}}; save(); $('xp').textContent='0 XP'; menu();
+}
+
+/* ---------- arranque ---------- */
+function start(d){ if(d&&typeof d.xp==='number') S={xp:d.xp,res:d.res||{},oral:d.oral||[],stars:d.stars||{}}; $('xp').textContent=S.xp+' XP'; menu(); }
+const h=window.claude?.hot;
+if(h&&h.ready) h.ready(start); else start(h?.data);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misión Oregon Trail</title>
+<meta name="claude:search" content="Un juego de estudio de inglés con estilo de videojuego: siete niveles, puntos de experiencia y un jefe final que simula un examen oral. Muestra una pantalla por vez con poco texto: un consejo corto, una pregunta o una parte de una historia, y se avanza tocando un botón. Cubre clima, was y were, pasado simple, did y didn't, una lectura y preguntas habladas, y al final arma un resumen de resultados para copiar. Parecido a una app de práctica tipo quiz por niveles.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#1f9d45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Misión Oregon Trail">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--bg:light-dark(#eef2ec,#0d120f);
+--card:light-dark(#ffffff,#161d18);
+--ink:light-dark(#18211b,#e6eee8);
+--muted:light-dark(#5b6860,#a3b0a7);
+--line:light-dark(#d6dfd6,#2a352d);
+--g:light-dark(#1f9d45,#43d17a);
+--gsoft:light-dark(#e1f5e7,#14301f);
+--xp:light-dark(#ff7a1a,#ff9a4a);
+--xpsoft:light-dark(#fff0e3,#33200f);
+--no:light-dark(#d23a28,#f27662);
+--nosoft:light-dark(#fde6e2,#3a1a15);
+--en:light-dark(#145fb0,#8cc1f5);
+--hi:light-dark(#fff1b8,#47390d);
+--pad:light-dark(#1b2420,#e6eee8);
+}
+:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.ttl{font-family:"Chakra Petch","Arial Narrow",system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--xp);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:520px){
+  body{font-size:16px}
+  .app{padding:0 12px}
+  .top{padding:8px 0 6px;gap:8px}
+  .menu{min-height:40px;padding:6px 10px;font-size:15px}
+  .lv{font-size:13px}
+  .xp{padding:4px 10px;font-size:15px}
+  .prog{margin-bottom:8px}
+  .card{padding:14px 14px;gap:8px;border-radius:18px}
+  .card h2{font-size:24px}
+  .big{font-size:19px;line-height:1.3}
+  .ico{width:56px;height:56px}
+  .opt{min-height:46px;padding:9px 12px;font-size:17px}
+  .opts{gap:8px}
+  .lines{gap:6px}.lines li{padding:8px 10px}
+  .mini{width:40px;height:40px}
+  .fb{padding:8px 10px;font-size:15px}
+  .tile{min-height:42px;padding:6px 10px}
+  .line{min-height:52px}
+  .sec{min-height:42px;padding:8px 12px}
+  .go{min-height:50px;font-size:19px}
+  .pad{width:min(180px,50%);margin:4px auto 0}
+  .home h1{font-size:32px}.home .sub{margin:4px 0 10px}
+  .lvl{min-height:56px;padding:6px 10px;grid-template-columns:42px minmax(0,1fr) auto}
+  .lvl .n{width:42px;height:42px;font-size:20px}
+  .note{padding:8px 12px;margin:8px 0;font-size:14px}
+}
+.bar{position:sticky;bottom:0;background:var(--bg)}
+
+.app{min-height:100%;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding:0 16px}
+.top{display:flex;align-items:center;gap:10px;padding:12px 0 8px}
+.menu{min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.menu svg{width:18px;height:18px}
+.lv{flex:1;font-weight:700;color:var(--muted);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xp{background:var(--xpsoft);color:var(--xp);border-radius:999px;padding:6px 12px;font-family:"Chakra Petch",sans-serif;font-weight:700;white-space:nowrap}
+.prog{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-bottom:14px}
+.prog i{display:block;height:100%;background:var(--g);width:0;transition:width .3s}
+.stage{flex:1;display:flex;flex-direction:column}
+.card{background:var(--card);border-radius:22px;padding:22px 20px;flex:1;display:flex;flex-direction:column;gap:12px;animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.kicker{font-weight:700;color:var(--g);font-size:15px}
+.card h2{font-size:clamp(28px,7vw,38px)}
+.big{font-size:clamp(22px,5.4vw,27px);font-weight:700;line-height:1.3}
+.en{color:var(--en);font-weight:700}
+.bad{text-decoration:line-through;text-decoration-color:var(--no);text-decoration-thickness:2px;color:var(--muted)}
+mark{background:var(--hi);color:inherit;border-radius:5px;padding:0 3px}
+.lines{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.lines li{background:var(--bg);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.lines li>span.tx{flex:1}
+.mini{flex:none;width:46px;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center}
+.mini svg{width:22px;height:22px}
+.rep{display:flex;gap:10px;align-items:center;margin-top:8px;font-weight:700;color:var(--ink)}
+.muted{color:var(--muted);font-size:16px}
+.ico{width:84px;height:84px}
+.opts{display:grid;gap:10px;margin-top:4px}
+.wr{width:100%;min-height:54px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-size:20px;font-family:inherit}
+.wr:focus{outline:none;border-color:var(--green,#1f9d45)}
+.wr.okk{border-color:#1f9d45;background:#eaf7ee}
+.opt{min-height:56px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:700;text-align:left;font-size:19px}
+.opt:hover:not(:disabled){border-color:var(--g)}
+.opt.ok{background:var(--gsoft);border-color:var(--g);color:var(--g)}
+.opt.no{background:var(--nosoft);border-color:var(--no);color:var(--no)}
+.opt:disabled{cursor:default}
+.fb{border-radius:14px;padding:12px 14px;font-weight:700}
+.fb.good{background:var(--gsoft);color:var(--g)}
+.fb.try{background:var(--nosoft);color:var(--no)}
+.fb span{display:block;font-weight:400;color:var(--ink);margin-top:2px}
+.bar{padding:14px 0 18px;display:flex;gap:10px;flex-wrap:wrap}
+.go{flex:1;min-height:56px;border:0;border-radius:16px;background:var(--g);color:#fff;font-family:"Chakra Petch",sans-serif;font-size:21px;font-weight:700}
+.go:disabled{opacity:.35;cursor:default}
+.sec{min-height:48px;padding:10px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.sec svg{width:20px;height:20px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.line{min-height:60px;border:2px dashed var(--line);border-radius:14px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.line:empty::before{content:"Tocá las palabras en orden";color:var(--muted);padding:0 8px;font-size:16px}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.tile{min-height:48px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:700}
+.tile.used{visibility:hidden}
+.es{color:var(--muted);border-top:2px dashed var(--line);padding-top:10px}
+
+/* menú */
+.home{padding:6px 0 24px}
+.pad{width:min(260px,70%);display:block;margin:8px auto 4px}
+.home h1{font-size:clamp(34px,9vw,48px);text-align:center}
+.home .sub{text-align:center;color:var(--muted);margin:6px 0 16px}
+.levels{display:grid;gap:10px}
+.lvl{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;min-height:68px;padding:10px 14px;border-radius:16px;border:2px solid var(--line);background:var(--card)}
+.lvl:hover{border-color:var(--g)}
+.lvl .n{width:52px;height:52px;border-radius:14px;background:var(--gsoft);color:var(--g);display:grid;place-items:center;font-family:"Chakra Petch",sans-serif;font-size:24px;font-weight:700}
+.lvl.boss .n{background:var(--xpsoft);color:var(--xp)}
+.lvl b{display:block}
+.lvl small{color:var(--muted);font-size:15px}
+.stars{font-family:"Chakra Petch",sans-serif;color:var(--xp);font-weight:700;white-space:nowrap}
+.stars s{color:var(--line);text-decoration:none}
+.note{background:var(--xpsoft);border-radius:16px;padding:12px 16px;margin:14px 0;font-size:16px}
+.resume{width:100%;margin-bottom:12px}
+pre{white-space:pre-wrap;background:var(--bg);border-radius:14px;padding:14px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:340px;overflow:auto;margin:0}
+.res{display:grid;gap:8px}
+.res div{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:16px}
+.res i{display:block;height:10px;border-radius:8px;background:var(--line);overflow:hidden}
+.res i em{display:block;height:100%;background:var(--g)}
+.res span{font-weight:700;font-variant-numeric:tabular-nums}
+.hidden{display:none!important}
+.rec{background:var(--nosoft);color:var(--no);border-color:var(--no)}
+.recbox{background:var(--bg);border-radius:14px;padding:12px 14px;display:grid;gap:8px}
+.recbox audio{width:100%}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--no);display:inline-block;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.files{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.files a{color:var(--en);font-weight:700}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top" id="top">
+    <button class="menu" id="tomenu" aria-label="Volver a los niveles"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3h6v6H2zM12 3h6v6h-6zM2 11h6v6H2zM12 11h6v6h-6z" fill="currentColor"/></svg>Levels</button>
+    <div class="lv" id="lvname"></div>
+    <div class="xp" id="xp">0 XP</div>
+  </div>
+  <div class="prog" id="prog"><i id="progi"></i></div>
+  <div class="stage" id="stage"></div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function pick(a,n){return shuffle(a).slice(0,n);}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+/* ---------- íconos ---------- */
+const ICON = {
+  sunny:'<svg class="ico" viewBox="0 0 64 64"><circle cx="32" cy="32" r="12" fill="#f5b82e"/><g stroke="#f5b82e" stroke-width="4" stroke-linecap="round"><path d="M32 6v8M32 50v8M6 32h8M50 32h8M13.6 13.6l5.6 5.6M44.8 44.8l5.6 5.6M13.6 50.4l5.6-5.6M44.8 19.2l5.6-5.6"/></g></svg>',
+  cloudy:'<svg class="ico" viewBox="0 0 64 64"><path d="M18 46h30a10 10 0 0 0 0-20 14 14 0 0 0-27-3A11 11 0 0 0 18 46z" fill="#a9b7c6"/></svg>',
+  rainy:'<svg class="ico" viewBox="0 0 64 64"><path d="M18 36h30a10 10 0 0 0 0-20 14 14 0 0 0-27-3A11 11 0 0 0 18 36z" fill="#8fa1b5"/><g stroke="#3b8bd4" stroke-width="4" stroke-linecap="round"><path d="M22 44l-3 8M34 44l-3 8M46 44l-3 8"/></g></svg>',
+  windy:'<svg class="ico" viewBox="0 0 64 64"><g fill="none" stroke="#6f8aa6" stroke-width="4" stroke-linecap="round"><path d="M8 24h32a7 7 0 1 0-7-7"/><path d="M8 34h42a7 7 0 1 1-7 7"/><path d="M8 44h20"/></g></svg>',
+  foggy:'<svg class="ico" viewBox="0 0 64 64"><path d="M18 30h30a10 10 0 0 0 0-20 14 14 0 0 0-27-3A11 11 0 0 0 18 30z" fill="#c2ccd6"/><g stroke="#9aa8b6" stroke-width="4" stroke-linecap="round"><path d="M10 40h44M16 48h36M10 56h40"/></g></svg>',
+  stormy:'<svg class="ico" viewBox="0 0 64 64"><path d="M18 34h30a10 10 0 0 0 0-20 14 14 0 0 0-27-3A11 11 0 0 0 18 34z" fill="#6f7f92"/><path d="M34 36l-8 12h7l-4 11 12-15h-7l4-8z" fill="#f5b82e"/></svg>',
+  snowy:'<svg class="ico" viewBox="0 0 64 64"><path d="M18 32h30a10 10 0 0 0 0-20 14 14 0 0 0-27-3A11 11 0 0 0 18 32z" fill="#a9b7c6"/><g stroke="#4f93d1" stroke-width="2.5" stroke-linecap="round"><g transform="translate(20 46)"><path d="M0-7V7M-6-3.5L6 3.5M-6 3.5L6-3.5"/></g><g transform="translate(44 46)"><path d="M0-7V7M-6-3.5L6 3.5M-6 3.5L6-3.5"/></g><g transform="translate(32 55)"><path d="M0-7V7M-6-3.5L6 3.5M-6 3.5L6-3.5"/></g></g></svg>'
+};
+const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const PAD='<svg class="pad" viewBox="0 0 260 150" aria-hidden="true"><path d="M60 22h140c30 0 46 22 54 60s4 58-16 62c-18 4-32-10-48-30H70c-16 20-30 34-48 30-20-4-24-24-16-62s24-60 54-60z" fill="var(--pad)"/><rect x="58" y="52" width="14" height="44" rx="3" fill="var(--card)"/><rect x="43" y="67" width="44" height="14" rx="3" fill="var(--card)"/><circle cx="196" cy="56" r="9" fill="#43d17a"/><circle cx="216" cy="74" r="9" fill="#ff7a1a"/><circle cx="176" cy="74" r="9" fill="#3b8bd4"/><circle cx="196" cy="92" r="9" fill="#f5b82e"/><circle cx="100" cy="100" r="15" fill="var(--card)" opacity=".25"/><circle cx="160" cy="100" r="15" fill="var(--card)" opacity=".25"/></svg>';
+
+/* ---------- contenido ---------- */
+const WX=[['sun','sunny','sol','soleado'],['cloud','cloudy','nube','nublado'],['rain','rainy','lluvia','lluvioso'],['wind','windy','viento','ventoso'],['fog','foggy','niebla','con niebla'],['storm','stormy','tormenta','tormentoso'],['snow','snowy','nieve','nevado']];
+const IRR=[['go','went','goed','got','ir'],['get','got','getted','gone','conseguir, llegar'],['ride','rode','rided','rade','andar a caballo o en bici'],['swim','swam','swimed','swom','nadar'],['buy','bought','buyed','brought','comprar'],['sing','sang','singed','song','cantar'],['feel','felt','feeled','fell','sentir'],['leave','left','leaved','lived','irse, salir'],['find','found','finded','fund','encontrar'],['take','took','taked','tooked','llevar, tomar'],['make','made','maked','mad','hacer'],['sleep','slept','sleeped','slipt','dormir'],['eat','ate','eated','eat','comer'],['come','came','comed','come','venir']];
+
+/* t = tipo de pantalla: tip, q (pregunta), tiles, story, oral */
+const LEVELS = [
+ {id:'ot', name:'The Oregon Trail', sub:'leé y escribí las respuestas', tips:[
+   {h:'El texto del libro', l:['Ahora leés el texto de la Oregon Trail en 4 partes.','Después de cada parte escribís respuestas cortas y te grabás.','No importan las mayúsculas.','Buscá en el texto fechas, números y nombres.']},
+   {h:'Palabras nuevas', l:['<span class="en">pioneers</span> → pioneros','<span class="en">wagon</span> → carreta · <span class="en">oxen</span> → bueyes','<span class="en">journey</span> → viaje · <span class="en">diary</span> → diario']}
+  ], reads:[
+   {t:'The Oregon Trail · 1', oral:0, en:'Between <mark>1843</mark> and <mark>1869</mark>, more than <mark>500,000 pioneers</mark> left their homes in the east of the USA to travel more than 3,000 km west to <mark>Oregon</mark> and <mark>California</mark>. Some people wanted to find <mark>gold</mark> and others wanted to start a new life.',
+    es:'Entre 1843 y 1869, más de 500.000 pioneros dejaron sus casas en el este de Estados Unidos para viajar más de 3000 km al oeste, a Oregón y California. Algunos querían encontrar oro y otros querían empezar una vida nueva.'},
+   {t:'The Oregon Trail · 2', oral:1, en:'The pioneers used <mark>wagons</mark> to cross the country. They took things like tables, chairs, tents and food, and also things they loved, like <mark>pianos</mark>! <mark>Oxen</mark> pulled the heavy wagons, but the adults and children usually <mark>walked</mark> or <mark>rode horses</mark>. The journey took between <mark>four and six months</mark>.',
+    es:'Los pioneros usaban carretas para cruzar el país. Llevaban cosas como mesas, sillas, carpas y comida, y también cosas que querían mucho, ¡como pianos! Los bueyes tiraban de las carretas pesadas, pero los adultos y los chicos por lo general caminaban o andaban a caballo. El viaje duraba entre cuatro y seis meses.'},
+   {t:'Louisa\'s diary · 5 April 1850', oral:2, en:'<mark>Louisa Evans</mark>, aged <mark>14</mark>, made the journey with her parents and two brothers, <mark>Samuel</mark> and <mark>Jesse</mark>.<br><br><b>5 April 1850</b><br>I got up at <mark>5:30 am</mark> with mother and we made <mark>Johnny cakes</mark> for breakfast. Then we packed the wagon and we left at <mark>7 am</mark>. We didn\'t stop until <mark>5 pm</mark>. After dinner, Samuel played his <mark>violin</mark> and we sang songs and danced. It was a <mark>warm, dry</mark> day and we travelled <mark>24 km</mark>.',
+    es:'Louisa Evans, de 14 años, hizo el viaje con sus papás y sus dos hermanos, Samuel y Jesse. 5 de abril de 1850: Me levanté a las 5:30 con mamá e hicimos Johnny cakes (unas tortitas) para el desayuno. Después cargamos la carreta y salimos a las 7. No paramos hasta las 5 de la tarde. Después de cenar, Samuel tocó el violín y cantamos canciones y bailamos. Fue un día cálido y seco y viajamos 24 km.'},
+   {t:'Louisa\'s diary · 1 May 1850', oral:3, en:'<b>1 May 1850</b><br>Last night it was <mark>cold and rainy</mark> and all the tents got wet. I didn\'t sleep well and I felt <mark>tired</mark> all day. It wasn\'t easy to walk on the muddy ground. We didn\'t travel far today and we faced a new challenge: a <mark>river</mark>! It was high because of the <mark>rain</mark> and it looked dangerous. Did we manage to cross it? <mark>Yes, we did!</mark> We found a shallow part and walked across. We were lucky, but other people weren\'t!',
+    es:'1 de mayo de 1850: Anoche hizo frío y llovió, y se mojaron todas las carpas. No dormí bien y estuve cansada todo el día. No era fácil caminar sobre el barro. Hoy no avanzamos mucho y tuvimos un desafío nuevo: ¡un río! Estaba alto por la lluvia y parecía peligroso. ¿Pudimos cruzarlo? ¡Sí! Encontramos una parte poco profunda y lo cruzamos caminando. Tuvimos suerte, ¡pero otras personas no!'}
+  ], qs:[
+   {r:0, t:'w', q:'When did the pioneers travel to Oregon?', k:['1843','1869'], show:'Between 1843 and 1869.', w:'Entre 1843 y 1869.'},
+   {r:0, t:'w', q:'How many pioneers left their homes?', k:['500000','500 000','half a million'], show:'More than 500,000.', w:'Más de 500.000 pioneros.'},
+   {r:0, t:'w', q:'Where did they go?', k:['oregon','california'], show:'To Oregon and California.', w:'A Oregón y California, al oeste.'},
+   {r:0, q:'Why did some people go west?', o:['They wanted to find gold.','They wanted to see the sea.','They wanted to buy horses.'], w:'Algunos querían encontrar oro y otros empezar una vida nueva.'},
+   {r:1, t:'w', q:'What did the pioneers use to cross the country?', k:['wagon','wagons'], show:'Wagons.', w:'Usaban carretas: wagons.'},
+   {r:1, t:'w', q:'What pulled the wagons?', k:['oxen','ox'], show:'Oxen.', w:'Los bueyes: oxen.'},
+   {r:1, t:'w', q:'Did the children usually ride in the wagons?', sub:'Escribí la respuesta corta.', a:["no they didn't","no they did not"], show:"No, they didn't.", w:"Caminaban o andaban a caballo. Pregunta con did → No, they didn't."},
+   {r:1, t:'w', q:'How long was the journey?', k:['4','four','6','six'], show:'Between four and six months.', w:'Entre cuatro y seis meses.'},
+   {r:2, t:'w', q:'How old was Louisa?', k:['14','fourteen'], show:'She was 14.', w:'Tenía 14 años.'},
+   {r:2, t:'w', q:'What are her brothers\' names?', k:['samuel','jesse'], show:'Samuel and Jesse.', w:'Samuel y Jesse.'},
+   {r:2, t:'w', q:'What time did Louisa get up on 5 April?', k:['5:30','530','five thirty'], show:'At 5:30 am.', w:'A las 5:30. Got up es el pasado de get up.'},
+   {r:2, t:'w', q:'What did they make for breakfast?', k:['johnny'], show:'Johnny cakes.', w:'Hicieron Johnny cakes.'},
+   {r:2, t:'w', q:'What did Samuel play after dinner?', k:['violin'], show:'His violin.', w:'Tocó el violín.'},
+   {r:2, t:'w', q:'What was the weather like on 5 April?', k:['warm','dry'], show:'It was warm and dry.', w:'Fue un día cálido y seco.'},
+   {r:2, t:'w', q:'How far did they travel on 5 April?', k:['24'], show:'24 km.', w:'Viajaron 24 km.'},
+   {r:2, q:'In the text, what is the past of sing?', o:['sang','singed','sung'], w:'sing → sang: we sang songs.'},
+   {r:3, t:'w', q:'1 May: What was the weather like last night?', k:['cold','rainy','rain'], show:'It was cold and rainy.', w:'Hizo frío y llovió.'},
+   {r:3, t:'w', q:'Did Louisa sleep well?', sub:'Escribí la respuesta corta.', a:["no she didn't","no she did not"], show:"No, she didn't.", w:"Pregunta con did → No, she didn't."},
+   {r:3, t:'w', q:'How did she feel all day?', k:['tired'], show:'She felt tired.', w:'Estaba cansada: tired. Felt es el pasado de feel.'},
+   {r:3, q:'Was it easy to walk on 1 May?', o:["No, it wasn't.","Yes, it was.","No, it didn't."], w:"Pregunta con was → No, it wasn't."},
+   {r:3, t:'w', q:'What was the new challenge?', k:['river'], show:'A river.', w:'Un río.'},
+   {r:3, t:'w', q:'Why was the river high?', k:['rain'], show:'Because of the rain.', w:'Por la lluvia.'},
+   {r:3, t:'w', q:'Did they cross the river?', sub:'Escribí la respuesta corta.', a:['yes they did'], show:'Yes, they did.', w:'Pregunta con did → Yes, they did.'}
+  ]},
+ {id:'ob', name:'Jefe final', sub:'preguntas orales sobre el texto', boss:true, tips:[
+   {h:'Jefe final: el oral', l:['6 preguntas habladas sobre The Oregon Trail.','Tocá <b>Record</b>, contestá en voz alta y tocá <b>Stop</b>.','Para seguir, tenés que grabarte. Tus audios le llegan a Nieves.']},
+   {h:'Contestá completo', l:['No digas solo <span class="bad">Yes.</span>','Decí <span class="en">Yes, they did.</span> o <span class="en">She was 14.</span>','Usá el pasado: <span class="en">They walked</span>, <span class="en">She played</span>, <span class="en">It was cold</span>.']}
+  ]}
+];
+
+const ORAL = [
+  ['When did the pioneers travel to Oregon?','¿Cuándo viajaron los pioneros a Oregón?','They travelled between 1843 and 1869.'],
+  ['How did the pioneers travel?','¿Cómo viajaban los pioneros?','They used wagons. They walked or rode horses.'],
+  ['What did Louisa do on 5 April?','¿Qué hizo Louisa el 5 de abril?','She got up at 5:30 and made Johnny cakes. They travelled 24 km.'],
+  ['What happened on 1 May?','¿Qué pasó el 1 de mayo?','It was cold and rainy. They crossed a river.'],
+  ['Why did the pioneers go west?','¿Por qué los pioneros se fueron al oeste?','Some people wanted to find gold and others wanted to start a new life.'],
+  ['How old was Louisa?','¿Cuántos años tenía Louisa?','She was 14.'],
+  ['What was the weather like on 5 April?','¿Cómo estuvo el clima el 5 de abril?','It was warm and dry.'],
+  ['Did they cross the river?','¿Cruzaron el río?','Yes, they did. They found a shallow part.'],
+  ['How long was the journey?','¿Cuánto duraba el viaje?','It took between four and six months.'],
+  ['What did Samuel play after dinner?','¿Qué tocó Samuel después de cenar?','He played the violin.']
+];
+const BOSS_POOL=[4,5,6,7,8,9];
+
+/* ---------- estado ---------- */
+const KEY='facu-oregon-v1';
+let S={xp:0,res:{},oral:[],stars:{}};
+try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d&&typeof d.xp==='number') S={xp:d.xp,res:d.res||{},oral:d.oral||[],stars:d.stars||{}}; }catch(e){}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+window.claude?.hot?.snapshot?.(()=>S);
+function addXp(n){ S.xp+=n; $('xp').textContent=S.xp+' XP'; save(); }
+
+/* ---------- voz ---------- */
+const hasTTS='speechSynthesis' in window;
+function say(t){ if(!hasTTS) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,'').replace(/\s*[→·]\s*/g,', ').replace(/…/g,'')); const v=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang)); u.voice=v.find(x=>/en[-_]US/i.test(x.lang))||v[0]||null; u.lang='en-US'; u.rate=.88; speechSynthesis.speak(u);}catch(e){} }
+if(hasTTS) speechSynthesis.getVoices();
+const REC = [];
+/* grabaciones: si CODE tiene el código de Facu del panel de Nieves, cada audio se sube solo */
+const CODE='';
+const SB={url:'https://huctiqpdfmgbwkummchb.supabase.co',key:'sb_publishable_vA2mvF6MuQUWBi5izMeCdw_lQghZr4g'};
+let sbId=null;
+const sbH=x=>Object.assign({apikey:SB.key},/^eyJ/.test(SB.key)?{Authorization:'Bearer '+SB.key}:{},x||{});
+async function sbRpc(fn,args){ const r=await fetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:sbH({'Content-Type':'application/json'}),body:JSON.stringify(args)}); if(!r.ok) throw new Error(fn+' '+r.status); const t=await r.text(); return t?JSON.parse(t):null; }
+async function upRec(it){
+  if(!CODE) return false;
+  if(!sbId){ const r=await sbRpc('ip_login',{p_code:CODE}); sbId=r&&r.id; if(!sbId) throw new Error('code'); }
+  const type=(it.blob.type||'audio/webm').split(';')[0], ext=/wav/.test(type)?'wav':/mp4/.test(type)?'m4a':'webm';
+  const path=sbId+'/'+Date.now()+'-oregon-'+pad(it.k+1)+'.'+ext;
+  const r=await fetch(SB.url+'/storage/v1/object/ip-rec/'+path,{method:'POST',headers:sbH({'Content-Type':type,'x-upsert':'false'}),body:it.blob});
+  if(!r.ok) throw new Error('upload '+r.status);
+  await sbRpc('ip_add_recording',{p_code:CODE,p_item_key:'facu-oregon-'+pad(it.k+1),p_prompt:'Oregon Trail — '+it.q,p_path:path});
+  return true;
+}   // archivos grabados que existen en audio/, por ejemplo 'o01'
+const canSpeak=hasTTS||REC.length>0;
+let cur=null;
+function play(key,text){
+  if(REC.includes(key)){ try{ if(cur) cur.pause(); if(hasTTS) speechSynthesis.cancel(); cur=new Audio('audio/'+key+'.mp3'); cur.play().catch(()=>say(text)); return; }catch(e){} }
+  say(text);
+}
+const pad=n=>String(n).padStart(2,'0');
+
+/* ruiditos: bien, mal y nivel terminado */
+let actx=null;
+function beep(type){
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended') actx.resume();
+    const t=actx.currentTime;
+    const notes=type==='ok'?[[660,0],[990,.1]]:type==='win'?[[523,0],[659,.12],[784,.24],[1047,.38]]:[[220,0],[165,.14]];
+    notes.forEach(([f,d])=>{
+      const o=actx.createOscillator(), g=actx.createGain();
+      o.type=type==='no'?'sawtooth':'triangle'; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t+d); g.gain.exponentialRampToValueAtTime(type==='no'?0.07:0.18,t+d+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+d+(type==='win'?0.3:0.2));
+      o.connect(g); g.connect(actx.destination); o.start(t+d); o.stop(t+d+0.35);
+    });
+  }catch(e){}
+}
+
+/* ---------- grabar respuestas (anda en la página publicada en Vercel, no en vistas previas que bloquean el micrófono) ---------- */
+const micOk=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+const RECS=[];   // {name,q,blob} solo mientras la página está abierta
+let mr=null, chunks=[], recFor=null, stream=null, micFail=false;
+async function toggleRec(s){
+  if(mr&&mr.state==='recording'){ stopRec(); return; }
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    chunks=[]; recFor=s; mr=new MediaRecorder(stream);
+    mr.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); };
+    mr.onstop=()=>saveRec(new Blob(chunks,{type:mr.mimeType||'audio/webm'}), recFor);
+    mr.start(); $('recb').textContent='Stop'; $('recb').classList.add('rec'); $('recst').innerHTML='<span class="dot"></span> Grabando…';
+  }catch(e){
+    micFail=true; $('rev')&&($('rev').disabled=false); $('must')?.remove();
+    const n=e&&e.name;
+    $('recst').innerHTML=(n==='NotAllowedError'||n==='SecurityError')
+      ?'El celu no le dio permiso al micrófono. Si lo abriste desde WhatsApp, abrí el link en Chrome o Safari. Si no, tocá el candado de arriba, permití el micrófono y tocá Record de nuevo. <b>Igual podés contestar en voz alta y tocar Done.</b>'
+      :'No se pudo usar el micrófono. Probá abrir el link en Chrome o Safari. <b>Igual podés contestar en voz alta y tocar Done.</b>';
+  }
+}
+function stopRec(){
+  if(mr&&mr.state==='recording'){ mr.stop(); }
+  if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
+}
+async function saveRec(raw, s){
+  let blob=raw, ext=/mp4/.test(raw.type)?'m4a':'webm';
+  try{ blob=await toWav(raw); ext='wav'; }catch(e){}
+  const q=ORAL[s.k][0], i=RECS.findIndex(x=>x.k===s.k), name='facu-respuesta-'+pad(s.k+1)+'.'+ext;
+  const item={k:s.k,q,name,blob}; if(i>=0) RECS[i]=item; else RECS.push(item);
+  const au=$('recau'), b=$('recb');
+  const here=()=>au&&steps[si]===s&&$('recst');
+  s.rec=1;
+  if(here()){ $('rev')&&($('rev').disabled=false); $('must')?.remove(); au.src=URL.createObjectURL(blob); au.classList.remove('hidden'); b.textContent='Record again'; b.classList.remove('rec'); $('recst').textContent=CODE?'Enviando a Nieves…':'Escuchate.'; }
+  if(CODE){ let ok=false; try{ ok=await upRec(item); }catch(e){} item.sent=ok;
+    if(here()) $('recst').textContent=ok?'Le llegó a Nieves ✓ Escuchate.':'No se pudo enviar. Al final mandalo desde My results.'; }
+}
+async function toWav(blob){
+  const AC=window.AudioContext||window.webkitAudioContext, ac=new AC();
+  const buf=await ac.decodeAudioData(await blob.arrayBuffer()); ac.close?.();
+  const rate=16000, len=Math.ceil(buf.duration*rate), off=new OfflineAudioContext(1,len,rate);
+  const src=off.createBufferSource(); src.buffer=buf; src.connect(off.destination); src.start();
+  const out=(await off.startRendering()).getChannelData(0);
+  const dv=new DataView(new ArrayBuffer(44+out.length*2)), w=(o,t)=>{for(let i=0;i<t.length;i++)dv.setUint8(o+i,t.charCodeAt(i));};
+  w(0,'RIFF'); dv.setUint32(4,36+out.length*2,true); w(8,'WAVE'); w(12,'fmt '); dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,1,true);
+  dv.setUint32(24,rate,true); dv.setUint32(28,rate*2,true); dv.setUint16(32,2,true); dv.setUint16(34,16,true); w(36,'data'); dv.setUint32(40,out.length*2,true);
+  for(let i=0;i<out.length;i++){ const v=Math.max(-1,Math.min(1,out[i])); dv.setInt16(44+i*2,v<0?v*0x8000:v*0x7fff,true); }
+  return new Blob([dv],{type:'audio/wav'});
+}
+async function sendAll(){
+  const text=summary(), m=$('msg');
+  const files=RECS.filter(x=>!x.sent).map(x=>new File([x.blob],x.name,{type:x.blob.type}));
+  const data={title:'Resultados de Facu', text};
+  if(files.length) data.files=files;
+  try{
+    if(navigator.share && (!files.length || (navigator.canShare&&navigator.canShare({files})))){
+      await navigator.share(data); m.textContent='Listo. Fijate que le haya llegado todo a Nieves.'; return;
+    }
+  }catch(e){ if(e.name==='AbortError') return; }
+  /* sin compartir archivos (por ejemplo en compu): copia el resumen y abre WhatsApp */
+  try{ await navigator.clipboard.writeText(text); }catch(e){}
+  const ul=$('files');
+  if(files.length){ ul.classList.remove('hidden'); ul.innerHTML=RECS.map(x=>'<li><a href="'+URL.createObjectURL(x.blob)+'" download="'+esc(x.name)+'">'+esc(x.name)+'</a> · '+esc(x.q)+'</li>').join(''); }
+  m.textContent='Se abrió WhatsApp con tu resumen.'+(files.length?' Los audios bajalos de acá abajo y adjuntalos en el mismo chat.':'');
+  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+}
+
+/* opciones siempre mezcladas, sin que la correcta quede 3 veces seguidas en el mismo lugar */
+const lastPos=[];
+function mix(o){
+  let out, pos, n=0;
+  do{ out=shuffle(o.map((t,k)=>[t,k===0])); pos=out.findIndex(x=>x[1]); n++; }
+  while(n<20 && lastPos.length>=2 && lastPos[lastPos.length-1]===pos && lastPos[lastPos.length-2]===pos);
+  lastPos.push(pos); if(lastPos.length>5) lastPos.shift();
+  return out;
+}
+
+/* qué decir en voz alta después de acertar */
+function spoken(s){
+  const a=s.o[0], q=s.q;
+  const m=q.match(/^"([^"]+)" quiere decir/); if(m) return m[1];
+  if(/→ \?$/.test(q)) return q.replace(' → ?','')+'. '+a+'.';
+  if(/^(Una|Un) /.test(a) || /[áéíóúñ¿]/i.test(a)) return null;
+  if(/___/.test(q)) return q.replace('___',a);
+  return a;
+}
+
+/* ---------- armar las pantallas de un nivel ---------- */
+let L=null, steps=[], si=0, run={first:0,total:0};
+function build(lv){
+  const out = lv.tips.map(t=>({t:'tip',...t}));
+  if(lv.story) lv.story.forEach((s,i)=>out.push({t:'story',en:s[0],es:s[1],n:i+1,of:lv.story.length,key:'h'+pad(i+1)}));
+  const qs=(lv.qs||[]).map((q,i)=>({...q,id:lv.id+'-'+i})), asStep=q=>(q.t==='tiles'||q.t==='w')?q:{t:'q',...q};
+  if(lv.reads){
+    lv.reads.forEach((rd,r)=>{ out.push({t:'story',title:rd.t,en:rd.en,es:rd.es,n:r+1,of:lv.reads.length,lab:'Lectura'}); shuffle(qs.filter(q=>q.r===r)).forEach(q=>out.push({...asStep(q),rt:rd.en})); if(rd.oral!==undefined) out.push({t:'oral',k:rd.oral}); });
+    shuffle(qs.filter(q=>q.r===undefined)).forEach(q=>out.push(asStep(q)));
+  } else shuffle(qs).forEach(q=>out.push(asStep(q)));
+  if(lv.oral) lv.oral.forEach(k=>out.push({t:'oral',k}));
+  if(lv.boss) shuffle(BOSS_POOL).slice(0,6).forEach((k,n)=>out.push({t:'oral',k,n:n+1}));
+  out.push({t:'end'});
+  return out;
+}
+function startLevel(i){ L=LEVELS[i]; steps=build(L); si=0; run={first:0,total:0,oralOk:0}; show(); }
+function nextBtn(label,dis){ return '<div class="bar"><button class="go" id="next"'+(dis?' disabled':'')+'>'+label+'</button></div>'; }
+
+function show(){
+  $('top').classList.remove('hidden'); $('prog').classList.remove('hidden');
+  $('lvname').textContent='Nivel '+(LEVELS.indexOf(L)+1)+' · '+L.name;
+  $('progi').style.width=(si/(steps.length-1)*100)+'%';
+  const s=steps[si], st=$('stage');
+  if(s.t==='tip'){
+    const hasEn=s.l.some(x=>/class="en"/.test(x));
+    st.innerHTML='<div class="card"><div class="kicker">Tip</div><h2>'+s.h+'</h2>'+(hasEn&&canSpeak?'<p class="muted">Tocá el parlante, escuchá y repetilo en voz alta.</p>':'')+'<ul class="lines">'+s.l.map(x=>'<li><span class="tx">'+x+'</span>'+(/class="en"/.test(x)&&canSpeak?'<button class="mini" data-tip aria-label="Escuchar">'+SPK+'</button>':'')+'</li>').join('')+'</ul></div>'+nextBtn('Next');
+  }
+  if(s.t==='story'){
+    st.innerHTML='<div class="card"><div class="kicker">'+(s.lab||'La historia')+' · '+s.n+' de '+s.of+'</div>'+(s.title?'<h2>'+esc(s.title)+'</h2>':'')+'<p class="big">'+s.en+'</p>'
+     +'<div class="row">'+(canSpeak?'<button class="sec" id="spk">'+SPK+'Listen</button>':'')+'<button class="sec" id="tr">In Spanish</button></div>'
+     +'<p class="es hidden" id="es">'+esc(s.es)+'</p></div>'+nextBtn('Next');
+  }
+  if(s.t==='q'){
+    const opts=mix(s.o);
+    st.innerHTML='<div class="card" data-tries="0">'+(s.icon?ICON[s.icon]:'')+'<p class="big">'+esc(s.q)+'</p>'+(s.sub?'<p class="muted">'+esc(s.sub)+'</p>':'')+(s.rt?'<details><summary class="muted">Read the text again</summary><p>'+s.rt+'</p></details>':'')
+     +'<div class="opts">'+opts.map(([t,ok])=>'<button class="opt" data-ok="'+(ok?1:0)+'">'+esc(t)+'</button>').join('')+'</div><div id="fb"></div></div>'+nextBtn('Siguiente',true);
+  }
+  if(s.t==='w'){
+    st.innerHTML='<div class="card" data-tries="0"><div class="kicker">Escribí la respuesta</div><p class="big">'+esc(s.q)+'</p>'+(s.sub?'<p class="muted">'+esc(s.sub)+'</p>':'')+(s.rt?'<details><summary class="muted">Read the text again</summary><p>'+s.rt+'</p></details>':'')
+     +'<input class="wr" id="wr" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Tu respuesta"><div id="fb"></div></div>'
+     +'<div class="bar"><button class="go" id="wchk">Check</button></div>';
+  }
+  if(s.t==='tiles'){
+    const ord=shuffle(s.w.map((w,k)=>[w,k]));
+    st.innerHTML='<div class="card" data-tries="0"><div class="kicker">Armá la frase en inglés</div><p class="big">'+esc(s.es)+'</p><p class="muted">Hay una palabra trampa: no la uses.</p>'
+     +'<div class="line" id="line"></div><div class="pool" id="pool">'+ord.map(([w,k])=>'<button class="tile" data-k="'+k+'">'+esc(w)+'</button>').join('')+'</div>'
+     +'<div class="row"><button class="sec" id="clr">Clear</button></div><div id="fb"></div></div>'
+     +'<div class="bar"><button class="go" id="chk">Check</button></div>';
+  }
+  if(s.t==='oral'){
+    const o=ORAL[s.k];
+    st.innerHTML='<div class="card"><div class="kicker">'+(s.n?'Jefe final · pregunta '+s.n+' de 6':'Hablá y grabate')+'</div>'
+     +(canSpeak?'<p class="big">Escuchá la pregunta</p><div class="row"><button class="sec" id="spk">'+SPK+'Listen</button><button class="sec" id="showq">Read it</button></div>':'')
+     +'<p class="big '+(canSpeak?'hidden':'')+'" id="oq">'+esc(o[0])+'</p>'
+     +'<div class="row"><button class="sec" id="hint">Hint</button></div><p class="muted hidden" id="oh">'+esc(o[1])+'</p>'
+     +(micOk?'<div class="recbox"><div class="row"><button class="sec" id="recb">Record</button><span id="recst" class="muted"></span></div><audio id="recau" controls class="hidden"></audio></div>':'')
+     +(micOk&&!micFail?'<p class="muted" id="must">Grabate contestando para poder seguir.</p>':'')
+     +'<div id="om" class="hidden"><div class="fb good">Una buena respuesta:<span class="en">'+esc(o[2])+'</span></div></div></div>'
+     +'<div class="bar"><button class="go" id="rev"'+(micOk&&!micFail&&!s.rec?' disabled':'')+'>Done</button></div>';
+    setTimeout(()=>play('o'+pad(s.k+1),o[0]),250);
+  }
+  if(s.t==='end'){
+    beep('win');
+    let stars, line;
+    if(L.boss){ stars=run.oralOk>=6?3:run.oralOk>=4?2:1; line='Contestaste las 6 preguntas.'; }
+    else if(L.qs){ const p=run.total?run.first/run.total:1; stars=p>=.9?3:p>=.7?2:1; line=run.first+' de '+run.total+' bien a la primera.'; }
+    else { stars=3; line=''; }
+    S.stars[L.id]=Math.max(S.stars[L.id]||0,stars); save();
+    const i=LEVELS.indexOf(L), nx=LEVELS[i+1];
+    st.innerHTML='<div class="card" style="justify-content:center;text-align:center"><div class="kicker">'+(L.boss?'Jefe derrotado':'Nivel completado')+'</div><h2>'+esc(L.name)+'</h2>'
+     +'<p class="stars" style="font-size:42px">'+'★'.repeat(stars)+'<s>'+'★'.repeat(3-stars)+'</s></p><p class="big">'+line+'</p>'
+     +(L.boss?(RECS.length?'<p><b>Grabaste '+RECS.length+(RECS.length===1?' respuesta.':' respuestas.')+'</b> '+(CODE&&RECS.every(x=>x.sent)?'Ya le llegaron a Nieves.':'Mandáselas a Nieves desde My results.')+'</p>':'')+'<p class="muted">Podés volver a pelear: cada vez te tocan otras preguntas.</p>':'')
+     +'</div>'
+     +'<div class="bar">'+(nx?'<button class="go" id="nxl">Next level</button>':'<button class="go" id="tores">My results</button>')
+     +'<button class="sec" id="again">Play again</button></div>';
+  }
+  st.querySelector('h2,.big')?.setAttribute('tabindex','-1'); st.querySelector('h2,.big')?.focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+
+
+/* respuestas escritas */
+function norm(t){ return (t||'').toLowerCase().replace(/[’‘`´]/g,"'").replace(/(\d)[.,](\d)/g,'$1$2').replace(/[.,!?¿¡"()]/g,' ').replace(/\b(was|were|did|do|does|is|are)nt\b/g,'$1 not').replace(/n't\b/g,' not').replace(/\s+/g,' ').trim(); }
+function wOk(s,v){
+  const n=norm(v); if(!n) return false;
+  if(s.a&&s.a.some(x=>norm(x)===n)) return true;
+  if(s.a&&/___/.test(s.q)&&s.a.some(x=>norm(s.q.replace('___',x).replace(/\(.*?\)/g,''))===n.replace(/\(.*?\)/g,'').trim())) return true;
+  if(s.k&&n.length<=70) return s.k.some(x=>(' '+n+' ').includes(' '+norm(x)+' '));
+  return false;
+}
+function wSay(s){ const m=s.show||s.a[0]; return /___/.test(s.q)?s.q.replace(/\s*\(.*?\)\s*$/,'').replace('___',m):m.replace(/\s*\(.*?\)/g,''); }
+function checkW(s,b){
+  const inp=$('wr'), fb=$('fb'), v=inp.value.trim();
+  if(!v){ fb.className='fb try'; fb.textContent='Primero escribí tu respuesta.'; inp.focus(); return; }
+  const card=document.querySelector('.card'), tries=+card.dataset.tries+1; card.dataset.tries=tries;
+  const ok=wOk(s,v), model=s.show||s.a[0];
+  if(tries===1){ run.total++; if(!S.res[s.id]) S.res[s.id]={lv:L.id,q:s.q,ans:model,ok,first:v}; }
+  if(ok){
+    if(tries===1) run.first++;
+    const sp=wSay(s);
+    inp.classList.add('okk'); inp.readOnly=true;
+    fb.className='fb good'; fb.innerHTML=(tries===1?'¡Bien! +100 XP':'Ahora sí. +30 XP')+'<span class="en">'+esc(model)+'</span><span>'+esc(s.w)+'</span>'+(canSpeak?'<span class="rep"><button class="mini" id="resay" data-t="'+esc(sp)+'" aria-label="Escuchar de nuevo">'+SPK+'</button>Escuchá y repetilo en voz alta.</span>':'');
+    beep('ok'); setTimeout(()=>say(sp),450);
+    addXp(tries===1?100:30); b.textContent='Next'; b.id='next'; b.focus();
+  } else {
+    beep('no'); fb.className='fb try';
+    if(tries===1) fb.textContent='Casi. Fijate bien y probá de nuevo.';
+    else { fb.innerHTML='Es así: <span class="en">'+esc(model)+'</span><span>'+esc(s.w)+' Escribilo vos para seguir.</span>'; }
+    inp.select?.(); inp.focus();
+  }
+  save();
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.id==='wr'){ e.preventDefault(); ($('wchk')||$('next'))?.click(); } });
+
+/* ---------- clicks ---------- */
+document.addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  const s=steps[si];
+  if(b.id==='tomenu'){ menu(); return; }
+  if(b.id==='next'){ si++; show(); return; }
+  if(b.hasAttribute('data-tip')){ say([...b.parentElement.querySelectorAll('.en')].map(x=>x.textContent).join('. ')); return; }
+  if(b.id==='resay'){ say(b.dataset.t); return; }
+  if(b.id==='spk'){ s.t==='oral'?play('o'+pad(s.k+1),ORAL[s.k][0]):play(s.key,s.en); return; }
+  if(b.id==='tr'){ $('es').classList.toggle('hidden'); return; }
+  if(b.id==='showq'){ $('oq').classList.remove('hidden'); return; }
+  if(b.id==='hint'){ $('oh').classList.remove('hidden'); return; }
+  if(b.id==='rev'){ stopRec(); $('om').classList.remove('hidden'); $('oq').classList.remove('hidden'); $('must')?.remove(); if(!s.done){ s.done=1; S.oral.push({q:ORAL[s.k][0],r:s.rec?'grabó':'sin grabar'}); run.oralOk++; addXp(80); beep('ok'); } b.textContent='Next'; b.id='next'; $('om').scrollIntoView?.({block:'nearest'}); return; }
+  if(b.id==='wchk'){ checkW(s,b); return; }
+  if(b.id==='recb'){ toggleRec(s); return; }
+  if(b.id==='sendall'){ sendAll(); return; }
+  if(b.id==='nxl'){ startLevel(LEVELS.indexOf(L)+1); return; }
+  if(b.id==='again'){ startLevel(LEVELS.indexOf(L)); return; }
+  if(b.id==='tores'){ results(); return; }
+  if(b.dataset.lv){ startLevel(+b.dataset.lv); return; }
+  if(b.id==='toresults'){ results(); return; }
+  if(b.id==='copy'){ copy(); return; }
+  if(b.id==='wipe'){ wipe(b); return; }
+  if(b.classList.contains('opt') && s?.t==='q'){
+    const card=b.closest('.card'), fb=$('fb'); const tries=+card.dataset.tries+1; card.dataset.tries=tries;
+    if(tries===1){ run.total++; if(!S.res[s.id]) S.res[s.id]={lv:L.id,q:s.icon?'Dibujo del clima ('+s.icon+')':s.q,ans:s.o[0],ok:b.dataset.ok==='1',first:b.textContent}; }
+    if(b.dataset.ok==='1'){
+      if(tries===1) run.first++;
+      b.classList.add('ok'); card.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+      const sp=spoken(s);
+      fb.className='fb good'; fb.innerHTML=(tries===1?'¡Bien! +100 XP':'Ahora sí. +30 XP')+'<span>'+esc(s.w)+'</span>'+(sp&&canSpeak?'<span class="rep"><button class="mini" id="resay" data-t="'+esc(sp)+'" aria-label="Escuchar de nuevo">'+SPK+'</button>Escuchá y repetilo en voz alta.</span>':'');
+      beep('ok'); if(sp) setTimeout(()=>say(sp),450);
+      addXp(tries===1?100:30); $('next').disabled=false; $('next').focus();
+    } else { beep('no'); b.classList.add('no'); b.disabled=true; fb.className='fb try'; fb.textContent='Casi. Probá otra.'; }
+    save(); return;
+  }
+  if(b.classList.contains('tile')){
+    const line=$('line'); if(!line || b.disabled) return;
+    if(b.parentElement.id==='pool'){ b.classList.add('used'); const c=document.createElement('button'); c.className='tile'; c.dataset.from=b.dataset.k; c.textContent=b.textContent; line.appendChild(c); }
+    else { $('pool').querySelector('[data-k="'+b.dataset.from+'"]').classList.remove('used'); b.remove(); }
+    return;
+  }
+  if(b.id==='clr'){ $('line').innerHTML=''; $('pool').querySelectorAll('.tile').forEach(t=>t.classList.remove('used')); return; }
+  if(b.id==='chk'){
+    const fb=$('fb'), got=[...$('line').children].map(x=>x.textContent).join(' ');
+    if(!got){ fb.className='fb try'; fb.textContent='Primero tocá las palabras.'; return; }
+    const card=document.querySelector('.card'), tries=+card.dataset.tries+1; card.dataset.tries=tries;
+    const ok=got===s.a;
+    if(tries===1){ run.total++; if(!S.res[s.id]) S.res[s.id]={lv:L.id,q:s.es,ans:s.full,ok,first:got}; }
+    if(ok){
+      if(tries===1) run.first++;
+      const sp=s.full;
+      fb.className='fb good'; fb.innerHTML=(tries===1?'¡Perfecto! +100 XP':'Ahora sí. +30 XP')+'<span class="en">'+esc(s.full)+'</span><span>Con did, el verbo queda como en el diccionario.</span>'+(canSpeak?'<span class="rep"><button class="mini" id="resay" data-t="'+esc(sp)+'" aria-label="Escuchar de nuevo">'+SPK+'</button>Escuchá y repetilo en voz alta.</span>':'');
+      beep('ok'); setTimeout(()=>say(sp),450);
+      addXp(tries===1?100:30); document.querySelectorAll('.tile').forEach(t=>t.disabled=true); $('clr').disabled=true;
+      b.textContent='Next'; b.id='next'; b.focus();
+    } else {
+      const trap=s.w.filter(w=>!(' '+s.a+' ').includes(' '+w+' '));
+      const usedTrap=trap.some(t=>(' '+got+' ').includes(' '+t+' '));
+      let msg=usedTrap?'Usaste la palabra trampa: con did o didn\'t el verbo no va en pasado.':'El orden no es ese. Pista: '+(/^(what|why|where|when|did)\b/.test(s.a)?'pregunta + did + quién + verbo.':'quién + didn\'t + verbo.');
+      /* después de un error, saco la palabra trampa; después de dos, muestro cómo empieza */
+      document.querySelectorAll('.tile').forEach(t=>{ if(trap.includes(t.textContent)){ if(t.dataset.from!==undefined){ $('pool').querySelector('[data-k="'+t.dataset.from+'"]').classList.remove('used'); t.remove(); } else { t.classList.add('used'); t.disabled=true; } } });
+      if(trap.length) msg+=' Ya te saqué la palabra trampa.';
+      if(tries>=2) msg+=' Empieza así: '+s.a.split(' ').slice(0,2).join(' ')+'…';
+      beep('no'); fb.className='fb try'; fb.textContent=msg;
+    }
+    save(); return;
+  }
+});
+
+/* ---------- menú ---------- */
+function starsTxt(n){ return n?'★'.repeat(n)+'<s>'+'★'.repeat(3-n)+'</s>':''; }
+function menu(){
+  $('top').classList.add('hidden'); $('prog').classList.add('hidden');
+  const nextI=LEVELS.findIndex(l=>!S.stars[l.id]);
+  $('stage').innerHTML='<div class="home">'+PAD+'<h1>Misión Oregon Trail</h1><p class="sub">Leé el texto del libro, contestá y vencé al jefe final.</p>'
+   +'<button class="go resume" data-lv="'+Math.max(nextI,0)+'">'+(nextI===0?'Start':nextI>0?'Continue: level '+(nextI+1):'Play again')+'</button>'
+   +'<div class="levels">'+LEVELS.map((l,i)=>'<button class="lvl'+(l.boss?' boss':'')+'" data-lv="'+i+'"><span class="n">'+(i+1)+'</span><span><b>'+esc(l.name)+'</b><small>'+esc(l.sub)+'</small></span><span class="stars">'+starsTxt(S.stars[l.id])+'</span></button>').join('')
+   +'<button class="lvl" id="toresults"><span class="n">★</span><span><b>My results</b><small>para mandarle a Nieves</small></span><span class="stars"></span></button></div>'
+   +'<div class="note">Las estrellas muestran cómo te fue en cada nivel: ★★★ casi todo bien a la primera, ★★ bastante bien, ★ conviene repetirlo.</div>'
+   +'<div class="note">Respondé en voz alta todo lo que puedas: el oral es hablado. Lleva una hora más o menos, y podés cortar y seguir después en este mismo celu. Los audios que grabes en el jefe final mandalos antes de cerrar la página, porque no se guardan.</div></div>';
+  window.scrollTo(0,0);
+}
+
+/* ---------- resultados ---------- */
+function summary(){
+  let t='Misión Oregon Trail · resultados de Facu\n'+S.xp+' XP\n\nBien a la primera:\n';
+  const errs=[];
+  LEVELS.filter(l=>l.qs).forEach(l=>{
+    const rs=Object.values(S.res).filter(r=>r.lv===l.id);
+    t+='- '+l.name+': '+rs.filter(r=>r.ok).length+' de '+l.qs.length+(rs.length<l.qs.length?' (contestó '+rs.length+')':'')+'\n';
+    rs.filter(r=>!r.ok).forEach(r=>errs.push('- ['+l.name+'] '+r.q+'\n  '+r.first+' → '+r.ans));
+  });
+  t+='\nErrores (lo que puso → lo correcto):\n'+(errs.length?errs.join('\n'):'- Ninguno por ahora');
+  if(S.oral.length){
+    t+='\n\nOral: contestó '+S.oral.length+' preguntas hablando';
+    const f=[...new Set(S.oral.filter(x=>x.r!=='grabó').map(x=>x.q+' (sin grabar)'))];
+    if(f.length) t+='\n'+f.map(x=>'- '+x).join('\n');
+  } else t+='\n\nJefe final: todavía no lo hizo';
+  if(RECS.length) t+='\n\nGrabó '+RECS.length+' respuestas:\n'+RECS.map(x=>'- '+x.name+': '+x.q+(x.sent?' (ya está en tu panel)':'')).join('\n');
+  return t;
+}
+function results(){
+  $('top').classList.remove('hidden'); $('prog').classList.add('hidden'); $('lvname').textContent='My results';
+  const rows=LEVELS.filter(l=>l.qs).map(l=>{const rs=Object.values(S.res).filter(r=>r.lv===l.id);return [l.name,rs.filter(r=>r.ok).length,l.qs.length];});
+  $('stage').innerHTML='<div class="card"><h2>Tus resultados</h2><p>Tocá <b>Send to Nieves</b> y elegí WhatsApp. Va tu resumen'+(RECS.length?' y tus audios del oral, todo junto':'')+'.</p>'
+   +'<div class="res">'+rows.map(([n,o,t])=>'<div><b>'+esc(n)+'</b><i><em style="width:'+(o/t*100)+'%"></em></i><span>'+o+'/'+t+'</span></div>').join('')+'</div>'
+   +'<pre id="sum"></pre><p class="muted" id="msg" role="status"></p>'
+   +(RECS.length?'<p><b>Audios grabados: '+RECS.length+'.</b> Van con el resumen.</p>':'')+'<ul class="files hidden" id="files"></ul>'
+   +'</div>'
+   +'<div class="bar"><button class="go" id="sendall">Send to Nieves</button><button class="sec" id="wipe">Delete all</button></div>';
+  $('sum').textContent=summary(); window.scrollTo(0,0);
+}
+async function copy(){
+  const m=$('msg');
+  try{ await navigator.clipboard.writeText($('sum').textContent); m.textContent='Copiado. Pegalo en el chat con Nieves.'; }
+  catch(e){ try{ const r=document.createRange(); r.selectNodeContents($('sum')); const s=getSelection(); s.removeAllRanges(); s.addRange(r); m.textContent='Quedó seleccionado: tocá Copiar en tu celu, o sacale captura.'; }catch(e2){ m.textContent='No se pudo copiar: sacale una captura.'; } }
+}
+function wipe(b){
+  if(b.dataset.armed!=='1'){ b.dataset.armed='1'; b.textContent='Yes, delete'; $('msg').textContent='Se borran tus XP y resultados. Tocá de nuevo para confirmar.'; return; }
+  S={xp:0,res:{},oral:[],stars:{}}; save(); $('xp').textContent='0 XP'; menu();
+}
+
+/* ---------- arranque ---------- */
+function start(d){ if(d&&typeof d.xp==='number') S={xp:d.xp,res:d.res||{},oral:d.oral||[],stars:d.stars||{}}; $('xp').textContent=S.xp+' XP'; menu(); }
+const h=window.claude?.hot;
+if(h&&h.ready) h.ready(start); else start(h?.data);
+}
+</script>
+</body>
+</html>

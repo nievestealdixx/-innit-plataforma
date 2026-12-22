@@ -279,7 +279,7 @@ const NIVELES=["A2","B1 Intermediate Low","B1 Intermediate Medium","B1 Intermedi
 // Registra cada cambio de nivel en el historial (lo ven profesoras, estudiante y RRHH), así queda el historial y no se pierde el nivel anterior.
 async function registrarCambioNivel(alId, antes, despues, origen){
   if((antes||"")===(despues||"")) return;
-  await db.from("observaciones").insert({alumno_id:alId,fecha:new Date().toISOString().slice(0,10),tipo:"nivel",texto:`Cambio de nivel: ${antes||"sin nivel"} → ${despues||"sin nivel"}${origen?" ("+origen+")":""}`,compartida:true});
+  await db.from("observaciones").insert({alumno_id:alId,fecha:new Date().toISOString().slice(0,10),tipo:"nivel",texto:(origen==="ficha"?`Nivel actual: ${despues||"sin nivel"}`:`Cambio de nivel: ${antes||"sin nivel"} → ${despues||"sin nivel"}${origen?" ("+origen+")":""}`),compartida:true});
 }
 const CAUSAS=["Trabajo","Reunión","Vacaciones","Personal","Sin justificar"];
 const root=document.getElementById("root");

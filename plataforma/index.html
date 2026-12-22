@@ -276,10 +276,10 @@ function fmtDH(dias,hor){
 }
 const MESES_L=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const NIVELES=["A2","B1 Intermediate Low","B1 Intermediate Medium","B1 Intermediate High","B2 Upper-intermediate Low","B2 Upper-intermediate Medium","B2 Upper-intermediate High","C1 Advanced Low","C1 Advanced Medium","C1 Advanced High"];
-// Registra cada cambio de nivel como nota interna (solo profesoras), así queda el historial y no se pierde el nivel anterior.
+// Registra cada cambio de nivel en el historial (lo ven profesoras, estudiante y RRHH), así queda el historial y no se pierde el nivel anterior.
 async function registrarCambioNivel(alId, antes, despues, origen){
   if((antes||"")===(despues||"")) return;
-  await db.from("observaciones").insert({alumno_id:alId,fecha:new Date().toISOString().slice(0,10),tipo:"general",texto:`Cambio de nivel: ${antes||"sin nivel"} → ${despues||"sin nivel"}${origen?" ("+origen+")":""}`,compartida:false});
+  await db.from("observaciones").insert({alumno_id:alId,fecha:new Date().toISOString().slice(0,10),tipo:"nivel",texto:`Cambio de nivel: ${antes||"sin nivel"} → ${despues||"sin nivel"}${origen?" ("+origen+")":""}`,compartida:true});
 }
 const CAUSAS=["Trabajo","Reunión","Vacaciones","Personal","Sin justificar"];
 const root=document.getElementById("root");
@@ -711,8 +711,8 @@ const TIPOS_OBS=[["trimestral","Trimestral"],["examen","Examen"],["cambio de gru
 const TIPOS_INTERNOS=["cambio de grupo","general"];
 function tipoTag(o){
   if(o.tipo==='trimestral' && o.trimestre) return '';
-  const lab={devolucion:'devolución',trimestral:'trimestral',final:'observación final',examen:'examen','cambio de grupo':'cambio de grupo',general:'nota interna'}[o.tipo]||o.tipo;
-  const cls={examen:'examen','cambio de grupo':'cambio',final:'tri',devolucion:'tri'}[o.tipo]||'general';
+  const lab={devolucion:'devolución',trimestral:'trimestral',final:'observación final',examen:'examen','cambio de grupo':'cambio de grupo',general:'nota interna',nivel:'nivel'}[o.tipo]||o.tipo;
+  const cls={examen:'examen','cambio de grupo':'cambio',final:'tri',devolucion:'tri',nivel:'cambio'}[o.tipo]||'general';
   return `<span class="tag ${cls}">${lab}</span>`;
 }
 /* ---------- DEVOLUCIONES EN PDF ---------- */

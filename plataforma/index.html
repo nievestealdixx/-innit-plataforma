@@ -275,7 +275,12 @@ function fmtDH(dias,hor){
   return [d,h].filter(Boolean).join(' ');
 }
 const MESES_L=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
-const NIVELES=["A2","B1 Intermediate Low","B1 Intermediate Medium","B1 Intermediate High","B2 Upper-intermediate Low","B2 Upper-intermediate Medium","B2 Upper-intermediate High","C1 Advanced"];
+const NIVELES=["A2","B1 Intermediate Low","B1 Intermediate Medium","B1 Intermediate High","B2 Upper-intermediate Low","B2 Upper-intermediate Medium","B2 Upper-intermediate High","C1 Advanced Low","C1 Advanced Medium","C1 Advanced High"];
+// Registra cada cambio de nivel como nota interna (solo profesoras), así queda el historial y no se pierde el nivel anterior.
+async function registrarCambioNivel(alId, antes, despues, origen){
+  if((antes||"")===(despues||"")) return;
+  await db.from("observaciones").insert({alumno_id:alId,fecha:new Date().toISOString().slice(0,10),tipo:"general",texto:`Cambio de nivel: ${antes||"sin nivel"} → ${despues||"sin nivel"}${origen?" ("+origen+")":""}`,compartida:false});
+}
 const CAUSAS=["Trabajo","Reunión","Vacaciones","Personal","Sin justificar"];
 const root=document.getElementById("root");
 let db=null, ctx={};
@@ -1671,8 +1676,9 @@ function viewGestion(){
       if(window._hayCierre) payload.fecha_cierre=(document.getElementById("f-fcierre")||{}).value||null;
       let error;
       if(id){
-        const prev=a.grupo_id;
+        const prev=a.grupo_id, nivPrev=a.nivel_sel||null;
         ({error}=await db.from("alumnos").update(payload).eq("id",id));
+        if(!error) await registrarCambioNivel(id,nivPrev,nivel_sel,"ficha");
         if(!error&&grupo_id&&prev&&grupo_id!==prev){
           const de=(ctx.grupoById[prev].nombre||'').replace('Avenga ',''), aa=(ctx.grupoById[grupo_id].nombre||'').replace('Avenga ','');
           const now=new Date();
@@ -1995,6 +2001,11 @@ function viewObs(){
       if(e){ ({error}=await db.from("observaciones").update(payload).eq("id",e.id)); }
       else { payload.alumno_id=alId; payload.fecha=new Date().toISOString().slice(0,10); ({error}=await db.from("observaciones").insert(payload)); }
       if(error){ msg.className="msg err"; msg.textContent="No se pudo guardar: "+error.message; return; }
+      if(esFinAnio()&&_niv&&_niv!==(_al.nivel_sel||'')){
+        const antes=_al.nivel_sel||null;
+        const {error:ne}=await db.from("alumnos").update({nivel_sel:_niv}).eq("id",alId);
+        if(!ne){ await registrarCambioNivel(alId,antes,_niv,"observación final"); _al.nivel_sel=_niv; }
+      }
       toast(e?"Observación actualizada":"Observación guardada"); load(alId);
     };
     document.getElementById("d-up").onclick=async()=>{

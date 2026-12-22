@@ -1994,13 +1994,15 @@ function viewObs(){
     document.getElementById("o-save").onclick=async()=>{
       let texto=document.getElementById("o-texto").value.trim(); const msg=document.getElementById("o-msg");
       const _niv=document.getElementById("o-niv").value;
-      if(texto&&esFinAnio()&&_niv) texto=texto+"\n\nNivel actual: "+_niv;
       if(!texto){ msg.className="msg err"; msg.textContent="Escribí algo antes de guardar."; return; }
       const payload={tipo:document.getElementById("o-tipo").value,trimestre:(['trimestral','examen'].includes(document.getElementById("o-tipo").value)?(document.getElementById("o-tri").value||null):(document.getElementById("o-tipo").value==='final'?'Fin de año '+((e&&e.fecha)?e.fecha.slice(0,4):new Date().getFullYear()):null)),texto,compartida:(TIPOS_INTERNOS.includes(document.getElementById("o-tipo").value)?false:document.getElementById("o-comp").checked)};
       let error;
       if(e){ ({error}=await db.from("observaciones").update(payload).eq("id",e.id)); }
       else { payload.alumno_id=alId; payload.fecha=new Date().toISOString().slice(0,10); ({error}=await db.from("observaciones").insert(payload)); }
       if(error){ msg.className="msg err"; msg.textContent="No se pudo guardar: "+error.message; return; }
+      if(esFinAnio()&&_niv&&_niv===(_al.nivel_sel||'')&&!e){
+        await db.from("observaciones").insert({alumno_id:alId,fecha:new Date().toISOString().slice(0,10),tipo:"nivel",texto:`Nivel actual: ${_niv}`,compartida:true});
+      }
       if(esFinAnio()&&_niv&&_niv!==(_al.nivel_sel||'')){
         const antes=_al.nivel_sel||null;
         const {error:ne}=await db.from("alumnos").update({nivel_sel:_niv}).eq("id",alId);

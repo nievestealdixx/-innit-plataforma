@@ -2141,7 +2141,7 @@ function viewReportes(){
     const detR=ctx.asis.filter(r=>ids.has(r.alumno_id)).map(r=>{const a=ctx.alumnoById[r.alumno_id]||{};return {Estudiante:a.nombre||'',Grupo:gN2(r.grupo_id||a.grupo_id),Fecha:r.fecha,Estado:r.presente?'Presente':'Ausente',Motivo:r.presente?'':(r.nota||'')};});
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(detR.length?detR:[{Estudiante:''}]), "Asistencia detalle");
     let obsAll=[]; try{ obsAll=await fetchAllObs(); }catch(e){}
-    const TL={trimestral:'Trimestral',final:'Observación final',examen:'Examen','cambio de grupo':'Cambio de grupo'};
+    const TL={trimestral:'Trimestral',final:'Observación final',examen:'Examen','cambio de grupo':'Cambio de grupo',nivel:'Nivel'};
     const obsR=obsAll.filter(o=>ids.has(o.alumno_id)&&o.compartida&&o.tipo!=='devolucion').map(o=>({Estudiante:(ctx.alumnoById[o.alumno_id]||{}).nombre||'',Fecha:o.fecha,Tipo:TL[o.tipo]||o.tipo,Período:o.trimestre||'',Observación:o.texto}));
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(obsR.length?obsR:[{Estudiante:''}]), "Observaciones");
     const gids=new Set(studs.map(a=>a.grupo_id).filter(Boolean));

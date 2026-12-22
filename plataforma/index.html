@@ -1081,10 +1081,12 @@ async function renderInasistencias(cont){
   });
   }catch(e){ console.warn('alerta inasistencias:',e); if(cont) cont.innerHTML=''; }
 }
+function enReceso(){ const md=_hoyLocal().slice(5); return md>='12-20'||md<'02-01'; } // receso de verano (grupos cerrados)
 function avisoFeriados(g){
   if(!g) return '';
   const ds=diasDeGrupo(g); if(!ds.size) return '';
   const en=LANG==='en', hoy=_hoyLocal();
+  if(enReceso()) return '';
   const lim=new Date(hoy+'T12:00:00'); lim.setDate(lim.getDate()+21); const limS=_fstr(lim);
   const DES=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'], DEN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   const MEN=["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -1276,7 +1278,7 @@ async function renderFicha(alumnoId){
   const rowsP=esAl?rows.filter(r=>r.fecha.startsWith(_anio)):rows;
   const total=rowsP.length, pres=rowsP.filter(a=>a.presente).length, pct=total?Math.round(pres/total*100):0;
   const buckets=aggPct(rowsP);
-  const _enCurso=esAl&&buckets.length&&rowsP.some(r=>r.fecha.startsWith(_mesAct));
+  const _enCurso=esAl&&!enReceso()&&buckets.length&&rowsP.some(r=>r.fecha.startsWith(_mesAct));
   if(_enCurso) buckets[buckets.length-1].lab+='*';
   const bars=buckets.length?barsPct(buckets)+(_enCurso?`<div class="asis-min" style="margin-top:6px">* ${_en?'Current month: the percentage is completed at the end of the month.':'Mes en curso: el porcentaje se completa a fin de mes.'}</div>`:''):'<div class="empty">Sin asistencia cargada.</div>';
   const _hoy=new Date().toISOString().slice(0,7);
@@ -1285,7 +1287,7 @@ async function renderFicha(alumnoId){
   const _mesNom=_ym?(LANG==='en'?MESES_EN:MESES_ES)[parseInt(_ym.slice(5,7))-1]:'';
   const _mesLargo=_ym?(LANG==='en'?["January","February","March","April","May","June","July","August","September","October","November","December"]:MESES_L)[parseInt(_ym.slice(5,7))-1]:'';
   let _msgAsis='';
-  if(_mesPct!==null&&_mr.length>=2){
+  if(_mesPct!==null&&_mr.length>=2&&!(esAl&&enReceso())){
     const yo=rol==='alumno', en=LANG==='en';
     let cls,txt;
     if(_mesPct>=80){ cls='ok'; txt=yo?(en?`Great job! Your attendance in ${_mesLargo} is ${_mesPct}%. Keep it up!`:`¡Excelente! Tu asistencia de ${_mesLargo} es de ${_mesPct}%. ¡Seguí así!`):(en?`Attendance in ${_mesLargo}: ${_mesPct}%. Excellent.`:`Asistencia de ${_mesLargo}: ${_mesPct}%. Excelente.`); }
@@ -1335,7 +1337,7 @@ async function renderFicha(alumnoId){
       </div></div></div>
     ${devsHTML}
     ${avisoFeriados(g)}
-    <div class="tile"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><div class="big">${pct}<small>%</small></div><div class="lab">${esAl?`Asistencia ${_anio}`:'Asistencia'} · ${pres} de ${total} clases</div></div>${_mesPct===null?'':`<div style="text-align:right"><span class="state ${_mesPct>=ASIS_VERDE?'on':'off'}" style="font-size:13px;padding:5px 12px">${_mesPct}% ${_mesNom}${(esAl&&_ym===_mesAct)?(_en?' · in progress':' · en curso'):''}</span></div>`}</div>
+    <div class="tile"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><div class="big">${pct}<small>%</small></div><div class="lab">${esAl?`Asistencia ${_anio}`:'Asistencia'} · ${pres} de ${total} clases</div></div>${_mesPct===null?'':`<div style="text-align:right"><span class="state ${_mesPct>=ASIS_VERDE?'on':'off'}" style="font-size:13px;padding:5px 12px">${_mesPct}% ${_mesNom}${(esAl&&_ym===_mesAct&&!enReceso())?(_en?' · in progress':' · en curso'):''}</span></div>`}</div>
     ${_msgAsis}<div class="asis-min">📌 Asistencia mínima requerida: <b>${ASIS_MIN}% mensual</b></div>${bars}</div>
     <div class="section"><h2>Ausencias${aus.length?` <span style="font-family:Inter;font-weight:600;font-size:13px;color:var(--ink-soft)">(${aus.length})</span>`:''}</h2><div class="sub">Días que faltó, con el motivo si quedó registrado.</div>${ausHTML}</div>
     <div class="section"><h2>Temas dictados en el grupo</h2><div class="sub">${g?`Contenidos cubiertos con ${esc(g.nombre)}.`:'Sin grupo asignado.'}</div>${temasHTML}</div>

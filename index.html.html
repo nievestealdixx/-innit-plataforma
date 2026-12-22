@@ -276,6 +276,18 @@
   .g-tabs button[aria-selected="true"]{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink)}
   @media (prefers-reduced-motion:reduce){ .btn:hover,.btn:active,.g-tabs button:hover{transform:none} }
 </style>
+<!-- Pixel de Meta -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('set','autoConfig',false,'1008764675263769');
+fbq('init','1008764675263769');
+fbq('track','PageView');
+</script>
+<!-- Fin pixel de Meta -->
 </head>
 <body>
 
@@ -526,7 +538,7 @@
       <a href="https://www.linkedin.com/company/innit-english-center" target="_blank" rel="noopener">LinkedIn</a>
       <a href="/plataforma/">Ingresar a la plataforma</a>
     </nav>
-    <span class="foot-copy">© 2026 Innit English Center</span>
+    <span class="foot-copy">© 2026 Innit English Center<br>Esta página usa cookies y el pixel de Meta para medir las visitas y mostrar publicidad de Innit en Facebook e Instagram. Lo que escribís en el formulario no se comparte con Meta.</span>
   </div>
 </footer>
 
@@ -647,6 +659,7 @@
     btn.disabled=false; btn.textContent='Enviar';
     if(error){ msg.className='form-msg err'; msg.textContent='No pudimos enviar el mensaje. Escribinos a innit.english@gmail.com.'; return; }
     form.reset(); msg.className='form-msg'; msg.textContent=''; openModal();
+    if(window.fbq) fbq('track','Lead');
   });
 </script>
 <script>
@@ -811,7 +824,7 @@
   function abrir(){pop.classList.add('abierto');flot.style.display='none';}
   function cerrar(){pop.classList.remove('abierto');flot.style.display='block';}
   pop.querySelector('.vp-cerrar').onclick=cerrar;
-  pop.querySelector('.vp-btn').addEventListener('click',cerrar);
+  pop.querySelector('.vp-btn').addEventListener('click',function(){cerrar();if(window.fbq)fbq('trackCustom','ClicVerano');});
   pop.addEventListener('click',function(e){if(e.target===pop)cerrar();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')cerrar();});
   flot.onclick=abrir;

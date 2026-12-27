@@ -1,10 +1,12 @@
 name: Mantener activa la base de datos
 
-# Todos los días le hace una consulta chiquita a cada base de Supabase
+# Dos veces por día usa cada base de Supabase un poquito
 # para que ningún proyecto se pause por falta de actividad.
+# Innit Daily: necesita la función ip_ping (archivo keepalive.sql).
 on:
   schedule:
     - cron: "0 12 * * *"   # todos los días a las 9:00 de Argentina
+    - cron: "0 0 * * *"    # y otra vez a las 21:00, por si GitHub se atrasa
   workflow_dispatch:        # permite correrlo a mano desde la pestaña Actions
 
 jobs:
@@ -19,10 +21,12 @@ jobs:
           echo ""
           echo "Listo: la base de asistencia respondió."
 
-      - name: Consultar la base de Innit Daily (innit-practice)
+      - name: Mantener activa la base de Innit Daily (innit-practice)
         if: always()   # corre aunque el paso anterior falle
         run: |
-          curl -fsS "https://huctiqpdfmgbwkummchb.supabase.co/rest/v1/ip_items?select=id&limit=1" \
-            -H "apikey: sb_publishable_vA2mvF6MuQUWBi5izMeCdw_lQghZr4g"
+          curl -fsS -X POST "https://huctiqpdfmgbwkummchb.supabase.co/rest/v1/rpc/ip_ping" \
+            -H "apikey: sb_publishable_vA2mvF6MuQUWBi5izMeCdw_lQghZr4g" \
+            -H "Content-Type: application/json" \
+            -d '{}'
           echo ""
-          echo "Listo: la base de Innit Daily respondió."
+          echo "Listo: la base de Innit Daily registró el uso de hoy."

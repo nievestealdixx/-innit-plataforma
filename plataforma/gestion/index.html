@@ -73,7 +73,7 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 const EST={consulta:'Consulta',nueva:'Nueva',esperando:'Esperando pago',confirmada:'Confirmada',espera:'Lista de espera',descartada:'No siguió',baja:'Baja'};
 const NIVELES=["A1","A2","B1 Intermediate Low","B1 Intermediate Medium","B1 Intermediate High","B2 Upper-intermediate Low","B2 Upper-intermediate Medium","B2 Upper-intermediate High","C1 Advanced"];
 const DIAS=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
-const TURNOS=["Mañana","Mediodía","Tarde","Noche"], CANALES=["Instagram","WhatsApp","Web","Form","Recomendación","CEDI","Empresa","LinkedIn","Otro"], ABIERTAS=["consulta","nueva","espera","esperando"];
+const TURNOS=["Mañana","Mediodía","Siesta","Tarde","Noche"], CANALES=["Instagram","WhatsApp","Web","Form","Recomendación","CEDI","Empresa","LinkedIn","Otro"], ABIERTAS=["consulta","nueva","espera","esperando"];
 const MOTIVOS=["Horario","Precio","Eligió otro lugar","No es el momento","No hay grupo de su nivel","No respondió","Otro"];
 const MEDIOS=["Transferencia","Mercado Pago","Efectivo","Otro"];
 const TXT={
@@ -164,13 +164,16 @@ function pintar(){
   ({ins:vIns,con:vCon,cur:vCur,pag:vPag,res:vRes})[tab]($('#v'));
 }
 
+const nivCuando=i=>i.nivelacion_fecha?new Date(i.nivelacion_fecha+'T12:00:00').toLocaleDateString('es-AR',{weekday:'short',day:'numeric',month:'short'})+(i.nivelacion_hora?' a las '+i.nivelacion_hora:''):'';
+const tel=t=>String(t||'').replace(/\D/g,'').slice(-8);
+const misma=(a,b)=>(a.email&&a.email===b.email)||(tel(a.telefono).length===8&&tel(a.telefono)===tel(b.telefono));
 /* ---------- PARA HOY ---------- */
 function pendientes(){
   const h=hoy(), out=[];
   D.ins.forEach(i=>{
     const ab=ABIERTAS.includes(i.estado); if(!ab&&i.estado!=='descartada') return;
     let t='', o=0;
-    if(ab&&i.nivelacion_fecha&&i.nivelacion_fecha<=h&&!i.nivel){ t=i.nivelacion_fecha===h?'Tiene la nivelación hoy':'Falta cargar el resultado de la nivelación'; o=0; }
+    if(ab&&i.nivelacion_fecha&&i.nivelacion_fecha<=h&&!i.nivel){ t=i.nivelacion_fecha===h?'Tiene la nivelación hoy'+(i.nivelacion_hora?' a las '+i.nivelacion_hora:''):'Falta cargar el resultado de la nivelación'; o=0; }
     else if(i.proximo_contacto){ if(i.proximo_contacto<=h){ t=i.proximo_contacto===h?'Quedaron en escribirle hoy':'Había que escribirle el '+fecha(i.proximo_contacto); o=1; } }
     else if(i.estado==='consulta'&&!i.ultimo_contacto){ const n=dias(i.creado_en); t='Sin contestar'+(n>0?' hace '+n+(n===1?' día':' días'):''); o=2; }
     else if(i.estado==='consulta'&&dias(i.ultimo_contacto)>=7){ t='Sin novedades hace '+dias(i.ultimo_contacto)+' días'; o=3; }
@@ -185,17 +188,22 @@ function paraHoy(){
   return `<div class="card" style="border-left:4px solid var(--yellow)"><div class="grp" style="margin:14px 18px 4px">Para hoy <span>${l.length}</span></div>${l.slice(0,5).map(f).join('')}${l.length>5?`<details style="margin:0 18px 12px"><summary>Ver ${l.length-5} más</summary><div style="margin:0 -18px">${l.slice(5).map(f).join('')}</div></details>`:''}</div>`;
 }
 
+function proximasNiv(){
+  const l=D.ins.filter(i=>ABIERTAS.includes(i.estado)&&i.nivelacion_fecha>hoy()).sort((a,b)=>(a.nivelacion_fecha+(a.nivelacion_hora||'99')).localeCompare(b.nivelacion_fecha+(b.nivelacion_hora||'99')));
+  return l.length?`<details class="card" style="margin:0 0 12px" open><summary style="padding:14px 18px 8px">Próximas nivelaciones (${l.length})</summary>${l.map(i=>`<button class="row hoy" data-ir="${i.id}"><span class="n"><b>${esc(nivCuando(i))}</b><small>${esc(i.nombre)} · ${i.nivelacion_con?'con '+esc(i.nivelacion_con):'sin profesora asignada'}</small></span><span class="sub">Abrir</span></button>`).join('')}</details>`:'';
+}
+
 /* ---------- INSCRIPCIONES ---------- */
 function fila(i){
   const g=D.G[i.grupo_id], op=abierto===i.id;
-  return `<div class="card"><button class="row" data-i="${i.id}" aria-expanded="${op}"><span class="n"><b>${esc(i.nombre)}</b><small>${esc((g?[g.nombre]:[i.curso_pedido||'Sin curso elegido',i.turno,banda(i.nivel)]).filter(Boolean).join(' · '))} · ${fecha(i.creado_en)}${i.estado==='descartada'&&i.motivo_no?' · '+esc(i.motivo_no):''}</small></span><span class="tag t-${i.estado}">${EST[i.estado]}</span></button>${op?detalle(i):''}</div>`;
+  return `<div class="card"><button class="row" data-i="${i.id}" aria-expanded="${op}"><span class="n"><b>${esc(i.nombre)}</b><small>${esc((g?[g.nombre]:[i.curso_pedido||'Sin curso elegido',i.turno,banda(i.nivel)]).filter(Boolean).join(' · '))} · ${fecha(i.creado_en)}${ABIERTAS.includes(i.estado)&&i.nivelacion_fecha&&!i.nivel?' · nivelación '+esc(nivCuando(i)):''}${i.estado==='descartada'&&i.motivo_no?' · '+esc(i.motivo_no):''}</small></span><span class="tag t-${i.estado}">${EST[i.estado]}</span></button>${op?detalle(i):''}</div>`;
 }
 function detalle(i){
-  const editable=!['confirmada','baja'].includes(i.estado), al=alumnoDe(i.email), rep=i.email&&D.ins.some(x=>x.id!==i.id&&x.email===i.email&&x.estado!=='descartada');
+  const editable=!['confirmada','baja'].includes(i.estado), al=alumnoDe(i.email), rep=D.ins.find(x=>x.id!==i.id&&misma(x,i)&&x.estado!=='descartada');
   const mov=D.mov.filter(m=>m.inscripcion_id===i.id);
   const b0=!i.grupo_id&&D.bor.find(b=>b.id===i.borrador_id); let av='';
   if(editable&&al) av+=`<div class="avi info">Este mail ya está en la plataforma: <b>${esc(al.nombre)}</b>, ${al.activo?'cursa en '+esc((D.G[al.grupo_id]||{}).nombre||'ningún grupo'):'figura como baja'}. No se va a crear una ficha repetida.</div>`;
-  if(editable&&rep) av+='<div class="avi">Hay otra inscripción con este mismo mail. Fijate que no esté repetida.</div>';
+  if(editable&&rep) av+=`<div class="avi">Hay otro registro con ${rep.email&&rep.email===i.email?'este mismo mail':'este mismo teléfono'}: <b>${esc(rep.nombre)}</b> (${esc(rep.email||'sin mail')}, ${EST[rep.estado].toLowerCase()}). Fijate que no esté repetido.</div>`;
   if(i.sin_mover&&i.estado==='confirmada') av+='<div class="avi info">Ocupa un lugar en este curso, pero sigue en su grupo de siempre. Por eso no aparece en la asistencia de este curso.</div>';
   const campos=editable?`<div class="g2">
       <label>Nombre<input data-f="nombre" value="${esc(i.nombre)}"></label>
@@ -212,12 +220,13 @@ function detalle(i){
       ${i.estado==='descartada'?`<label>Por qué no siguió<select data-f="motivo_no"><option value="">Sin dato</option>${MOTIVOS.map(m=>`<option ${m===i.motivo_no?'selected':''}>${m}</option>`).join('')}</select></label>`:''}
       <label class="full">Notas para nosotras<input data-f="notas" value="${esc(i.notas)}"></label></div>
       <details ${i.nivelacion_fecha||i.nivelacion_nota?'open':''}><summary>Nivelación</summary><div class="g2" style="margin-top:6px">
-        <label>Fecha<input data-f="nivelacion_fecha" type="date" value="${i.nivelacion_fecha||''}"></label>
-        <label>Con quién<select data-f="nivelacion_con"><option value="">Sin asignar</option>${[...new Set([...D.profes,i.nivelacion_con].filter(Boolean))].map(p=>`<option ${p===i.nivelacion_con?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
+        <label>Día<input data-f="nivelacion_fecha" type="date" value="${i.nivelacion_fecha||''}"></label>
+        <label>Hora<input data-f="nivelacion_hora" type="time" value="${esc(i.nivelacion_hora)}"></label>
+        <label class="full">Con quién<select data-f="nivelacion_con"><option value="">Sin asignar</option>${[...new Set([...D.profes,i.nivelacion_con].filter(Boolean))].map(p=>`<option ${p===i.nivelacion_con?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
         <label class="full">Cómo le fue<textarea data-f="nivelacion_nota">${esc(i.nivelacion_nota)}</textarea></label></div>
         <p class="sub" style="margin:6px 0 0">El resultado va arriba, en Nivel.</p></details>
       ${b0?`<div class="avi info">Está en un grupo en armado: <b>${esc(b0.nombre)}</b>.</div>`:''}`
-    :`<dl class="g2"><div><dt>Mail</dt><dd>${esc(i.email||'—')}</dd></div><div><dt>Teléfono</dt><dd>${esc(i.telefono||'—')}</dd></div><div><dt>Grupo</dt><dd>${esc((D.G[i.grupo_id]||{}).nombre||'—')}</dd></div><div><dt>Pagó</dt><dd>${plata(i.monto)}</dd></div><div><dt>Notas</dt><dd>${esc(i.notas||'—')}</dd></div>${i.nivelacion_fecha||i.nivelacion_nota?`<div><dt>Nivelación</dt><dd>${esc([i.nivelacion_fecha&&fecha(i.nivelacion_fecha),i.nivelacion_con,i.nivel,i.nivelacion_nota].filter(Boolean).join(' · '))}</dd></div>`:''}</dl>`;
+    :`<dl class="g2"><div><dt>Mail</dt><dd>${esc(i.email||'—')}</dd></div><div><dt>Teléfono</dt><dd>${esc(i.telefono||'—')}</dd></div><div><dt>Grupo</dt><dd>${esc((D.G[i.grupo_id]||{}).nombre||'—')}</dd></div><div><dt>Pagó</dt><dd>${plata(i.monto)}</dd></div><div><dt>Notas</dt><dd>${esc(i.notas||'—')}</dd></div>${i.nivelacion_fecha||i.nivelacion_nota?`<div><dt>Nivelación</dt><dd>${esc([nivCuando(i),i.nivelacion_con,i.nivel,i.nivelacion_nota].filter(Boolean).join(' · '))}</dd></div>`:''}</dl>`;
   const b=(a,t,c)=>`<button data-a="${a}" class="${c||'sec'}">${t}</button>`;
   const esc1=b('escribi','Ya le escribí');
   const borrar=b('borrar','Borrar','lnk');
@@ -238,7 +247,7 @@ function vIns(v){
   const de=e=>D.ins.filter(i=>e.includes(i.estado)&&pasa(i));
   const bl=(t,e)=>{const l=de(e);return l.length?`<div class="grp">${t} <span>${l.length}</span></div>${l.map(fila).join('')}`:'';};
   const cerr=de(['descartada','baja']);
-  v.innerHTML=`<div class="head"><h1>Inscripciones</h1><button class="sec" id="mano">Agregar a mano</button></div>${paraHoy()}${filtros()}
+  v.innerHTML=`<div class="head"><h1>Inscripciones</h1><button class="sec" id="mano">Agregar a mano</button></div>${paraHoy()}${proximasNiv()}${filtros()}
     ${de(['nueva']).length?'':'<p class="empty">'+(Object.values(F).some(Boolean)?'No hay inscripciones nuevas con esos filtros.':'No hay inscripciones nuevas.')+'</p>'}
     ${bl('Nuevas',['nueva'])}${bl('Esperando pago',['esperando'])}${bl('Lista de espera',['espera'])}${bl('Confirmadas',['confirmada'])}
     ${cerr.length?`<details ${cerr.some(i=>i.id===abierto)?'open':''}><summary>No siguieron y bajas (${cerr.length})</summary>${cerr.map(fila).join('')}</details>`:''}
@@ -274,7 +283,7 @@ function vCon(v){
   $('#nc').onclick=()=>agregar('consulta');
   $('#csv').onclick=()=>{
     const cel=x=>{ let t=String(x??''); if(/^[=@\t\r]|^[+-](?![\d\s()-]+$)/.test(t)) t="'"+t; return '"'+t.replace(/"/g,'""')+'"'; };
-    const fs=[['Nombre','Mail','Teléfono','Estado','Curso','Turno','Nivel','Grupo','Cómo llegó','Fecha','Último contacto','Volver a escribirle','Por qué no siguió','Nivelación','Notas','Lo que escribió']].concat(D.ins.map(i=>[i.nombre,i.email,i.telefono,EST[i.estado],i.curso_pedido,i.turno,i.nivel,(D.G[i.grupo_id]||{}).nombre,i.canal,new Date(i.creado_en).toLocaleDateString('es-AR'),i.ultimo_contacto,i.proximo_contacto,i.motivo_no,[i.nivelacion_fecha,i.nivelacion_con,i.nivelacion_nota].filter(Boolean).join(' · '),i.notas,(i.respuestas||[]).map(r=>r.p+': '+r.r).join(' | ')]));
+    const fs=[['Nombre','Mail','Teléfono','Estado','Curso','Turno','Nivel','Grupo','Cómo llegó','Fecha','Último contacto','Volver a escribirle','Por qué no siguió','Nivelación','Notas','Lo que escribió']].concat(D.ins.map(i=>[i.nombre,i.email,i.telefono,EST[i.estado],i.curso_pedido,i.turno,i.nivel,(D.G[i.grupo_id]||{}).nombre,i.canal,new Date(i.creado_en).toLocaleDateString('es-AR'),i.ultimo_contacto,i.proximo_contacto,i.motivo_no,[i.nivelacion_fecha,i.nivelacion_hora,i.nivelacion_con,i.nivelacion_nota].filter(Boolean).join(' · '),i.notas,(i.respuestas||[]).map(r=>r.p+': '+r.r).join(' | ')]));
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+fs.map(f=>f.map(cel).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'})); a.download='innit_personas_'+hoy()+'.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
   };
   atarPersonas(v);

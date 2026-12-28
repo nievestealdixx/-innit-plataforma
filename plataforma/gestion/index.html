@@ -74,7 +74,8 @@ const EST={consulta:'Consulta',nueva:'Nueva',esperando:'Esperando pago',confirma
 const NIVELES=["A1","A2","B1 Intermediate Low","B1 Intermediate Medium","B1 Intermediate High","B2 Upper-intermediate Low","B2 Upper-intermediate Medium","B2 Upper-intermediate High","C1 Advanced"];
 const DIAS=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
 const TURNOS=["Mañana","Mediodía","Siesta","Tarde","Noche"], CANALES=["Instagram","WhatsApp","Web","Form","Recomendación","CEDI","Empresa","LinkedIn","Otro"], ABIERTAS=["consulta","nueva","espera","esperando"];
-const MOTIVOS=["Horario","Precio","Eligió otro lugar","No es el momento","No hay grupo de su nivel","No respondió","Otro"];
+const MOTIVOS=["Horario","Precio","Eligió otro lugar","No es el momento","No hay grupo de su nivel","No respondió","Otro"], APARTE=["Repetida (usa otro mail)","Prueba"];
+const aparte=i=>i.estado==="descartada"&&APARTE.includes(i.motivo_no), nomEst=i=>aparte(i)?i.motivo_no.split(" ")[0]:EST[i.estado];
 const MEDIOS=["Transferencia","Mercado Pago","Efectivo","Otro"];
 const TXT={
   datos_pago:'',
@@ -196,7 +197,7 @@ function proximasNiv(){
 /* ---------- INSCRIPCIONES ---------- */
 function fila(i){
   const g=D.G[i.grupo_id], op=abierto===i.id;
-  return `<div class="card"><button class="row" data-i="${i.id}" aria-expanded="${op}"><span class="n"><b>${esc(i.nombre)}</b><small>${esc((g?[g.nombre]:[i.curso_pedido||'Sin curso elegido',i.turno,banda(i.nivel)]).filter(Boolean).join(' · '))} · ${fecha(i.creado_en)}${ABIERTAS.includes(i.estado)&&i.nivelacion_fecha&&!i.nivel?' · nivelación '+esc(nivCuando(i)):''}${i.estado==='descartada'&&i.motivo_no?' · '+esc(i.motivo_no):''}</small></span><span class="tag t-${i.estado}">${EST[i.estado]}</span></button>${op?detalle(i):''}</div>`;
+  return `<div class="card"><button class="row" data-i="${i.id}" aria-expanded="${op}"><span class="n"><b>${esc(i.nombre)}</b><small>${esc((g?[g.nombre]:[i.curso_pedido||'Sin curso elegido',i.turno,banda(i.nivel)]).filter(Boolean).join(' · '))} · ${fecha(i.creado_en)}${ABIERTAS.includes(i.estado)&&i.nivelacion_fecha&&!i.nivel?' · nivelación '+esc(nivCuando(i)):''}${i.estado==='descartada'&&i.motivo_no&&!aparte(i)?' · '+esc(i.motivo_no):''}</small></span><span class="tag t-${i.estado}">${nomEst(i)}</span></button>${op?detalle(i):''}</div>`;
 }
 function detalle(i){
   const editable=!['confirmada','baja'].includes(i.estado), al=alumnoDe(i.email), rep=D.ins.find(x=>x.id!==i.id&&misma(x,i)&&x.estado!=='descartada');
@@ -217,7 +218,7 @@ function detalle(i){
       ${i.estado==='consulta'?'':`<label>Descuento (%)<input data-f="descuento" type="number" min="0" max="100" step="any" value="${+i.descuento||0}"></label>
       <label>Monto a pagar<input data-f="monto" type="number" min="0" step="any" value="${i.monto??''}"></label>`}
       <label>Volver a escribirle el<input data-f="proximo_contacto" type="date" value="${i.proximo_contacto||''}"></label>
-      ${i.estado==='descartada'?`<label>Por qué no siguió<select data-f="motivo_no"><option value="">Sin dato</option>${MOTIVOS.map(m=>`<option ${m===i.motivo_no?'selected':''}>${m}</option>`).join('')}</select></label>`:''}
+      ${i.estado==='descartada'?`<label>Por qué no siguió<select data-f="motivo_no"><option value="">Sin dato</option>${[...MOTIVOS,...APARTE].map(m=>`<option ${m===i.motivo_no?'selected':''}>${m}</option>`).join('')}</select></label>`:''}
       <label class="full">Notas para nosotras<input data-f="notas" value="${esc(i.notas)}"></label></div>
       <details ${i.nivelacion_fecha||i.nivelacion_nota?'open':''}><summary>Nivelación</summary><div class="g2" style="margin-top:6px">
         <label>Día<input data-f="nivelacion_fecha" type="date" value="${i.nivelacion_fecha||''}"></label>
@@ -246,7 +247,7 @@ function detalle(i){
 function vIns(v){
   const de=e=>D.ins.filter(i=>e.includes(i.estado)&&pasa(i));
   const bl=(t,e)=>{const l=de(e);return l.length?`<div class="grp">${t} <span>${l.length}</span></div>${l.map(fila).join('')}`:'';};
-  const cerr=de(['descartada','baja']);
+  const cerr=de(['descartada','baja']).filter(i=>!aparte(i));
   v.innerHTML=`<div class="head"><h1>Inscripciones</h1><button class="sec" id="mano">Agregar a mano</button></div>${paraHoy()}${proximasNiv()}${filtros()}
     ${de(['nueva']).length?'':'<p class="empty">'+(Object.values(F).some(Boolean)?'No hay inscripciones nuevas con esos filtros.':'No hay inscripciones nuevas.')+'</p>'}
     ${bl('Nuevas',['nueva'])}${bl('Esperando pago',['esperando'])}${bl('Lista de espera',['espera'])}${bl('Confirmadas',['confirmada'])}
@@ -274,16 +275,17 @@ async function agregar(estado){
 
 /* ---------- CONSULTAS ---------- */
 function vCon(v){
-  const l=D.ins.filter(i=>i.estado==='consulta'&&pasa(i)), no0=D.ins.filter(i=>i.estado==='descartada'&&pasa(i)), no=no0.filter(i=>!F.motivo||i.motivo_no===F.motivo);
+  const l=D.ins.filter(i=>i.estado==='consulta'&&pasa(i)), no0=D.ins.filter(i=>i.estado==='descartada'&&!aparte(i)&&pasa(i)), ap=D.ins.filter(i=>aparte(i)&&pasa(i)), no=no0.filter(i=>!F.motivo||i.motivo_no===F.motivo);
   v.innerHTML=`<div class="head"><h1>Consultas</h1><button class="pri" id="nc">Registrar consulta</button></div>
     <p class="sub">Quienes preguntaron pero todavía no se inscribieron. Las de la web entran solas. Si después completan el Form, pasan a Inscripciones.</p>${filtros()}
     ${l.length?l.map(fila).join(''):'<p class="empty">No hay consultas para mostrar.</p>'}
     ${no0.length?`<details ${F.motivo||no.some(i=>i.id===abierto)?'open':''}><summary>No siguieron (${no0.length})</summary><select data-fi="motivo" aria-label="Por qué no siguieron" style="max-width:260px;margin:6px 0 10px"><option value="">Todos los motivos</option>${MOTIVOS.map(m=>`<option ${m===F.motivo?'selected':''}>${m}</option>`).join('')}</select>${no.map(fila).join('')}</details>`:''}
+    ${ap.length?`<details ${ap.some(i=>i.id===abierto)?'open':''}><summary>Pruebas y repetidas (${ap.length})</summary><p class="sub" style="margin:4px 0 8px">No suman en el Resumen.</p>${ap.map(fila).join('')}</details>`:''}
     <div class="acts" style="margin-top:24px"><button class="sec" id="csv">Descargar toda la base</button><span class="sub">Consultas e inscripciones, para abrir en Excel.</span></div>`;
   $('#nc').onclick=()=>agregar('consulta');
   $('#csv').onclick=()=>{
     const cel=x=>{ let t=String(x??''); if(/^[=@\t\r]|^[+-](?![\d\s()-]+$)/.test(t)) t="'"+t; return '"'+t.replace(/"/g,'""')+'"'; };
-    const fs=[['Nombre','Mail','Teléfono','Estado','Curso','Turno','Nivel','Grupo','Cómo llegó','Fecha','Último contacto','Volver a escribirle','Por qué no siguió','Nivelación','Notas','Lo que escribió']].concat(D.ins.map(i=>[i.nombre,i.email,i.telefono,EST[i.estado],i.curso_pedido,i.turno,i.nivel,(D.G[i.grupo_id]||{}).nombre,i.canal,new Date(i.creado_en).toLocaleDateString('es-AR'),i.ultimo_contacto,i.proximo_contacto,i.motivo_no,[i.nivelacion_fecha,i.nivelacion_hora,i.nivelacion_con,i.nivelacion_nota].filter(Boolean).join(' · '),i.notas,(i.respuestas||[]).map(r=>r.p+': '+r.r).join(' | ')]));
+    const fs=[['Nombre','Mail','Teléfono','Estado','Curso','Turno','Nivel','Grupo','Cómo llegó','Fecha','Último contacto','Volver a escribirle','Por qué no siguió','Nivelación','Notas','Lo que escribió']].concat(D.ins.map(i=>[i.nombre,i.email,i.telefono,nomEst(i),i.curso_pedido,i.turno,i.nivel,(D.G[i.grupo_id]||{}).nombre,i.canal,new Date(i.creado_en).toLocaleDateString('es-AR'),i.ultimo_contacto,i.proximo_contacto,i.motivo_no,[i.nivelacion_fecha,i.nivelacion_hora,i.nivelacion_con,i.nivelacion_nota].filter(Boolean).join(' · '),i.notas,(i.respuestas||[]).map(r=>r.p+': '+r.r).join(' | ')]));
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+fs.map(f=>f.map(cel).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'})); a.download='innit_personas_'+hoy()+'.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
   };
   atarPersonas(v);
@@ -327,7 +329,7 @@ function atarPersonas(v){
       if(a==='borrar'){ if(!await preguntar('¿Borrar a '+i.nombre+'?','Se elimina de la base y no se puede deshacer.',[['ok','Borrar','pri']])) return; const {error}=await db.from('gestion_inscripciones').delete().eq('id',i.id); if(error) return chocó(error); abierto=null; toast('Borrado'); return refrescar(); }
       if(a==='escribi') return await escribi();
       if(a==='descartada'){
-        const r=await preguntar('¿'+i.nombre+' no sigue?','Queda en la base, por si vuelve.',[['ok','Guardar','pri']],`<div class="g2"><label class="full">Por qué<select name="m"><option value="">Sin dato</option>${MOTIVOS.map(m=>`<option>${m}</option>`).join('')}</select></label><label class="full">Volver a escribirle el (opcional)<input name="f" type="date" min="${hoy()}"></label></div>`);
+        const r=await preguntar('¿'+i.nombre+' no sigue?','Queda en la base, por si vuelve.',[['ok','Guardar','pri']],`<div class="g2"><label class="full">Por qué<select name="m"><option value="">Sin dato</option>${[...MOTIVOS,...APARTE].map(m=>`<option>${m}</option>`).join('')}</select></label><label class="full">Volver a escribirle el (opcional)<input name="f" type="date" min="${hoy()}"></label></div>`);
         if(r) await guardar(i.id,{estado:a,motivo_no:r.datos.m||null,proximo_contacto:r.datos.f||null},'Pasó a: '+EST[a]); return;
       }
       if(a==='pago') return await pagar(i);
@@ -547,7 +549,7 @@ async function formCuotas(p){
 let P={per:'90',curso:''};
 function vRes(v){
   const PER=[['30','Últimos 30 días'],['90','Últimos 3 meses'],['365','Último año'],['','Desde el principio']];
-  const l=D.ins.filter(i=>(!P.per||dias(new Date(i.creado_en).toLocaleDateString('en-CA'))<=+P.per)&&(!P.curso||norm(i.curso_pedido)===P.curso));
+  const l=D.ins.filter(i=>!aparte(i)&&(!P.per||dias(new Date(i.creado_en).toLocaleDateString('en-CA'))<=+P.per)&&(!P.curso||norm(i.curso_pedido)===P.curso));
   const pg={}; D.pag.filter(p=>!p.anulado&&p.inscripcion_id).forEach(p=>pg[p.inscripcion_id]=(pg[p.inscripcion_id]||0)+Number(p.monto));
   const insc=i=>!!i.origen_id||['nueva','espera','esperando','confirmada','baja'].includes(i.estado), pago=i=>i.id in pg, pc=(a,b)=>b?Math.round(a*100/b)+'%':'—';
   const tabla=(t,k)=>{ const m={}; l.forEach(i=>{const x=k(i)||'Sin dato';(m[x]=m[x]||[]).push(i);});

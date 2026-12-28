@@ -121,6 +121,15 @@ async function todo(t,cols,orden){
     all.push(...data); if(data.length<1000) return all;
   }
 }
+// Quien ya cursa (Avenga, particulares o grupos) no hace nivelación: se usa siempre el nivel de su ficha
+function marcar(i){
+  if(!ABIERTAS.includes(i.estado)) return;
+  if(i.cursa){ i.nivel=i.nivel0; } else i.nivel0=i.nivel;
+  const a=alumnoDe(i.email); i.cursa=a&&a.activo?a:null;
+  if(i.cursa&&a.nivel_sel) i.nivel=a.nivel_sel;
+}
+const tocaya=i=>i.cursa||!ABIERTAS.includes(i.estado)?null:D.alu.find(a=>a.activo&&norm(a.nombre)&&norm(a.nombre)===norm(i.nombre));
+const dondeCursa=a=>{ const g=D.G[a.grupo_id]; return !g||norm(g.nombre)===norm(a.nombre)?'Ya cursa en Innit':'Ya cursa en '+g.nombre; };
 async function cargar(){
   const [pla,cuo,rec,bor,ins,cur,pag,mov,cfg,gru,alu,emp,sta]=await Promise.all([
     todo('gestion_planes','*',['alumno_id']), todo('gestion_cuotas','*',['vence','id']), todo('gestion_recordatorios','*',['creado_en','id']),
@@ -128,11 +137,12 @@ async function cargar(){
     todo('gestion_pagos','*',['fecha desc','id']),
     db.from('gestion_movimientos').select('*').order('id',{ascending:false}).limit(300).then(r=>{if(r.error)throw r.error;return r.data;}),
     todo('gestion_config','*',['clave']), todo('grupos','id, nombre, profesora, dias, horario, empresa_id, fecha_inicio, fecha_cierre',['nombre','id']),
-    todo('alumnos','id, nombre, email, email_acceso, grupo_id, activo',['nombre','id']), todo('empresas','id, nombre',['nombre','id']),
+    todo('alumnos','id, nombre, email, email_acceso, grupo_id, activo, nivel_sel',['nombre','id']), todo('empresas','id, nombre',['nombre','id']),
     todo('staff','id, nombre, rol',['id'])]);
   const G=Object.fromEntries(gru.map(g=>[g.id,g])), A=Object.fromEntries(alu.map(a=>[a.id,a]));
   D={pla,cuo,rec,bor:bor.filter(b=>!b.grupo_id),ins,pag,mov,gru,alu,emp,G,A,cfg:Object.fromEntries(cfg.map(c=>[c.clave,c.valor])),profes:sta.filter(s=>s.rol==='profesora').map(s=>s.nombre).filter(Boolean),
     cur:cur.filter(c=>G[c.grupo_id]).map(c=>({...c,g:G[c.grupo_id]})).sort((a,b)=>a.g.nombre.localeCompare(b.g.nombre))};
+  D.ins.forEach(marcar);
 }
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const banda=n=>(n||'').slice(0,2);
@@ -263,7 +273,7 @@ function detalle(i){
     ${mov.length?`<details><summary>Historial</summary><dl>${mov.map(m=>`<dt>${fecha(m.creado_en)} · ${esc(m.quien)}</dt><dd>${esc(m.detalle)}</dd>`).join('')}</dl></details>`:''}</div>`;
 }
 /* ---------- TABLA POR ETAPAS ---------- */
-const ETAPAS=[['form','Falta que completen el Form'],['agendar','Falta agendar la nivelación'],['nivelar','Nivelación agendada, falta el nivel'],['mail','Falta mandar los datos de pago'],['pago','Falta el pago'],['factura','Falta la factura'],['espera','Lista de espera'],['listo','Todo listo']];
+const ETAPAS=[['form','Falta que completen el Form'],['agendar','Falta agendar la nivelación'],['nivelar','Falta cargar el nivel'],['mail','Falta mandar los datos de pago'],['pago','Falta el pago'],['factura','Falta la factura'],['espera','Lista de espera'],['listo','Todo listo']];
 const NOMET=Object.fromEntries(ETAPAS);
 const enTabla=i=>i.estado==='consulta'?!!i.form_enviado_en:['nueva','espera','esperando','confirmada'].includes(i.estado);
 const pagoDe=i=>i.estado!=='confirmada'?undefined:D.pag.find(p=>p.inscripcion_id===i.id&&!p.anulado);
@@ -273,10 +283,12 @@ function etapa(i){
   if(i.estado==='confirmada'){ const p=pagoDe(i); return p&&!p.facturado?'factura':'listo'; }
   if(i.mail_pago_en) return 'pago';
   if(i.estado==='esperando'||i.nivel||i.nivelacion_no) return 'mail';
-  return i.nivelacion_fecha?'nivelar':'agendar';
+  return i.nivelacion_fecha||i.cursa?'nivelar':'agendar';
 }
 const dm=s=>{const d=new Date(s.length===10?s+'T12:00:00':s);return d.getDate()+'/'+(d.getMonth()+1)+(d.getFullYear()===new Date().getFullYear()?'':'/'+String(d.getFullYear()).slice(2));};
 const NO='<span class="no">–</span>';
+const LINK_NIV='https://calendar.app.google/Kh7XYNwvy9Dfed2A9';
+const mailTurno=i=>'https://mail.google.com/mail/?authuser=innit.english%40gmail.com&'+new URLSearchParams({view:'cm',fs:'1',to:i.email||'',su:'Tu nivelación en Innit',body:'¡Hola, '+primer(i.nombre).replace(/@.*/,'')+'!\n\nYa recibimos tu inscripción. Para sumarte a un grupo de tu nivel, nos falta hacer la nivelación: es una charla de 15 minutos por Meet.\n\nElegí el día y el horario que te queden cómodos acá:\n'+LINK_NIV+'\n\nSi ninguno te sirve, respondé este mail y lo coordinamos.\n\n¡Gracias!\nEquipo de Innit English Center'});
 function formCelda(i){
   if(i.estado==='consulta') return 'Enviado '+dm(i.form_enviado_en);
   if(!i.origen_id) return '<span class="no">A mano</span>';
@@ -289,22 +301,23 @@ function filaT(i){
   const inp=(f,t,l)=>`<input class="cel ${i[f]?'':'vac'}" type="${t}" data-cf="${f}" aria-label="${l} de ${esc(i.nombre)}" value="${esc(i[f])}">`;
   const sel=(f,l,o,x)=>`<select class="cel ${i[f]||x?'':'vac'}" data-cf="${f}" aria-label="${l} de ${esc(i.nombre)}">${o}</select>`;
   const op=(l,v,vacio)=>`<option value="">${vacio}</option>`+[...new Set([...l,v].filter(Boolean))].map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
-  const niv=i.nivelacion_no?'<span class="no">No necesita</span>':ed?`<div class="dh">${inp('nivelacion_fecha','date','Día de nivelación')}${inp('nivelacion_hora','time','Hora de nivelación')}</div>`:i.nivelacion_fecha?esc(nivCuando(i)):NO;
-  const con=ed?sel('nivelacion_con','Quién nivela a',op(D.profes,i.nivelacion_no?null:i.nivelacion_con,'Elegir')+`<option value="-" ${i.nivelacion_no?'selected':''}>No necesita</option>`,i.nivelacion_no):esc(i.nivelacion_con||'')||NO;
+  const niv=i.cursa&&ed?`<span class="no">No necesita</span><small>${esc(dondeCursa(i.cursa))}</small>${i.nivelacion_fecha>=hoy()?`<small style="color:var(--orange)">Reservó turno: ${esc(dm(i.nivelacion_fecha)+(i.nivelacion_hora?' a las '+i.nivelacion_hora:''))}</small>`:''}`:i.nivelacion_no?'<span class="no">No necesita</span>':ed?`<div class="dh">${inp('nivelacion_fecha','date','Día de nivelación')}${inp('nivelacion_hora','time','Hora de nivelación')}</div>${e==='agendar'?`<a class="mini" target="_blank" rel="noopener" data-pt href="${esc(mailTurno(i))}">No reservó. Pedirle que elija turno</a>`:''}`:i.nivelacion_fecha?esc(nivCuando(i)):NO;
+  const con=i.cursa&&ed?NO:ed?sel('nivelacion_con','Quién nivela a',op(D.profes,i.nivelacion_no?null:i.nivelacion_con,'Elegir')+`<option value="-" ${i.nivelacion_no?'selected':''}>No necesita</option>`,i.nivelacion_no):esc(i.nivelacion_con||'')||NO;
   const gru=!ed?(g?esc(g.nombre):NO):(D.cur.length?sel('grupo_id','Grupo',`<option value="">Elegir</option>`+D.cur.map(c=>{const o=ocupados(c.grupo_id);return `<option value="${c.grupo_id}" ${c.grupo_id===i.grupo_id?'selected':''}>${esc(c.g.nombre)} · ${o} de ${c.cupo}${o>=c.cupo?' (completo)':''}</option>`;}).join('')):e==='mail'&&!bo?'<button class="mini" data-gr>Definir en Grupos</button>':bo?'':NO)+(bo?`<small>En armado: ${esc(bo.nombre)}</small>`:'');
   const mail=ed?(i.mail_pago_en?`<input class="cel" type="date" data-cf="mail_pago_en" aria-label="Fecha del mail de pago de ${esc(i.nombre)}" value="${new Date(i.mail_pago_en).toLocaleDateString('en-CA')}">`:i.grupo_id?`<a class="mini" target="_blank" rel="noopener" data-mp href="${esc(gmail(i,'mail_pago'))}">Preparar mail</a>`:NO):i.mail_pago_en?dm(i.mail_pago_en):NO;
   const comp=i.comprobante?'<button class="mini" data-vc>Ver comprobante</button>':'<label class="mini">Subir comprobante<input type="file" data-sc hidden accept="image/*,application/pdf"></label>';
   const pag=p?`<span class="ok">Pagó ${dm(p.fecha)}</span><small>${plata(p.monto)}</small>${comp}`:i.estado==='confirmada'?'<span class="no">Anulado</span>':i.mail_pago_en||i.estado==='esperando'?`<button class="mini" data-rp>Registrar pago</button>${i.monto!=null?`<small>${plata(i.monto)}</small>`:''}${comp}`:NO;
   const fac=p?`<label class="check"><input type="checkbox" data-ff="${p.id}" ${p.facturado?'checked':''}>${p.facturado?'Hecha'+(p.facturado_en?' '+dm(p.facturado_en):''):'Pendiente'}</label>`:NO;
-  return `<tr data-r="${i.id}"><td class="nom"><button data-i="${i.id}" aria-expanded="${abierto===i.id}">${esc(i.nombre)}</button></td>
+  return `<tr data-r="${i.id}"><td class="nom"><button data-i="${i.id}" aria-expanded="${abierto===i.id}">${esc(i.nombre)}</button>${tocaya(i)?'<small>¿Ya cursa? Abrí para ver</small>':''}</td>
     ${td(esc(i.curso_pedido||'')||NO)}${td(ed?sel('turno','Turno',op(TURNOS,i.turno,'Elegir')):esc(i.turno||'')||NO)}${td(formCelda(i),e==='form')}
-    ${td(niv,e==='agendar')}${td(con,e==='nivelar'&&!i.nivelacion_con)}${td(ed?sel('nivel','Nivel',op(NIVELES,i.nivel,'Elegir')):esc(i.nivel||'')||NO,e==='nivelar')}
+    ${td(niv,e==='agendar')}${td(con,e==='nivelar'&&!i.nivelacion_con&&!i.cursa)}${td(i.cursa&&i.cursa.nivel_sel&&ed?`${esc(i.nivel)}<small>De su ficha</small>`:ed?sel('nivel','Nivel',op(NIVELES,i.nivel,'Elegir')):esc(i.nivel||'')||NO,e==='nivelar')}
     ${td(gru,e==='mail'&&!i.grupo_id)}${td(mail,e==='mail'&&!!i.grupo_id)}${td(pag,e==='pago')}${td(fac,e==='factura')}</tr>`;
 }
 function panel(i){
   const ed=i.estado!=='confirmada', al=alumnoDe(i.email), rep=D.ins.find(x=>x.id!==i.id&&misma(x,i)&&x.estado!=='descartada'), mov=D.mov.filter(m=>m.inscripcion_id===i.id);
   let av='';
-  if(ed&&al) av+=`<div class="avi info">Este mail ya está en la plataforma: <b>${esc(al.nombre)}</b>, ${al.activo?'cursa en '+esc((D.G[al.grupo_id]||{}).nombre||'ningún grupo'):'figura como baja'}. No se va a crear una ficha repetida.</div>`;
+  if(ed&&al) av+=`<div class="avi info">Este mail ya está en la plataforma: <b>${esc(al.nombre)}</b>, ${al.activo?'cursa en '+esc((D.G[al.grupo_id]||{}).nombre||'ningún grupo'):'figura como baja'+(al.nivel_sel?', con nivel '+esc(al.nivel_sel):'')}. No se va a crear una ficha repetida.${al.activo?(al.nivel_sel?' No necesita nivelación: usa el nivel de su ficha.':' Su ficha no tiene nivel: cargalo en la plataforma y aparece acá.'):''}</div>`;
+  const to=tocaya(i); if(to) av+=`<div class="avi">En la plataforma hay una ficha con este mismo nombre y otro mail: <b>${esc(to.email||'sin mail')}</b> (${esc('ya'+dondeCursa(to).slice(2))}). Si es la misma persona, poné ese mail en "Editar sus datos" y toma su nivel sola.</div>`;
   if(ed&&rep) av+=`<div class="avi">Hay otro registro con ${rep.email&&rep.email===i.email?'este mismo mail':'este mismo teléfono'}: <b>${esc(rep.nombre)}</b> (${esc(rep.email||'sin mail')}, ${EST[rep.estado].toLowerCase()}). Fijate que no esté repetido.</div>`;
   if(i.sin_mover&&!ed) av+='<div class="avi info">Ocupa un lugar en este curso, pero sigue en su grupo de siempre. Por eso no aparece en la asistencia de este curso.</div>';
   const c=(t,x)=>`<div><small>${t}</small>${x||'—'}</div>`, b=(a,t,k)=>`<button data-a="${a}" class="${k||'sec'}">${t}</button>`, no=b('descartada','No sigue','lnk'), le=b('escribi','Ya le escribí');
@@ -378,6 +391,7 @@ function atarTabla(v){
   });
   $$('[data-ff]',v).forEach(c=>c.onchange=async()=>{ c.disabled=true; await colaT; const {error}=await db.from('gestion_pagos').update({facturado:c.checked}).eq('id',c.dataset.ff); if(error) chocó(error); else toast(c.checked?'Factura marcada':'Factura pendiente'); await cargar().catch(chocó); repintar(); });
   $$('[data-mp]',v).forEach(a=>a.onclick=e=>mailPago(de(a),e));
+  $$('[data-pt]',v).forEach(a=>a.onclick=e=>{ const i=de(a); if(!i.email){ e.preventDefault(); return toast('Falta el mail'); } guardar(i.id,{ultimo_contacto:hoy(),proximo_contacto:mas(3)},'Revisá en Gmail que salga desde la cuenta de Innit'); });
   $$('[data-rp]',v).forEach(b=>b.onclick=async()=>{ await colaT; pagar(de(b)); });
   $$('[data-vc]',v).forEach(b=>b.onclick=()=>verComp(de(b)));
   $$('[data-sc]',v).forEach(e=>e.onchange=async()=>{ await colaT; subir(de(e),e); });
@@ -452,7 +466,7 @@ function atarPersonas(v){
     Object.assign(i,p);
     cola=cola.then(async()=>{ const {error}=await db.from('gestion_inscripciones').update(p).eq('id',i.id); if(error){chocó(error);return false;} toast('Guardado');
       const a=$('[data-mail]',d); if(a) a.href=gmail(i,a.dataset.mail);
-      const tr=$(`tr[data-r="${i.id}"]`); if(tr){ if(f==='form_enviado_en') repintar(); else { const t=document.createElement('tbody'); t.innerHTML=filaT(i); const n=t.firstElementChild; tr.replaceWith(n); atarTabla(n); $('[data-i]',n).onclick=()=>{abierto=null;repintar();}; } } return true; });
+      const tr=$(`tr[data-r="${i.id}"]`); if(tr){ if(f==='email'||f==='nombre') marcar(i); if(['form_enviado_en','email','nombre'].includes(f)) repintar(); else { const t=document.createElement('tbody'); t.innerHTML=filaT(i); const n=t.firstElementChild; tr.replaceWith(n); atarTabla(n); $('[data-i]',n).onclick=()=>{abierto=null;repintar();}; } } return true; });
   });
   $$('[data-mail]',d).forEach(a=>a.onclick=e=>{
     if(a.dataset.mail==='mail_pago') return void mailPago(i,e);
@@ -483,6 +497,7 @@ async function pagar(i){
   const r=await preguntar('Registrar pago','Al confirmar, '+primer(i.nombre)+' queda en '+D.G[i.grupo_id].nombre+' y se le habilita el acceso a la plataforma.',[['ok','Confirmar','pri']],
     `<div class="g2"><label>Monto<input name="monto" type="number" min="0" step="any" required value="${i.monto??''}"></label><label>Fecha<input name="fecha" type="date" required value="${hoy()}"></label><label class="full">Medio<select name="medio">${MEDIOS.map(m=>`<option>${m}</option>`).join('')}</select></label></div>`);
   if(!r) return;
+  if(i.cursa){ const x=await db.from('gestion_inscripciones').update({nivelacion_no:true,...(i.nivel?{nivel:i.nivel}:{})}).eq('id',i.id); if(x.error) return chocó(x.error); }
   const p={p_id:i.id,p_monto:+r.datos.monto,p_medio:r.datos.medio,p_fecha:r.datos.fecha,p_mover:null,p_exceder:false};
   for(;;){
     const {data,error}=await db.rpc('gestion_confirmar',p);

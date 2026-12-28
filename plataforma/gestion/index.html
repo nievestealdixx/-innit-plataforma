@@ -47,6 +47,9 @@
   .per button{padding:8px 12px;font-size:13px}
 .filt{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr 1fr;gap:8px;margin:0 0 16px} .filt>*{min-width:0;padding:9px 10px;font-size:14px}
   .prop{display:flex;gap:12px;align-items:center;padding:14px 18px;border-style:dashed;border-color:#CFC7B4;flex-wrap:wrap} .prop .n{flex:1;min-width:200px}
+  .hoy{padding:9px 18px;border-top:1px solid var(--line);border-radius:0}
+  nav{overflow-x:auto} nav button{white-space:nowrap;flex:none}
+  table{width:100%;border-collapse:collapse;font-size:14.5px} th{text-align:right;font-size:13px;color:var(--soft);font-weight:600;padding:8px 6px} td{text-align:right;padding:9px 6px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums} th:first-child,td:first-child{text-align:left}
   .empty{color:var(--soft);padding:8px 0}
   .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90vw} .toast.on{opacity:1}
   dialog{border:0;border-radius:16px;padding:22px;max-width:440px;width:calc(100% - 32px);color:var(--ink)} dialog::backdrop{background:rgba(27,26,23,.4)} dialog p{margin:8px 0 0;white-space:pre-line}
@@ -71,6 +74,7 @@ const EST={consulta:'Consulta',nueva:'Nueva',esperando:'Esperando pago',confirma
 const NIVELES=["A1","A2","B1 Intermediate Low","B1 Intermediate Medium","B1 Intermediate High","B2 Upper-intermediate Low","B2 Upper-intermediate Medium","B2 Upper-intermediate High","C1 Advanced"];
 const DIAS=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
 const TURNOS=["Mañana","Mediodía","Tarde","Noche"], CANALES=["Instagram","WhatsApp","Web","Form","Recomendación","CEDI","Empresa","LinkedIn","Otro"], ABIERTAS=["consulta","nueva","espera","esperando"];
+const MOTIVOS=["Horario","Precio","Eligió otro lugar","No es el momento","No hay grupo de su nivel","No respondió","Otro"];
 const MEDIOS=["Transferencia","Mercado Pago","Efectivo","Otro"];
 const TXT={
   datos_pago:'',
@@ -80,6 +84,9 @@ const TXT={
 let D={}, tab='ins', abierto=null, yo='', F={q:'',curso:'',turno:'',nivel:'',canal:''};
 const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const fecha=s=>{ if(!s) return '—'; const d=new Date(s.length===10?s+'T12:00:00':s); return d.toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric'}); };
+const mas=(n,s=hoy())=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const dias=s=>Math.round((new Date(hoy()+'T12:00:00')-new Date(String(s).slice(0,10)+'T12:00:00'))/864e5);
+const mesDe=s=>{const t=new Date(s+'T12:00:00').toLocaleDateString('es-AR',{month:'long',year:'numeric'});return t[0].toUpperCase()+t.slice(1);};
 const plata=n=>n==null||n===''?'—':'$ '+Number(n).toLocaleString('es-AR',{maximumFractionDigits:2});
 const primer=n=>(n||'').trim().split(/\s+/)[0]||'';
 let tt; function toast(t){ const e=$('#toast'); e.textContent=t; e.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>e.classList.remove('on'),2600); }
@@ -93,7 +100,8 @@ async function todo(t,cols,orden){
   }
 }
 async function cargar(){
-  const [bor,ins,cur,pag,mov,cfg,gru,alu,emp,sta]=await Promise.all([
+  const [pla,cuo,rec,bor,ins,cur,pag,mov,cfg,gru,alu,emp,sta]=await Promise.all([
+    todo('gestion_planes','*',['alumno_id']), todo('gestion_cuotas','*',['vence','id']), todo('gestion_recordatorios','*',['creado_en','id']),
     todo('gestion_borradores','*',['creado_en','id']), todo('gestion_inscripciones','*',['creado_en desc','id']), todo('gestion_cursos','*',['grupo_id']),
     todo('gestion_pagos','*',['fecha desc','id']),
     db.from('gestion_movimientos').select('*').order('id',{ascending:false}).limit(300).then(r=>{if(r.error)throw r.error;return r.data;}),
@@ -101,7 +109,7 @@ async function cargar(){
     todo('alumnos','id, nombre, email, email_acceso, grupo_id, activo',['nombre','id']), todo('empresas','id, nombre',['nombre','id']),
     todo('staff','id, nombre, rol',['id'])]);
   const G=Object.fromEntries(gru.map(g=>[g.id,g])), A=Object.fromEntries(alu.map(a=>[a.id,a]));
-  D={bor:bor.filter(b=>!b.grupo_id),ins,pag,mov,gru,alu,emp,G,A,cfg:Object.fromEntries(cfg.map(c=>[c.clave,c.valor])),profes:sta.filter(s=>s.rol==='profesora').map(s=>s.nombre).filter(Boolean),
+  D={pla,cuo,rec,bor:bor.filter(b=>!b.grupo_id),ins,pag,mov,gru,alu,emp,G,A,cfg:Object.fromEntries(cfg.map(c=>[c.clave,c.valor])),profes:sta.filter(s=>s.rol==='profesora').map(s=>s.nombre).filter(Boolean),
     cur:cur.filter(c=>G[c.grupo_id]).map(c=>({...c,g:G[c.grupo_id]})).sort((a,b)=>a.g.nombre.localeCompare(b.g.nombre))};
 }
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -134,7 +142,7 @@ async function guardar(id,patch,msg){
 function preguntar(titulo,texto,botones,campos){
   return new Promise(res=>{
     const d=document.createElement('dialog');
-    d.innerHTML=`<form method="dialog"><h2>${esc(titulo)}</h2>${texto?`<p>${esc(texto)}</p>`:''}${campos||''}<div class="acts">${botones.map(b=>`<button value="${b[0]}" class="${b[2]||'sec'}">${esc(b[1])}</button>`).join('')}<button type="button" class="lnk" data-x>Cancelar</button></div></form>`;
+    d.innerHTML=`<form method="dialog"><h2>${esc(titulo)}</h2>${texto?`<p>${esc(texto)}</p>`:''}${campos||''}<div class="acts">${botones.map(b=>`<button value="${b[0]}" class="${b[2]||'sec'}">${esc(b[1])}</button>`).join('')}<button type="button" class="lnk" data-x>${botones.length?'Cancelar':'Cerrar'}</button></div></form>`;
     document.body.append(d); d.showModal();
     $('[data-x]',d).onclick=()=>d.close('');
     d.oncancel=()=>{d.returnValue='';};
@@ -151,15 +159,36 @@ function gmail(i,cual){
 
 function pintar(){
   const n=D.ins.filter(i=>i.estado==='nueva').length;
-  app.innerHTML=`<nav>${[['ins','Inscripciones'+(n?` (${n})`:'')],['con','Consultas'],['cur','Grupos'],['pag','Pagos']].map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?'on':''}" ${tab===t[0]?'aria-current="page"':''}>${t[1]}</button>`).join('')}</nav><div id="v"></div>`;
+  app.innerHTML=`<nav>${[['ins','Inscripciones'+(n?` (${n})`:'')],['con','Consultas'],['cur','Grupos'],['pag','Pagos'],['res','Resumen']].map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?'on':''}" ${tab===t[0]?'aria-current="page"':''}>${t[1]}</button>`).join('')}</nav><div id="v"></div>`;
   $$('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;abierto=null;pintar();});
-  ({ins:vIns,con:vCon,cur:vCur,pag:vPag})[tab]($('#v'));
+  ({ins:vIns,con:vCon,cur:vCur,pag:vPag,res:vRes})[tab]($('#v'));
+}
+
+/* ---------- PARA HOY ---------- */
+function pendientes(){
+  const h=hoy(), out=[];
+  D.ins.forEach(i=>{
+    const ab=ABIERTAS.includes(i.estado); if(!ab&&i.estado!=='descartada') return;
+    let t='', o=0;
+    if(ab&&i.nivelacion_fecha&&i.nivelacion_fecha<=h&&!i.nivel){ t=i.nivelacion_fecha===h?'Tiene la nivelación hoy':'Falta cargar el resultado de la nivelación'; o=0; }
+    else if(i.proximo_contacto){ if(i.proximo_contacto<=h){ t=i.proximo_contacto===h?'Quedaron en escribirle hoy':'Había que escribirle el '+fecha(i.proximo_contacto); o=1; } }
+    else if(i.estado==='consulta'&&!i.ultimo_contacto){ const n=dias(i.creado_en); t='Sin contestar'+(n>0?' hace '+n+(n===1?' día':' días'):''); o=2; }
+    else if(i.estado==='consulta'&&dias(i.ultimo_contacto)>=7){ t='Sin novedades hace '+dias(i.ultimo_contacto)+' días'; o=3; }
+    else if(i.estado==='esperando'&&i.mail_pago_en&&dias(i.mail_pago_en)>=5){ t='Tiene los datos de pago hace '+dias(i.mail_pago_en)+' días'; o=3; }
+    if(t) out.push({i,t,o});
+  });
+  return out.sort((a,b)=>a.o-b.o||a.i.creado_en.localeCompare(b.i.creado_en));
+}
+function paraHoy(){
+  const l=pendientes(); if(!l.length) return '';
+  const f=x=>`<button class="row hoy" data-ir="${x.i.id}"><span class="n"><b>${esc(x.i.nombre)}</b><small>${esc(x.t)}</small></span><span class="sub">Abrir</span></button>`;
+  return `<div class="card" style="border-left:4px solid var(--yellow)"><div class="grp" style="margin:14px 18px 4px">Para hoy <span>${l.length}</span></div>${l.slice(0,5).map(f).join('')}${l.length>5?`<details style="margin:0 18px 12px"><summary>Ver ${l.length-5} más</summary><div style="margin:0 -18px">${l.slice(5).map(f).join('')}</div></details>`:''}</div>`;
 }
 
 /* ---------- INSCRIPCIONES ---------- */
 function fila(i){
   const g=D.G[i.grupo_id], op=abierto===i.id;
-  return `<div class="card"><button class="row" data-i="${i.id}" aria-expanded="${op}"><span class="n"><b>${esc(i.nombre)}</b><small>${esc((g?[g.nombre]:[i.curso_pedido||'Sin curso elegido',i.turno,banda(i.nivel)]).filter(Boolean).join(' · '))} · ${fecha(i.creado_en)}</small></span><span class="tag t-${i.estado}">${EST[i.estado]}</span></button>${op?detalle(i):''}</div>`;
+  return `<div class="card"><button class="row" data-i="${i.id}" aria-expanded="${op}"><span class="n"><b>${esc(i.nombre)}</b><small>${esc((g?[g.nombre]:[i.curso_pedido||'Sin curso elegido',i.turno,banda(i.nivel)]).filter(Boolean).join(' · '))} · ${fecha(i.creado_en)}${i.estado==='descartada'&&i.motivo_no?' · '+esc(i.motivo_no):''}</small></span><span class="tag t-${i.estado}">${EST[i.estado]}</span></button>${op?detalle(i):''}</div>`;
 }
 function detalle(i){
   const editable=!['confirmada','baja'].includes(i.estado), al=alumnoDe(i.email), rep=i.email&&D.ins.some(x=>x.id!==i.id&&x.email===i.email&&x.estado!=='descartada');
@@ -179,20 +208,28 @@ function detalle(i){
       <label>Nivel<select data-f="nivel"><option value="">Sin definir</option>${NIVELES.map(n=>`<option ${n===i.nivel?'selected':''}>${n}</option>`).join('')}</select></label>
       ${i.estado==='consulta'?'':`<label>Descuento (%)<input data-f="descuento" type="number" min="0" max="100" step="any" value="${+i.descuento||0}"></label>
       <label>Monto a pagar<input data-f="monto" type="number" min="0" step="any" value="${i.monto??''}"></label>`}
+      <label>Volver a escribirle el<input data-f="proximo_contacto" type="date" value="${i.proximo_contacto||''}"></label>
+      ${i.estado==='descartada'?`<label>Por qué no siguió<select data-f="motivo_no"><option value="">Sin dato</option>${MOTIVOS.map(m=>`<option ${m===i.motivo_no?'selected':''}>${m}</option>`).join('')}</select></label>`:''}
       <label class="full">Notas para nosotras<input data-f="notas" value="${esc(i.notas)}"></label></div>
+      <details ${i.nivelacion_fecha||i.nivelacion_nota?'open':''}><summary>Nivelación</summary><div class="g2" style="margin-top:6px">
+        <label>Fecha<input data-f="nivelacion_fecha" type="date" value="${i.nivelacion_fecha||''}"></label>
+        <label>Con quién<select data-f="nivelacion_con"><option value="">Sin asignar</option>${[...new Set([...D.profes,i.nivelacion_con].filter(Boolean))].map(p=>`<option ${p===i.nivelacion_con?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
+        <label class="full">Cómo le fue<textarea data-f="nivelacion_nota">${esc(i.nivelacion_nota)}</textarea></label></div>
+        <p class="sub" style="margin:6px 0 0">El resultado va arriba, en Nivel.</p></details>
       ${b0?`<div class="avi info">Está en un grupo en armado: <b>${esc(b0.nombre)}</b>.</div>`:''}`
-    :`<dl class="g2"><div><dt>Mail</dt><dd>${esc(i.email||'—')}</dd></div><div><dt>Teléfono</dt><dd>${esc(i.telefono||'—')}</dd></div><div><dt>Grupo</dt><dd>${esc((D.G[i.grupo_id]||{}).nombre||'—')}</dd></div><div><dt>Pagó</dt><dd>${plata(i.monto)}</dd></div><div><dt>Notas</dt><dd>${esc(i.notas||'—')}</dd></div></dl>`;
+    :`<dl class="g2"><div><dt>Mail</dt><dd>${esc(i.email||'—')}</dd></div><div><dt>Teléfono</dt><dd>${esc(i.telefono||'—')}</dd></div><div><dt>Grupo</dt><dd>${esc((D.G[i.grupo_id]||{}).nombre||'—')}</dd></div><div><dt>Pagó</dt><dd>${plata(i.monto)}</dd></div><div><dt>Notas</dt><dd>${esc(i.notas||'—')}</dd></div>${i.nivelacion_fecha||i.nivelacion_nota?`<div><dt>Nivelación</dt><dd>${esc([i.nivelacion_fecha&&fecha(i.nivelacion_fecha),i.nivelacion_con,i.nivel,i.nivelacion_nota].filter(Boolean).join(' · '))}</dd></div>`:''}</dl>`;
   const b=(a,t,c)=>`<button data-a="${a}" class="${c||'sec'}">${t}</button>`;
+  const esc1=b('escribi','Ya le escribí');
   const borrar=b('borrar','Borrar','lnk');
   const acts={
-    consulta:b('nueva','Pasar a inscripción','pri')+(i.email?`<a class="btn sec" target="_blank" rel="noopener" href="${esc('https://mail.google.com/mail/?authuser=innit.english%40gmail.com&'+new URLSearchParams({view:'cm',fs:'1',to:i.email,su:'Tu consulta en Innit English Center',body:'¡Hola, '+primer(i.nombre)+'!\n\nGracias por escribirnos.\n\n\n\nSaludos,\nEquipo de Innit English Center'}))}">Escribirle</a>`:'')+b('descartada','No sigue','lnk')+borrar,
-    nueva:b('esperando','Pasar a esperando pago','pri')+b('espera','Lista de espera')+b('consulta','Pasar a consulta','lnk')+b('descartada','No sigue','lnk'),
-    espera:b('esperando','Pasar a esperando pago','pri')+b('descartada','No sigue','lnk'),
+    consulta:b('nueva','Pasar a inscripción','pri')+(i.email?`<a class="btn sec" target="_blank" rel="noopener" data-esc href="${esc('https://mail.google.com/mail/?authuser=innit.english%40gmail.com&'+new URLSearchParams({view:'cm',fs:'1',to:i.email,su:'Tu consulta en Innit English Center',body:'¡Hola, '+primer(i.nombre)+'!\n\nGracias por escribirnos.\n\n\n\nSaludos,\nEquipo de Innit English Center'}))}">Escribirle</a>`:'')+esc1+b('descartada','No sigue','lnk')+borrar,
+    nueva:b('esperando','Pasar a esperando pago','pri')+b('espera','Lista de espera')+esc1+b('consulta','Pasar a consulta','lnk')+b('descartada','No sigue','lnk'),
+    espera:b('esperando','Pasar a esperando pago','pri')+esc1+b('descartada','No sigue','lnk'),
     esperando:b('pago','Registrar pago y confirmar','pri')+`<a class="btn sec" target="_blank" rel="noopener" data-mail="mail_pago" href="${esc(gmail(i,'mail_pago'))}">Preparar mail con datos de pago</a>`+b('nueva','Volver a nueva','lnk')+b('descartada','No sigue','lnk'),
     confirmada:`<a class="btn pri" target="_blank" rel="noopener" data-mail="mail_bienvenida" href="${esc(gmail(i,'mail_bienvenida'))}">Preparar mail de bienvenida</a>`+(i.sin_mover?b('baja','Dar de baja de este curso'):''),
     descartada:b('nueva','Volver a inscripciones')+b('consulta','Volver a consultas')+borrar, baja:b('nueva','Volver a inscribir')
   }[i.estado];
-  const pre=(i.estado==='esperando'&&i.mail_pago_en)?'Mail de pago preparado el '+fecha(i.mail_pago_en):(i.estado==='confirmada'&&i.mail_bienvenida_en)?'Mail de bienvenida preparado el '+fecha(i.mail_bienvenida_en):'';
+  const pre=(editable&&i.ultimo_contacto?'Último contacto: '+fecha(i.ultimo_contacto)+'. ':'')+((i.estado==='esperando'&&i.mail_pago_en)?'Mail de pago preparado el '+fecha(i.mail_pago_en):(i.estado==='confirmada'&&i.mail_bienvenida_en)?'Mail de bienvenida preparado el '+fecha(i.mail_bienvenida_en):'');
   return `<div class="det" data-d="${i.id}">${av}${campos}<div class="acts">${acts}</div>${pre?`<p class="sub" style="margin:8px 0 0">${pre}</p>`:''}
     ${(i.respuestas||[]).length?`<details ${['nueva','consulta'].includes(i.estado)?'open':''}><summary>Lo que escribió</summary><dl>${i.respuestas.map(r=>`<dt>${esc(r.p)}</dt><dd>${esc(r.r||'—')}</dd>`).join('')}</dl></details>`:''}
     ${mov.length?`<details><summary>Historial</summary><dl>${mov.map(m=>`<dt>${fecha(m.creado_en)} · ${esc(m.quien)}</dt><dd>${esc(m.detalle)}</dd>`).join('')}</dl></details>`:''}</div>`;
@@ -201,7 +238,7 @@ function vIns(v){
   const de=e=>D.ins.filter(i=>e.includes(i.estado)&&pasa(i));
   const bl=(t,e)=>{const l=de(e);return l.length?`<div class="grp">${t} <span>${l.length}</span></div>${l.map(fila).join('')}`:'';};
   const cerr=de(['descartada','baja']);
-  v.innerHTML=`<div class="head"><h1>Inscripciones</h1><button class="sec" id="mano">Agregar a mano</button></div>${filtros()}
+  v.innerHTML=`<div class="head"><h1>Inscripciones</h1><button class="sec" id="mano">Agregar a mano</button></div>${paraHoy()}${filtros()}
     ${de(['nueva']).length?'':'<p class="empty">'+(Object.values(F).some(Boolean)?'No hay inscripciones nuevas con esos filtros.':'No hay inscripciones nuevas.')+'</p>'}
     ${bl('Nuevas',['nueva'])}${bl('Esperando pago',['esperando'])}${bl('Lista de espera',['espera'])}${bl('Confirmadas',['confirmada'])}
     ${cerr.length?`<details ${cerr.some(i=>i.id===abierto)?'open':''}><summary>No siguieron y bajas (${cerr.length})</summary>${cerr.map(fila).join('')}</details>`:''}
@@ -213,6 +250,7 @@ function vIns(v){
       <div class="acts"><button class="pri" id="gtxt">Guardar textos</button></div></details>`;
   $('#gtxt').onclick=async()=>{ const {error}=await db.from('gestion_config').upsert($$('[data-c]',v).map(t=>({clave:t.dataset.c,valor:t.value.trim()}))); if(error) return chocó(error); toast('Textos guardados'); refrescar(); };
   $('#mano').onclick=()=>agregar('nueva');
+  $$('[data-ir]',v).forEach(b=>b.onclick=()=>{ const i=D.ins.find(x=>x.id===b.dataset.ir); tab=['consulta','descartada'].includes(i.estado)?'con':'ins'; abierto=i.id; F={q:'',curso:'',turno:'',nivel:'',canal:''}; pintar(); const n=$(`[data-i="${i.id}"]`); if(n){ n.scrollIntoView({block:'start'}); n.focus({preventScroll:true}); } });
   atarPersonas(v);
 }
 async function agregar(estado){
@@ -227,16 +265,16 @@ async function agregar(estado){
 
 /* ---------- CONSULTAS ---------- */
 function vCon(v){
-  const l=D.ins.filter(i=>i.estado==='consulta'&&pasa(i)), no=D.ins.filter(i=>i.estado==='descartada'&&pasa(i));
+  const l=D.ins.filter(i=>i.estado==='consulta'&&pasa(i)), no0=D.ins.filter(i=>i.estado==='descartada'&&pasa(i)), no=no0.filter(i=>!F.motivo||i.motivo_no===F.motivo);
   v.innerHTML=`<div class="head"><h1>Consultas</h1><button class="pri" id="nc">Registrar consulta</button></div>
     <p class="sub">Quienes preguntaron pero todavía no se inscribieron. Las de la web entran solas. Si después completan el Form, pasan a Inscripciones.</p>${filtros()}
     ${l.length?l.map(fila).join(''):'<p class="empty">No hay consultas para mostrar.</p>'}
-    ${no.length?`<details ${no.some(i=>i.id===abierto)?'open':''}><summary>No siguieron (${no.length})</summary>${no.map(fila).join('')}</details>`:''}
+    ${no0.length?`<details ${F.motivo||no.some(i=>i.id===abierto)?'open':''}><summary>No siguieron (${no0.length})</summary><select data-fi="motivo" aria-label="Por qué no siguieron" style="max-width:260px;margin:6px 0 10px"><option value="">Todos los motivos</option>${MOTIVOS.map(m=>`<option ${m===F.motivo?'selected':''}>${m}</option>`).join('')}</select>${no.map(fila).join('')}</details>`:''}
     <div class="acts" style="margin-top:24px"><button class="sec" id="csv">Descargar toda la base</button><span class="sub">Consultas e inscripciones, para abrir en Excel.</span></div>`;
   $('#nc').onclick=()=>agregar('consulta');
   $('#csv').onclick=()=>{
     const cel=x=>{ let t=String(x??''); if(/^[=@\t\r]|^[+-](?![\d\s()-]+$)/.test(t)) t="'"+t; return '"'+t.replace(/"/g,'""')+'"'; };
-    const fs=[['Nombre','Mail','Teléfono','Estado','Curso','Turno','Nivel','Grupo','Cómo llegó','Fecha','Notas','Lo que escribió']].concat(D.ins.map(i=>[i.nombre,i.email,i.telefono,EST[i.estado],i.curso_pedido,i.turno,i.nivel,(D.G[i.grupo_id]||{}).nombre,i.canal,new Date(i.creado_en).toLocaleDateString('es-AR'),i.notas,(i.respuestas||[]).map(r=>r.p+': '+r.r).join(' | ')]));
+    const fs=[['Nombre','Mail','Teléfono','Estado','Curso','Turno','Nivel','Grupo','Cómo llegó','Fecha','Último contacto','Volver a escribirle','Por qué no siguió','Nivelación','Notas','Lo que escribió']].concat(D.ins.map(i=>[i.nombre,i.email,i.telefono,EST[i.estado],i.curso_pedido,i.turno,i.nivel,(D.G[i.grupo_id]||{}).nombre,i.canal,new Date(i.creado_en).toLocaleDateString('es-AR'),i.ultimo_contacto,i.proximo_contacto,i.motivo_no,[i.nivelacion_fecha,i.nivelacion_con,i.nivelacion_nota].filter(Boolean).join(' · '),i.notas,(i.respuestas||[]).map(r=>r.p+': '+r.r).join(' | ')]));
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+fs.map(f=>f.map(cel).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'})); a.download='innit_personas_'+hoy()+'.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
   };
   atarPersonas(v);
@@ -270,16 +308,23 @@ function atarPersonas(v){
       if(i.monto==null){ e.preventDefault(); return toast('Falta el monto a pagar'); }
     }
     if(!i.email){ e.preventDefault(); return toast('Falta el mail'); }
-    guardar(i.id,{[a.dataset.mail+'_en']:new Date().toISOString()},'Revisá en Gmail que salga desde la cuenta de Innit');
+    guardar(i.id,{[a.dataset.mail+'_en']:new Date().toISOString(),...(a.dataset.mail==='mail_pago'?{ultimo_contacto:hoy(),proximo_contacto:mas(5)}:{})},'Revisá en Gmail que salga desde la cuenta de Innit');
   });
+  const escribi=()=>guardar(i.id,{ultimo_contacto:hoy(),proximo_contacto:mas(7)},'Anotado. Les avisamos en 7 días si no hay novedades');
+  $$('[data-esc]',d).forEach(a=>a.onclick=()=>{escribi();});
   $$('[data-a]',d).forEach(b=>b.onclick=async()=>{
     b.disabled=true; await cola; const a=b.dataset.a;
     try{
       if(a==='borrar'){ if(!await preguntar('¿Borrar a '+i.nombre+'?','Se elimina de la base y no se puede deshacer.',[['ok','Borrar','pri']])) return; const {error}=await db.from('gestion_inscripciones').delete().eq('id',i.id); if(error) return chocó(error); abierto=null; toast('Borrado'); return refrescar(); }
+      if(a==='escribi') return await escribi();
+      if(a==='descartada'){
+        const r=await preguntar('¿'+i.nombre+' no sigue?','Queda en la base, por si vuelve.',[['ok','Guardar','pri']],`<div class="g2"><label class="full">Por qué<select name="m"><option value="">Sin dato</option>${MOTIVOS.map(m=>`<option>${m}</option>`).join('')}</select></label><label class="full">Volver a escribirle el (opcional)<input name="f" type="date" min="${hoy()}"></label></div>`);
+        if(r) await guardar(i.id,{estado:a,motivo_no:r.datos.m||null,proximo_contacto:r.datos.f||null},'Pasó a: '+EST[a]); return;
+      }
       if(a==='pago') return await pagar(i);
       if(a==='esperando'&&!i.grupo_id) return toast('Primero tiene que estar en un grupo definido');
-      if(a==='descartada'||a==='baja'){ const r=await preguntar(a==='baja'?'¿Dar de baja a '+i.nombre+' de este curso?':'¿'+i.nombre+' no sigue?',a==='baja'?'Se libera el lugar. Su ficha y su grupo de siempre no cambian.':'Queda en la base, por si vuelve.',[['ok',a==='baja'?'Dar de baja':'Sí, no sigue','pri']]); if(!r) return; }
-      await guardar(i.id,a==='nueva'?{estado:a,sin_mover:false}:{estado:a},'Pasó a: '+EST[a]);
+      if(a==='baja'&&!await preguntar('¿Dar de baja a '+i.nombre+' de este curso?','Se libera el lugar. Su ficha y su grupo de siempre no cambian.',[['ok','Dar de baja','pri']])) return;
+      await guardar(i.id,a==='nueva'?{estado:a,sin_mover:false,motivo_no:null}:{estado:a,motivo_no:null},'Pasó a: '+EST[a]);
     } finally { b.disabled=false; }
   });
 }
@@ -422,15 +467,89 @@ function formCurso(v,id,bo){
   };
 }
 
-/* ---------- PAGOS ---------- */
+/* ---------- PAGOS Y CUOTAS ---------- */
+const TIPO={previo:'Aviso antes de vencer',vence:'Vence hoy',vencida:'Cuota vencida'};
 function vPag(v){
-  const ok=D.pag.filter(p=>!p.anulado), mes=hoy().slice(0,7), sum=l=>l.reduce((s,p)=>s+Number(p.monto||0),0), esp=D.ins.filter(i=>i.estado==='esperando');
-  v.innerHTML=`<div class="head"><h1>Pagos</h1></div>
-    <p>Este mes entraron <b>${plata(sum(ok.filter(p=>p.fecha.slice(0,7)===mes)))}</b>. ${esp.length?`Falta cobrar <b>${plata(sum(esp))}</b> de ${esp.length} ${esp.length===1?'inscripción':'inscripciones'}.`:'No hay inscripciones esperando pago.'}</p>
-    ${D.pag.length?`<div class="card pad" style="padding-top:6px;padding-bottom:6px">${D.pag.map((p,n)=>`<div class="per" ${n?'':'style="border:0"'}><span><b>${esc(p.nombre)}</b><br><small class="sub">${esc(p.concepto||'')} · ${fecha(p.fecha)} · ${esc(p.medio||'')}</small></span><b ${p.anulado?'style="text-decoration:line-through;font-weight:400"':''}>${plata(p.monto)}</b>${p.anulado?'<span class="tag">Anulado</span>':`<label class="check"><input type="checkbox" data-fa="${p.id}" ${p.facturado?'checked':''}>Facturado</label><button class="lnk" data-an="${p.id}">Anular</button>`}</div>`).join('')}</div>`:'<p class="empty">Los pagos aparecen acá cuando confirmás una inscripción.</p>'}`;
-  const up=async(id,x,m)=>{const {error}=await db.from('gestion_pagos').update(x).eq('id',id); if(error) chocó(error); else toast(m); refrescar();};
-  $$('[data-fa]',v).forEach(c=>c.onchange=()=>up(c.dataset.fa,{facturado:c.checked},'Guardado'));
-  $$('[data-an]',v).forEach(b=>b.onclick=async()=>{ if(await preguntar('¿Anular este pago?','Deja de sumar, pero la persona sigue en el curso. Si no continúa, dale también la baja en Grupos.',[['ok','Anular','pri']])) up(b.dataset.an,{anulado:true},'Pago anulado'); });
+  const h=hoy(), ok=D.pag.filter(p=>!p.anulado), mes=h.slice(0,7), sum=l=>l.reduce((s,p)=>s+Number(p.monto||0),0), esp=D.ins.filter(i=>i.estado==='esperando');
+  const deb=D.cuo.filter(c=>!c.pago_id&&!c.anulada), ven=deb.filter(c=>c.vence<h), prox=deb.filter(c=>c.vence>=h);
+  const C=Object.fromEntries(D.cuo.map(c=>[c.id,c])), rec=e=>D.rec.filter(r=>e.includes(r.estado)&&C[r.cuota_id]);
+  const pen=rec(['pendiente']), apr=rec(['aprobado','enviando']), err=rec(['error']), env=rec(['enviado']).sort((a,b)=>(b.enviado_en||'').localeCompare(a.enviado_en||'')).slice(0,30);
+  const solos=cfg('rec_modo')==='solos', visto=cfg('rec_visto'), con=visto&&Date.now()-new Date(visto)<864e5;
+  const cu=c=>`<div class="per"><span><b>${esc(c.nombre)}</b><br><small class="sub">${mesDe(c.periodo)} · ${c.vence<h?'venció':'vence'} el ${fecha(c.vence)}</small></span><b>${plata(c.monto)}</b><button class="sec" data-pc="${c.id}">Registrar pago</button><button class="lnk" data-nc="${c.id}">No corresponde</button></div>`;
+  const re=(r,b)=>{const c=C[r.cuota_id];return `<div class="per"><span><b>${esc(c.nombre)}</b><br><small class="sub">${TIPO[r.tipo]} · ${mesDe(c.periodo)} · ${plata(c.monto)}${r.error?'<br>'+esc(r.error):''}${r.enviado_en?' · salió el '+fecha(r.enviado_en):''}</small></span><button class="lnk" data-vr="${r.id}">Ver mail</button>${b||''}</div>`;};
+  const caja=(t,l)=>l?`<div class="grp">${t}</div><div class="card pad" style="padding-top:6px;padding-bottom:6px">${l}</div>`:'';
+  const sinMail=D.pla.filter(p=>D.A[p.alumno_id]&&D.A[p.alumno_id].activo&&!D.A[p.alumno_id].email);
+  v.innerHTML=`<div class="head"><h1>Pagos</h1><button class="pri" id="cc">Cargar cuotas</button></div>
+    <p>Este mes entraron <b>${plata(sum(ok.filter(p=>p.fecha.slice(0,7)===mes)))}</b>. ${esp.length?`Falta cobrar <b>${plata(sum(esp))}</b> de ${esp.length} ${esp.length===1?'inscripción':'inscripciones'}.`:''} ${ven.length?`Hay <b>${plata(sum(ven))}</b> en cuotas vencidas.`:''}</p>
+    ${D.pla.length&&!cfg('datos_pago')?'<div class="avi">Faltan los datos para pagar. Cargalos en Inscripciones, abajo de todo. Hasta entonces no sale ningún recordatorio.</div>':''}
+    ${D.pla.length&&!con?`<div class="avi">${visto?'El script de recordatorios no se conecta desde el '+fecha(visto)+'.':'El script de recordatorios todavía no está conectado.'} Pueden preparar todo, pero los mails no van a salir.</div>`:''}
+    ${sinMail.length?`<div class="avi">Sin mail cargado, no reciben recordatorios: ${sinMail.map(p=>esc(D.A[p.alumno_id].nombre)).join(', ')}.</div>`:''}
+    ${pen.length&&!solos?`<div class="head" style="margin:24px 0 8px"><span class="grp" style="margin:0">Recordatorios para mandar <span>${pen.length}</span></span><button class="pri" id="ap">${pen.length===1?'Mandarlo':'Mandar los '+pen.length}</button></div><div class="card pad" style="padding-top:6px;padding-bottom:6px">${pen.map(r=>re(r,`<button class="lnk" data-om="${r.id}">No mandar</button>`)).join('')}</div>`:''}
+    ${caja(`Recordatorios por salir <span>dentro de la próxima hora, de 9 a 20</span>`,apr.concat(solos?pen:[]).map(r=>re(r,r.estado==='enviando'?'':`<button class="lnk" data-om="${r.id}">No mandar</button>`)).join(''))}
+    ${caja('No salieron',err.map(r=>re(r,`<button class="sec" data-ri="${r.id}">Mandar de nuevo</button><button class="lnk" data-om="${r.id}">Descartar</button>`)).join(''))}
+    ${caja(`Cuotas vencidas <span>${ven.length}</span>`,ven.map(cu).join(''))}
+    ${caja(`Cuotas por vencer <span>${prox.length}</span>`,prox.map(cu).join(''))}
+    ${D.pla.length?`<details><summary>Quiénes pagan cuota (${D.pla.length})</summary><div class="card pad" style="padding-top:6px;padding-bottom:6px;margin-top:8px">${D.pla.filter(p=>D.A[p.alumno_id]).sort((a,b)=>D.A[a.alumno_id].nombre.localeCompare(D.A[b.alumno_id].nombre)).map(p=>{const a=D.A[p.alumno_id];return `<div class="per"><span><b>${esc(a.nombre)}</b><br><small class="sub">${esc((D.G[a.grupo_id]||{}).nombre||'sin grupo')} · vence el ${p.dia} · desde ${mesDe(p.desde).toLowerCase()}${p.hasta?' hasta '+mesDe(p.hasta).toLowerCase():''}${a.activo?'':' · baja, no se le cobra'}</small></span><b>${plata(p.monto)}</b><button class="sec" data-ep="${p.alumno_id}">Editar</button><button class="lnk" data-qp="${p.alumno_id}">Quitar</button></div>`;}).join('')}</div></details>`:''}
+    <details id="aj"><summary>Cómo se mandan los recordatorios</summary><div class="card pad" style="margin-top:8px">
+      <label>Antes de salir<select data-c="rec_modo"><option value="aprobar">Los revisamos y aprobamos nosotras</option><option value="solos" ${solos?'selected':''}>Se mandan solos</option></select></label>
+      <div class="g2"><label>Días antes del vencimiento<input data-c="rec_antes" type="number" min="0" max="20" step="1" required value="${esc(cfg('rec_antes')||3)}"></label><label>Días después, si no pagó<input data-c="rec_despues" type="number" min="1" max="25" step="1" required value="${esc(cfg('rec_despues')||5)}"></label></div>
+      <p class="sub">También sale uno el día del vencimiento. Son tres como máximo por cuota, y se cortan cuando registran el pago.</p>
+      ${[['rec_previo','Mail antes de vencer'],['rec_vence','Mail del día del vencimiento'],['rec_vencida','Mail si ya venció']].map(([k,t])=>`<label style="margin-top:12px">${t}<textarea data-c="${k}" rows="9">${esc(cfg(k)||'')}</textarea></label>`).join('')}
+      <div class="acts"><button class="pri" id="ga">Guardar</button></div></div></details>
+    ${env.length?`<details><summary>Recordatorios enviados</summary><div class="card pad" style="padding-top:6px;padding-bottom:6px;margin-top:8px">${env.map(r=>re(r)).join('')}</div></details>`:''}
+    <div class="grp">Pagos registrados</div>
+    ${D.pag.length?`<div class="card pad" style="padding-top:6px;padding-bottom:6px">${D.pag.map((p,n)=>`<div class="per" ${n?'':'style="border:0"'}><span><b>${esc(p.nombre)}</b><br><small class="sub">${esc(p.concepto||'')} · ${fecha(p.fecha)} · ${esc(p.medio||'')}</small></span><b ${p.anulado?'style="text-decoration:line-through;font-weight:400"':''}>${plata(p.monto)}</b>${p.anulado?'<span class="tag">Anulado</span>':`<label class="check"><input type="checkbox" data-fa="${p.id}" ${p.facturado?'checked':''}>Facturado</label><button class="lnk" data-an="${p.id}">Anular</button>`}</div>`).join('')}</div>`:'<p class="empty">Aparecen acá cuando confirmás una inscripción o registrás una cuota.</p>'}`;
+  const fin=async(r,m)=>{ if(r.error) chocó(r.error); else toast(m); const y=scrollY; await refrescar(); scrollTo(0,y); };
+  const up=async(t,id,x,m)=>fin(await db.from(t).update(x).eq('id',id),m);
+  const R=(id,e,m)=>up('gestion_recordatorios',id,{estado:e,error:null},m);
+  $('#cc').onclick=()=>formCuotas();
+  $$('[data-ep]',v).forEach(b=>b.onclick=()=>formCuotas(D.pla.find(p=>p.alumno_id===b.dataset.ep)));
+  $$('[data-qp]',v).forEach(b=>b.onclick=async()=>{ if(await preguntar('¿Dejar de cobrarle cuota a '+D.A[b.dataset.qp].nombre+'?','No se crean cuotas nuevas y se quitan las que todavía no vencieron. Las vencidas siguen figurando.',[['ok','Quitar','pri']])) fin(await db.rpc('gestion_quitar_plan',{p_alumno:b.dataset.qp}),'Listo'); });
+  $$('[data-pc]',v).forEach(b=>b.onclick=async()=>{ const c=C[b.dataset.pc];
+    const r=await preguntar('Registrar pago de '+c.nombre,mesDe(c.periodo),[['ok','Guardar','pri']],`<div class="g2"><label>Monto<input name="monto" type="number" min="0" step="any" required value="${c.monto}"></label><label>Fecha<input name="fecha" type="date" required value="${h}"></label><label class="full">Medio<select name="medio">${MEDIOS.map(m=>`<option>${m}</option>`).join('')}</select></label></div>`);
+    if(r) fin(await db.rpc('gestion_pagar_cuota',{p_cuota:c.id,p_monto:+r.datos.monto,p_medio:r.datos.medio,p_fecha:r.datos.fecha}),'Pago registrado'); });
+  $$('[data-nc]',v).forEach(b=>b.onclick=async()=>{ const c=C[b.dataset.nc]; if(await preguntar('¿Quitar esta cuota?',c.nombre+' no paga '+mesDe(c.periodo).toLowerCase()+'. Los otros meses siguen igual.',[['ok','Quitar','pri']])){ const r=await db.from('gestion_cuotas').update({anulada:true}).eq('id',c.id); if(!r.error) await db.rpc('gestion_generar',{}); fin(r,'Cuota quitada'); } });
+  if($('#ap')) $('#ap').onclick=async()=>{ if(await preguntar(pen.length===1?'¿Mandar el recordatorio?':'¿Mandar los '+pen.length+' recordatorios?','Salen desde la cuenta de Innit dentro de la próxima hora, entre las 9 y las 20.',[['ok','Mandar','pri']])) fin(await db.from('gestion_recordatorios').update({estado:'aprobado'}).in('id',pen.map(r=>r.id)).eq('estado','pendiente'),'Aprobados'); };
+  $$('[data-om]',v).forEach(b=>b.onclick=()=>R(b.dataset.om,'omitido','No se manda'));
+  $$('[data-ri]',v).forEach(b=>b.onclick=()=>R(b.dataset.ri,'aprobado','Sale en la próxima hora'));
+  $$('[data-vr]',v).forEach(b=>b.onclick=async()=>{ const {data,error}=await db.rpc('gestion_ver_rec',{p_id:b.dataset.vr}); if(error||!data) return chocó(error); preguntar(data.asunto,'Para: '+data.email+'\n\n'+data.texto,[]); });
+  $('#ga').onclick=async()=>{ const l=$$('#aj [data-c]'); const mal=l.find(e=>!e.checkValidity()); if(mal) return mal.reportValidity();
+    if(l.some(e=>e.tagName==='TEXTAREA'&&!e.value.trim())) return toast('Los mails no pueden quedar vacíos');
+    if($('[data-c=rec_modo]').value==='solos'&&!solos&&!await preguntar('¿Mandarlos sin revisar?','Van a salir solos apenas corresponda. Pueden volver a revisarlos cuando quieran.',[['ok','Sí, que salgan solos','pri']])) return;
+    const r=await db.from('gestion_config').upsert(l.map(e=>({clave:e.dataset.c,valor:e.value.trim()}))); if(!r.error) await db.rpc('gestion_generar',{}); fin(r,'Guardado'); };
+  $$('[data-fa]',v).forEach(c=>c.onchange=()=>up('gestion_pagos',c.dataset.fa,{facturado:c.checked},'Guardado'));
+  $$('[data-an]',v).forEach(b=>b.onclick=async()=>{ if(await preguntar('¿Anular este pago?','Deja de sumar, pero la persona sigue en el curso. Si era una cuota, vuelve a figurar sin pagar.',[['ok','Anular','pri']])) up('gestion_pagos',b.dataset.an,{anulado:true},'Pago anulado'); });
+}
+async function formCuotas(p){
+  const act=D.alu.filter(a=>a.activo), E=Object.fromEntries(D.emp.map(e=>[e.id,e.nombre])), h=hoy();
+  const gs=D.gru.filter(g=>act.some(a=>a.grupo_id===g.id));
+  const quien=p?'':`<label class="full">Para quién<select name="q" required><option value="">Elegí un grupo o una persona</option><optgroup label="Grupos enteros">${gs.map(g=>`<option value="g:${g.id}">${esc(g.nombre)}${E[g.empresa_id]?' ('+esc(E[g.empresa_id])+')':''}</option>`).join('')}</optgroup><optgroup label="Una persona">${act.map(a=>`<option value="a:${a.id}">${esc(a.nombre)}</option>`).join('')}</optgroup></select></label>`;
+  const r=await preguntar(p?'Cuota de '+D.A[p.alumno_id].nombre:'Cargar cuotas',p?'':'Si ya tenían cuota cargada, se actualiza con estos datos.',[['ok','Guardar','pri']],
+    `<div class="g2">${quien}<label>Monto por mes<input name="monto" type="number" min="1" step="any" required value="${p?p.monto:''}"></label><label>Día de vencimiento<input name="dia" type="number" min="1" max="28" step="1" required value="${p?p.dia:10}"></label><label>Primer mes<input name="desde" type="month" required value="${(p?p.desde:mas(32,h.slice(0,8)+'01')).slice(0,7)}"></label><label>Último mes (opcional)<input name="hasta" type="month" value="${p&&p.hasta?p.hasta.slice(0,7):''}"></label></div><p class="sub">Los meses que ya pasaron no se cobran. Las cuotas vencidas no cambian.</p>`);
+  if(!r) return; const x=r.datos;
+  const ids=p?[p.alumno_id]:x.q.startsWith('g:')?act.filter(a=>a.grupo_id===x.q.slice(2)).map(a=>a.id):[x.q.slice(2)];
+  if(!p&&ids.length>1){ const g=D.G[x.q.slice(2)]; if(!await preguntar('¿Cargar cuota a '+ids.length+' personas?',g.nombre+': '+act.filter(a=>ids.includes(a.id)).map(a=>a.nombre).join(', ')+'.',[['ok','Cargar','pri']])) return; }
+  if(!/^\d{4}-\d\d$/.test(x.desde)||(x.hasta&&!/^\d{4}-\d\d$/.test(x.hasta))) return toast('Escribí el mes así: 2027-03');
+  const {error}=await db.rpc('gestion_cargar_plan',{p_alumnos:ids,p_monto:+x.monto,p_dia:+x.dia,p_desde:x.desde+'-01',p_hasta:x.hasta?x.hasta+'-01':null});
+  if(error) return chocó(error); toast('Cuotas cargadas'); refrescar();
+}
+
+/* ---------- RESUMEN ---------- */
+let P={per:'90',curso:''};
+function vRes(v){
+  const PER=[['30','Últimos 30 días'],['90','Últimos 3 meses'],['365','Último año'],['','Desde el principio']];
+  const l=D.ins.filter(i=>(!P.per||dias(new Date(i.creado_en).toLocaleDateString('en-CA'))<=+P.per)&&(!P.curso||norm(i.curso_pedido)===P.curso));
+  const pg={}; D.pag.filter(p=>!p.anulado&&p.inscripcion_id).forEach(p=>pg[p.inscripcion_id]=(pg[p.inscripcion_id]||0)+Number(p.monto));
+  const insc=i=>!!i.origen_id||['nueva','espera','esperando','confirmada','baja'].includes(i.estado), pago=i=>i.id in pg, pc=(a,b)=>b?Math.round(a*100/b)+'%':'—';
+  const tabla=(t,k)=>{ const m={}; l.forEach(i=>{const x=k(i)||'Sin dato';(m[x]=m[x]||[]).push(i);});
+    return `<div class="grp">${t}</div><div class="card pad" style="padding-top:6px;padding-bottom:6px;overflow-x:auto"><table><thead><tr><th></th><th>Personas</th><th>Se inscribieron</th><th>Pagaron</th><th>% que pagó</th></tr></thead><tbody>${Object.entries(m).sort((a,b)=>b[1].length-a[1].length).map(([n,x])=>{const q=x.filter(pago).length;return `<tr><td>${esc(n)}</td><td>${x.length}</td><td>${x.filter(insc).length}</td><td>${q}</td><td>${pc(q,x.length)}</td></tr>`;}).join('')}</tbody></table></div>`; };
+  const nom=Object.fromEntries(cursos().map(c=>[c.k,c.t])), np=l.filter(pago).length, no=l.filter(i=>i.estado==='descartada'), mo={}; no.forEach(i=>{const x=i.motivo_no||'Sin dato';mo[x]=(mo[x]||0)+1;});
+  v.innerHTML=`<div class="head"><h1>Resumen</h1></div><div class="g2" style="margin:0 0 18px"><label>Período<select data-p="per">${PER.map(([a,b])=>`<option value="${a}" ${P.per===a?'selected':''}>${b}</option>`).join('')}</select></label><label>Curso<select data-p="curso"><option value="">Todos</option>${cursos().map(c=>`<option value="${c.k}" ${P.curso===c.k?'selected':''}>${esc(c.t)}</option>`).join('')}</select></label></div>
+    ${l.length?`<p style="font-size:17px">De <b>${l.length}</b> ${l.length===1?'persona que consultó o se anotó':'personas que consultaron o se anotaron'}, <b>${l.filter(insc).length}</b> se ${l.filter(insc).length===1?'inscribió':'inscribieron'} y <b>${np}</b> ${np===1?'pagó':'pagaron'}. Entraron <b>${plata(l.reduce((s,i)=>s+(pg[i.id]||0),0))}</b> por inscripciones.</p>
+    ${tabla('Cómo llegaron',i=>i.canal)}${tabla('Qué curso pidieron',i=>nom[norm(i.curso_pedido)])}
+    ${no.length?`<div class="grp">Por qué no siguieron <span>${no.length}</span></div><div class="card pad" style="padding-top:6px;padding-bottom:6px"><table><tbody>${Object.entries(mo).sort((a,b)=>b[1]-a[1]).map(([a,b],n)=>`<tr><td ${n?'':'style="border:0"'}>${esc(a)}</td><td ${n?'':'style="border:0"'}>${b}</td></tr>`).join('')}</tbody></table></div>`:''}`:'<p class="empty">No hay consultas ni inscripciones en ese período.</p>'}
+    <p class="sub">Cuenta a cada persona por la fecha en que llegó. "Form" quiere decir que se anotó directo, sin saber cómo conoció Innit.</p>`;
+  $$('[data-p]',v).forEach(s=>s.onchange=()=>{P[s.dataset.p]=s.value;pintar();$(`[data-p=${s.dataset.p}]`).focus();});
 }
 
 (async()=>{
@@ -441,6 +560,7 @@ function vPag(v){
   const {data,error}=await db.from('gestion_accesos').select('email').eq('email',yo).maybeSingle();
   if(error&&!/find the table|does not exist|permission/i.test(error.message)) return fuera('No se pudo conectar. Probá de nuevo en un rato.');
   if(!data) return fuera('Esta cuenta no tiene acceso a esta sección.');
+  const gen=await db.rpc('gestion_generar',{}); if(gen.error) console.warn(gen.error);
   try{ await cargar(); }catch(e){ console.warn(e); return fuera('No se pudieron cargar los datos: '+esc(e.message)); }
   pintar();
 })();

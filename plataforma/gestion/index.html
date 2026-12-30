@@ -161,7 +161,10 @@ function atarFiltros(v){
 }
 const cfg=k=>D.cfg[k]??TXT[k];
 const curso=id=>D.cur.find(c=>c.grupo_id===id);
-const horario=g=>[g.dias,g.horario].filter(Boolean).join(' de ')||'a confirmar';
+// El horario puede ser distinto por día ("Lunes 10:00 a 11:00 · Jueves 18:00 a 19:00"). Se carga desde la plataforma.
+const horPorDia=h=>/lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado/i.test(h||'');
+const horario=g=>horPorDia(g.horario)?g.horario:[g.dias,g.horario].filter(Boolean).join(' de ')||'a confirmar';
+const horarioMail=g=>horPorDia(g.horario)?g.horario.toLowerCase().split(' · ').map(x=>'los '+x.replace('sábado','sábados').replace(/ (?=\d)/,' de ')).join(' y '):(g.dias?'los '+g.dias.toLowerCase().replace('sábado','sábados'):'en días a confirmar')+(g.horario?', de '+g.horario:'');
 const ocupados=id=>D.alu.filter(a=>a.activo&&a.grupo_id===id).length+D.ins.filter(i=>i.grupo_id===id&&i.estado==='confirmada'&&i.sin_mover).length;
 const alumnoDe=m=>{ m=(m||'').toLowerCase(); if(!m) return null; const x=D.alu.filter(a=>(a.email||'').toLowerCase()===m||(a.email_acceso||'').toLowerCase()===m); return x.find(a=>a.activo)||x[0]||null; };
 // La ficha de la plataforma, por el mail con el que se anotó o por el alternativo
@@ -185,7 +188,7 @@ function preguntar(titulo,texto,botones,campos){
 }
 function gmail(i,cual){
   const g=D.G[i.grupo_id]; if(!g) return '#';
-  const v={nombre:primer(i.nombre),curso:g.nombre,horario:(g.dias?'los '+g.dias.toLowerCase().replace('sábado','sábados'):'en días a confirmar')+(g.horario?', de '+g.horario:''),inicio:g.fecha_inicio?new Date(g.fecha_inicio+'T12:00:00').toLocaleDateString('es-AR',{day:'numeric',month:'long'}):'(fecha a confirmar)',monto:plata(i.monto),datos_pago:cfg('datos_pago')};
+  const v={nombre:primer(i.nombre),curso:g.nombre,horario:horarioMail(g),inicio:g.fecha_inicio?new Date(g.fecha_inicio+'T12:00:00').toLocaleDateString('es-AR',{day:'numeric',month:'long'}):'(fecha a confirmar)',monto:plata(i.monto),datos_pago:cfg('datos_pago')};
   let body=cfg(cual).replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m);
   const fi=i.email_alt&&!alumnoDe(i.email)&&alumnoDe(i.email_alt); if(fi) body=body.replace('escribí este mismo mail','escribí tu mail '+(fi.email_acceso||fi.email));
   const p=new URLSearchParams({view:'cm',fs:'1',to:i.email||'',su:cual==='mail_pago'?'Tu inscripción en Innit: datos para el pago':'¡Tu lugar en Innit está confirmado!',body});
@@ -609,8 +612,8 @@ function formCurso(v,id,bo){
     <div id="ng"><div class="g2"><label class="full">Nombre<input name="nombre" value="${esc(g.nombre)}" placeholder="Ej: Summer Club B1"></label>
       <label>Segmento<select name="empresa_id"><option value="">Elegí</option>${D.emp.map(e=>`<option value="${e.id}" ${e.id===g.empresa_id?'selected':''}>${esc(e.nombre)}</option>`).join('')}</select></label>
       <label>Profesora<select name="profesora"><option value="">Sin asignar</option>${[...new Set([...D.profes,g.profesora].filter(Boolean))].map(p=>`<option ${p===g.profesora?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
-      <div class="full"><label>Días</label><div class="acts" style="margin-top:6px">${DIAS.map(x=>`<label class="check"><input type="checkbox" name="dia" value="${x}" ${dd.includes(x.toLowerCase())?'checked':''}>${x}</label>`).join('')}</div></div>
-      <label>Desde<input type="time" name="de" value="${de||''}"></label><label>Hasta<input type="time" name="ha" value="${ha||''}"></label>
+      ${horPorDia(g.horario)?`<div class="full"><label>Días y horario</label><p style="margin:6px 0 0">${esc(g.horario)}</p><p class="sub">Tiene un horario distinto cada día. Se cambia en la plataforma, en Grupos y segmentos.</p></div>`:`<div class="full"><label>Días</label><div class="acts" style="margin-top:6px">${DIAS.map(x=>`<label class="check"><input type="checkbox" name="dia" value="${x}" ${dd.includes(x.toLowerCase())?'checked':''}>${x}</label>`).join('')}</div></div>
+      <label>Desde<input type="time" name="de" value="${de||''}"></label><label>Hasta<input type="time" name="ha" value="${ha||''}"></label>`}
       <label>Primera clase<input type="date" name="fecha_inicio" value="${g.fecha_inicio||''}"></label><label>Última clase<input type="date" name="fecha_cierre" value="${g.fecha_cierre||''}"></label></div></div>
     <div class="g2"><label>Cupo<input type="number" name="cupo" min="1" step="1" required value="${c.cupo}"></label><label>Mínimo para abrir<input type="number" name="minimo" min="0" step="1" required value="${c.minimo}"></label><label class="full">Precio por persona<input type="number" name="precio" min="0" step="any" value="${c.precio??''}"></label></div>
     <div class="err" id="fe"></div><div class="acts"><button class="pri">Guardar</button><button type="button" class="lnk" id="fx">Cancelar</button></div></form>`;
@@ -622,7 +625,7 @@ function formCurso(v,id,bo){
     const usaExistente=!id&&!!gid;
     if(!usaExistente){
       const ds=$$('[name=dia]:checked',f).map(x=>x.value);
-      const p={nombre:f.nombre.value.trim(),empresa_id:f.empresa_id.value||null,profesora:f.profesora.value||null,dias:ds.length?(ds.length===1?ds[0]:ds.slice(0,-1).join(', ')+' y '+ds.at(-1)):null,horario:f.de.value&&f.ha.value?f.de.value+' a '+f.ha.value:(f.de.value||null),fecha_inicio:f.fecha_inicio.value||null,fecha_cierre:f.fecha_cierre.value||null};
+      const p={nombre:f.nombre.value.trim(),empresa_id:f.empresa_id.value||null,profesora:f.profesora.value||null,...(horPorDia(g.horario)?{dias:g.dias,horario:g.horario}:{dias:ds.length?(ds.length===1?ds[0]:ds.slice(0,-1).join(', ')+' y '+ds.at(-1)):null,horario:f.de.value&&f.ha.value?f.de.value+' a '+f.ha.value:(f.de.value||null)}),fecha_inicio:f.fecha_inicio.value||null,fecha_cierre:f.fecha_cierre.value||null};
       if(!p.nombre||!p.empresa_id) return err('Completá el nombre y el segmento.');
       if(p.fecha_inicio&&p.fecha_cierre&&p.fecha_cierre<p.fecha_inicio) return err('La última clase no puede ser anterior a la primera.');
       bt.disabled=true;

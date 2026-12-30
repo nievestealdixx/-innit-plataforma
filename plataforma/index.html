@@ -255,6 +255,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="/plataforma/ayuda.js"></script>
 <script>
 const SUPABASE_URL="https://ornlicmealhanmldnpwo.supabase.co";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ybmxpY21lYWxoYW5tbGRucHdvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc4NDAxNTcsImV4cCI6MjEwMzQxNjE1N30.eGT7e0RVlqf4hQiv4pJ8WEqokDw22S5mWFlfObDku5g";
@@ -266,11 +267,15 @@ const MESES_ES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov
 const MESES_EN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const MESES=new Proxy(MESES_ES,{get:(t,k)=>((typeof LANG!=='undefined'&&LANG==='en')?MESES_EN:MESES_ES)[k]});
 const DIAS_EN={"Lunes":"Monday","Martes":"Tuesday","Miércoles":"Wednesday","Miercoles":"Wednesday","Jueves":"Thursday","Viernes":"Friday","Sábado":"Saturday","Sabado":"Saturday"};
+// Horario igual todos los días: "17:00 a 18:00". Distinto por día: "Lunes 10:00 a 11:00 · Jueves 18:00 a 19:00"
+const horPorDia=hor=>/lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado/i.test(hor||'');
+function horDe(hor,dia){ return _parseHor(horPorDia(hor)?String(hor).split(' · ').find(x=>_sinTilde(x).startsWith(_sinTilde(dia))):hor); }
+const iniDelDia=(g,dow)=>horDe(g.horario,['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][dow])[0];
 function fmtDH(dias,hor){
-  let d=dias||'', h=hor||'';
+  let d=horPorDia(hor)?'':(dias||''), h=hor||'';
   if(typeof LANG!=='undefined'&&LANG==='en'){
     d=d.replace(/Lunes|Martes|Miércoles|Miercoles|Jueves|Viernes|Sábado|Sabado/g,m=>DIAS_EN[m]).replace(/ y /g,' & ');
-    h=h.replace(/ a /g,'–');
+    h=h.replace(/Lunes|Martes|Miércoles|Miercoles|Jueves|Viernes|Sábado|Sabado/g,m=>DIAS_EN[m]).replace(/ a /g,'–');
   }
   return [d,h].filter(Boolean).join(' ');
 }
@@ -690,8 +695,10 @@ function renderShell(){
     <div class="topnav"><div class="brandmark"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAANx0lEQVR42uWce4wd113HP79z5j733t3Y3l27IeRBSNLUpChOGjtvb2lMoS3Qgq2mlRqQGqGmLQJEeTUoa0FAQohKqBWhbQJUCCW7vORS0aaQdUn8iLDbJo3bWClFceLY3vVjd+/7zpzz44+Zu75re7Ove9eOfaSR9jH3zpnvfH/f3+P8zghdHqoYETxAff/AL4vKA95zq3P0i2hojBwylrEo5Cs9m8b3AugIVrbhuACGrAQ4k98c/Incav46MLJFBJpNxbn46qlASKWh0dQQeLJ00v3+wJYTb1woIEm3wZnes+7GTFqfSWdlXWnK++SCIhJfWxUFvAi2p88Q1vzhWpVf6bt7fG87SKoIoxgGzjHnzXhARdC3BECqCCAcGMhXy7Ivn5cbSiUNjSE1z+fCXFZSHqbDint3z93H9+tLpFlP1DLTN/38CBagk8zrFkBWBFfaPfDHhdX24dIJPy84reE9Lp8XGzb1UDbd+Gm5eWoSQF+8clXoGtdpyDWRMqjqsyKmHsAxCcz/pjLRQfmpiXL7A1oIqCsOkCoigp76Tt9l6Xr6h9bK6jCClkktCCQlKvaZoDztvyLoWBDIh71nQ2BlIJUBjMw6uVkHr3pYjI6pl7/P3Tb+n50Se+kWe6b3DHyoWDD/XC6pE4mpv5jhFc2mRVIZQKFRV8Io1ivatSZmi0mnRNI5QSMldPp0s8JniveMv9iaz1Lvx3RamHmFQMcIjHInRpQlCqcRpBGqL5fUlcvqwggVQUSwAsHMIVgRpBmqlqa9K1fVp9OyJVNgz+Rzgx8Vwaku/gF1FCBVbGJaXq6nIUNEwOWoyjLpbRIA7HwmKoIYwRrBlMsaRSH5vl75h8lnBz8igmsJ+IqaWCKGtNxr/dv91xHJTQ7WqeOhdMasb9TVi3SWqQs0UZ8KQAxNsDdnbjlycCnCHXQiQq7+z+D9Bj6hERuzWUljhWbV06gr5wOcxERNFBEVeiVbmnKfywo/13qgXWdQC5yJ59Zc3pu1j6ez5r1ESrWmeHCAovObxUqRKQiQyOnNhU0TL7Q/2K4wSB+JL1Ddte4qk9H/Sufk2vKUjxBEYgdsFw+9JHLo26TRx+5rufoIPpM3QTTlfwl4gZ2zLtRZgFoUPfyBt+XVRTsyGXNtaXLhQeCcfkIb8SGJT9cmSBYkvZh7mQshwSuK3grAxOJQDxZt2oIr7XIP59fYdy4mQp4THF+F9BXQ+z5IXx3/ufEjmP4ahG+AyS8XJMGBiKwFYGuXRDpx4678/MA68fob9WnvRZYu8jFzapBbD2v/CILV4JsgAvlboDgER/8EGj8AyS2bSapLcxYL/9DOWFu854P5XtsTOfzyRNjHZtT/SbC9EJ2MAfPV+Gd7GQx8Kj5nOdmCEEMjTAAwujigFn7y5th2DTKELjMCxICvQ+YGSP04+ApIKpmOiX/2lfh/mevAN5YT0ypWFPgewDnLJR0BaBhNXOS1GiJLpewsBpk8iHlz79YS7qXDYzRSQXl6KSI9703qI5ixMQLZjhfBO6+Z5XtfjT1UeAh8LZmGzgavpVHh4YRduhTd8bmsmEpZXzlFepcqwfCBDnqxmUx4O17HrsqGvc31YRjlnF92khID1HwNpv8dVn0M3GSb1thYg07+LYSvgyksTaQFb9MY29QvXbnp9Vr7fSVVTJ3/K+aYPknyeWrP2quzgX7SCB8Euda5uJ4snYqRNYRVH4be9ydAAL4EUztgcjRhzzI0WlAxHBPDt/HyT7Wp5r+svu/U1Jnp0oIBak9AK3sHfzNIMZzOmb6oqtSbql1JH3wVUusgdUX8e/M1iI4lMdDyRyqAdCaO85sNf0iVvzo0Pv7563+exnz1IjkLnFEMW9Hq84NP5PvMA7Vpj3NECEboVuJpYiZpM5lVOmGO7wxJNYmnFTJpsem80Kj67zbqPNR31/iesTGCobhEMy9AcTVw9+ATxTXm18onfEhclFqBpNOc9mjqOwbOucBScIW8BJHXsF7n0713jP+NjhHIOUCaYYSOzIDz8eKqGBwRUisGjobgpuODkG6RNSmsBZWqumaToNhnHivvHvhdGSLSsbOdlrTrTunZdf027Q9aS18YxRW97oMjsQYFA5C5PsnFXoboBJierjGpVfe2BpcvmqB0yj/Ye9f4l88s9McAJfQq7x78w57LzKOlSR+ZZeVZi4moK1B8N6x5MHbtEKcaJx6D8rMrAlIQ4G2AD0O9rbBx4rvt3s0kaYRTxXj0ftdQXRnmJIFg9kYY+O0YCF+OD9sLg78DmZ8ErdPN6RhBoghSVlLq+KKOYBlu+3+Clk7tGrjGGHl7o6GyMrojse4UhmKv5etxgIiNTU5yULg38WzdnY4RbLmirtBr3lW+YuBDsh0/luiRaV09MFzXk5XAeXzXZ9QKRzGno+T2nEySop8pJlPR7j8uARyq8BDA5s0tE9uZ6BCyGgtGumjwcwIlc0QgupLTMPW6ijFsrDy35nIRvD6COf3YVFYYmAtriCCRw+czJueNfUdSwRDTqvNgOeYjUM7PMs0FApKXAAUGkyKhGIZjgKThXq7VfTUwmKRn55IbrSTdGKqnBXw7XhVTuPf4EVXZn82KsuI6dIEwCEytpt4593IS/niTUMkk5dvHCUS4BBnkFZfLC5HT/cU7Thxsrf/FAA3hVJGe/r4nK9P+5VxOAtULo4lyhcDx1qLGICLyWRGU9bFrNa2QjVGMXP/Dhvf+1xUwNg7DL3rdUchnxeQLJihN+d8r3j7+zfZ8bMZjyba4RaT3zuP/XSn7T+WLxgYWucgFW63FefRgeVLv771r4s/PTFZnJaSyLW42Epn4Qnn32noqI58D7UlKrHIxAhSkRWt1Hui789jzuo+U3Ep4znpQ+4dGRrA+kh3qtX6RAjNTPEsFBMb7z+ojmNEfne29zwZoFNm2DUfgnsj0mIEwWu4K6gUdGNpKWTWVkveXt6x9x7bYgmZhEpyBaNycsHvwplTA+6pT3htZen/fWyQ4dJmCCdyU2wq8dGZ7zGwGzcRDfCDTY8RzSQSMoqGiKpsTDPycDJrJy9B3opdMrChRCCpcq/93VVauebXe6vU+m0GjM7TrQWn1IF/sCZg4pwB9lfHqZQDDw6fvezZAM50PcipO2y6NlEOTkEics/N7McCI7kVELhUbswZEqTbSWk4YpOcEaDgRKG3qv1anXTUVXPSRdBwsBgJwZNUtp6aV0/pzFkDbt+N1BFu49/gRp/pops9YILyoQRK8SaEqsl8EZWx2WHO2iW2LQSrefvzPKifdk4V+kxYBVSK9GN2+JkUy4d9iLz+PBgkoW/EMIz2bJj5Sn9RHUynCQp8JcmkxF5P3V/CZjJhyyb96wqe/oYps3jy7zGPmCMGV7XHZLHfbsYebTjY06/4vQqc/sBa9aExOcamciIo8euUdr9d27sSe2VRl5jbNeA+ojmCLG48dyNwy/pnQ6edzBSPIW7+Y5pWo0CupypT7VnHT+OMjI9hztcDMu/4u23D6Emkm8GUvGzu/VqVJ6tMub63ftXvg5CWo1/R1UfdRQLceOPe5C1vi+T5OhogQ+pN5dy5GkjRIPl5qnnXkk60IHS1veFWiYq8JwkhfrVSiLT13nDwMiGw/twNabAdHh4NHA+FrUD8AWml7Xg6kEDdwLmKZLtFGTbyuJJmAQtzCnM+KsRkxzZr/emky+nj/e04ebvVFzfWdCwNooNW3qCcRoTP70z2YLJx6Ck49eQ7skyVps7BtCKoQBEgmJRK5BBEjElggJRAqDcf3wrL7y9zGib9rL++82fcGi+TPAZJVoY5RSYIFaNS8Z2gQIM7pyZrjkAqDoIF4rUSRHCZkXyD+P/Z8deKZoe1EbY2q8yK/MICS7nRR80xU1w53nnVEiH02J7ZcZl/h9vGf1ZcGClgvvP3qusj+8AymLWoX9IJuNCnmS/61Y/saDf9iNiuiXDiuXpJ4WFVOALB+oiI3niiJ7A9VER0j0BFskme5RarkwsbOnfFyiIr+qU1fWKuvMb1FBL8HgP0Eqkir8CVDRLINJ0ug64IBGhoiUsUUbz/+VHnSf71wmQm8n71Ecp7AUWswtbJrWLU7APgqTqQzLztZnJYMx+5TnflYrexfKfZK6nyDpIrLFY2JQvnH/J1HX9UR7FwxTdcBSi4svfccnaiXzH2NOi8WV5uUgveKmy9HazVxdzLwS6ew9bI/ZXPuYVWEA501/UV7I4lb+s3qnzn66qGJ8O5GWb+UTosp9hobBIhXvEJ05uHjm5FCj9hOJLuqeGPRdFqk6fjVnltOvMFo3M7TYQewxAk+cnoylb2Dm2wgn1av781mZDWBnI7eWpVbp1Qr/rgq37GB3Of90t+p4RWXCrDZrFCa1k/03jX+2JvttzgvACX3L4xiWov9pV1rB1MZ3uUdN4H+mCo9AmWsvi6GF7Ni98uGoxOl3QNfLPTbB8vHfQjYhb6dQcGhUCiKbTYpNWvuweJdx5+aa5/FeQeoDSjDKLKQd/XoGAGb8a3dRK6q1Brqk8RiVo92K7dCUCPYfF5AoNnQp0vV6Lf67zn5/W4xpyvJZxLCz7QWnxWNt+1ZF0Grzw88YK38QWDlBmMgDCFyivrYMq2NXwInFmp1bVjDt9Tzhext4ztgZd6Wd16Wdtp3NB75xtqe1Wv0F1X5Ba9sUM/bvJIT0aYVmVD0oLGyU4x+LbNh4oW2B9GRV3DNN/4fUmDJQ2JnGdAAAAAASUVORK5CYII=" class="iso" alt="">innit<span class="ec">English Center</span></div>
       <div class="who">${pill}<span>${esc(user.email)}</span>${ctx.gestion?'<a class="btn-out" href="/plataforma/gestion/" style="text-decoration:none">'+(LANG==='en'?'Enrollments':'Gestión')+'</a>':''}<a class="btn-out" href="/plataforma/practica/" style="text-decoration:none">Practice Corner</a><button class="btn-out" id="lang-toggle">${LANG==='en'?'ES':'EN'}</button><button class="btn-out" id="out">Salir</button></div></div>
     <div class="wrap"><div class="tabs" id="toptabs">${tabs.map((t,i)=>`<button class="tab ${i===0?'active':''}" data-v="${t[0]}">${t[1]}</button>`).join("")}</div><div id="subtabs"></div><div id="view"></div></div>`;
-  document.getElementById("out").onclick=async()=>{ try{ sessionStorage.clear(); }catch(e){} window._vistaAlumno=false; await db.auth.signOut(); renderLogin(); };
+  document.getElementById("out").onclick=async()=>{ try{ sessionStorage.clear(); }catch(e){} window._vistaAlumno=false; if(window.InnitAyuda) InnitAyuda.quitar(); await db.auth.signOut(); renderLogin(); };
   document.getElementById("lang-toggle").onclick=()=>toggleLang(renderShell);
+  // Bot de ayuda, solo para profesoras (la guía está en /plataforma/ayuda.js)
+  if(window.InnitAyuda){ if(esProf) InnitAyuda.montar({ir:goTo,anotar:async p=>!(await db.from("ayuda_preguntas").insert({pregunta:p.slice(0,500)})).error}); else InnitAyuda.quitar(); }
   const go={home:viewHome, fichas:viewFichas, lista:viewListaAsis, consultar:()=>viewSection('consultar'), gestionar:()=>viewSection('gestionar')};
   window._go=go;
   document.querySelectorAll("#toptabs .tab").forEach(t=>t.onclick=()=>navTop(t.dataset.v,null,true));
@@ -767,11 +774,11 @@ function listasPendientes(soloMias){
     if(!ctx.alumnos.some(a=>a.grupo_id===g.id&&a.activo)) return;
     const ds=new Set(Object.keys(DOW).filter(k=>_sinTilde(g.dias).includes(k)).map(k=>DOW[k]));
     if(!ds.size) return;
-    const ini=_parseHor(g.horario)[0];
     const d=new Date(desde+'T12:00:00');
     while(true){
       const f=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
       if(f>hoy) break;
+      const ini=iniDelDia(g,d.getDay());
       if(ds.has(d.getDay())&&!(f===hoy&&ini&&hhmm<ini)&&!FERIADOS[f]&&!(g.fecha_inicio&&f<g.fecha_inicio)&&grupoConClaseEn(g,f)){
         const k=g.id+'|'+f;
         if(!hechas.has(k)&&!nodict.has(k)) out.push({g,fecha:f,hora:ini});
@@ -828,13 +835,13 @@ function viewClases(){
   const grupos=ctx.grupos.filter(g=>g.empresa_id!==pruebasId && ctx.alumnos.some(a=>a.grupo_id===g.id&&a.activo) && (!mias||!miNombre||g.profesora===miNombre)).sort((a,b)=>a.nombre.localeCompare(b.nombre));
   const tot={ok:0,pend:0,sin:0,fut:0};
   const bloques=grupos.map(g=>{
-    const ds=diasDeGrupo(g), ini=_parseHor(g.horario)[0];
+    const ds=diasDeGrupo(g);
     const fechas=new Set();
     const d=new Date(ym+'-01T12:00:00');
     while(_fstr(d).slice(0,7)===ym){ const fs=_fstr(d); if(ds.has(d.getDay())&&!(g.fecha_inicio&&fs<g.fecha_inicio)&&grupoConClaseEn(g,fs)) fechas.add(fs); d.setDate(d.getDate()+1); }
     ctx.asis.forEach(a=>{ if(a.grupo_id===g.id&&a.fecha.slice(0,7)===ym) fechas.add(a.fecha); });
     const items=[...fechas].sort().map(f=>{
-      const k=g.id+'|'+f;
+      const k=g.id+'|'+f, ini=iniDelDia(g,new Date(f+'T12:00:00').getDay());
       let st= hechas.has(k)?'ok' : (k in nodict)?'sin' : FERIADOS[f]?'fer' : (f<hoy||(f===hoy&&(!ini||hhmm>=ini)))?'pend':'fut';
       if(st==='pend'&&f<SEGUIMIENTO_DESDE) st='old';
       return {f,st,mot:st==='fer'?FERIADOS[f]:(nodict[k]||(NO_LABORABLES[f]&&st!=='ok'?NO_LABORABLES[f]:''))};
@@ -1261,11 +1268,17 @@ async function viewHome(segArg){
 }
 
 /* ---------- FICHAS ---------- */
+// Una persona puede tener una ficha por segmento, con el mismo mail
+const nomSeg=id=>(ctx.empresas.find(e=>e.id===id)||{}).nombre||'';
+const mailsDe=a=>[a.email,a.email_acceso].filter(Boolean).map(m=>m.toLowerCase());
+function otrasFichas(mails,exceptoId){ const m=mails.filter(Boolean).map(x=>x.toLowerCase()); return m.length?ctx.alumnos.filter(a=>a.id!==exceptoId&&mailsDe(a).some(x=>m.includes(x))):[]; }
+function dondeEsta(a){ const s=nomSeg(a.empresa_id), g=a.grupo_id&&ctx.grupoById[a.grupo_id]; return (g&&g.nombre!==a.nombre?(g.nombre.startsWith(s)?g.nombre:s+' · '+g.nombre):s)||'Innit'; }
+function etiquetaFicha(a){ return ctx.rol==='alumno'?dondeEsta(a):a.nombre+(otrasFichas(mailsDe(a),a.id).length?' · '+dondeEsta(a):''); }
 function viewFichas(){
   const {alumnos}=ctx, view=document.getElementById("view");
   if(!alumnos.length){ view.innerHTML='<div class="empty">No hay estudiantes para mostrar con tu acceso.</div>'; return; }
   let sel="";
-  if(alumnos.length>1) sel=`<div class="selector"><span class="eyebrow">Estudiante</span><select id="pick">${alumnos.map(a=>`<option value="${a.id}">${esc(a.nombre)}${a.activo?'':' · baja'}</option>`).join("")}</select></div>`;
+  if(alumnos.length>1) sel=`<div class="selector"><span class="eyebrow">${ctx.rol==='alumno'?(LANG==='en'?'Course':'Curso'):'Estudiante'}</span><select id="pick">${alumnos.map(a=>`<option value="${a.id}">${esc(etiquetaFicha(a))}${a.activo?'':' · baja'}</option>`).join("")}</select></div>`;
   view.innerHTML=sel+'<div id="ficha"></div>';
   const _guard=sessionStorage.getItem('innit_ficha'), ini=(_guard&&ctx.alumnoById[_guard])?_guard:alumnos[0].id;
   if(alumnos.length>1){ const pk=document.getElementById("pick"); pk.value=ini; pk.onchange=e=>{ sessionStorage.setItem('innit_ficha',e.target.value); renderFicha(e.target.value); }; }
@@ -1409,16 +1422,31 @@ function _horas(){const o=[];for(let h=7;h<=22;h++){for(const m of ['00','30']){
 function _parseHor(hor){const m=[...String(hor||'').matchAll(/(\d{1,2})[:.](\d{2})/g)].map(x=>x[1].padStart(2,'0')+':'+x[2]);return [m[0]||'',m[1]||''];}
 function dhHTML(p,dias,hor){
   const d=_sinTilde(dias), sel=DIAS_SEM.filter(x=>d.includes(_sinTilde(x)));
-  const [de,ha]=_parseHor(hor), hs=_horas();
+  const vario=horPorDia(hor), [de,ha]=vario?['','']:_parseHor(hor), hs=_horas();
   const opt=v=>['<option value="">—</option>'].concat(hs.map(h=>`<option${h===v?' selected':''}>${h}</option>`)).join('');
-  return `<div class="field"><label class="lab">Días</label><div class="daypick">${DIAS_SEM.map(x=>`<label class="dchip"><input type="checkbox" class="${p}-dia" value="${x}"${sel.includes(x)?' checked':''}><span>${x.slice(0,3)}</span></label>`).join('')}</div></div>
-    <div class="grid2"><div class="field"><label class="lab">Desde</label><select id="${p}-desde">${opt(de)}</select></div><div class="field"><label class="lab">Hasta</label><select id="${p}-hasta">${opt(ha)}</select></div></div>`;
+  return `<div class="field"><label class="lab">Días</label><div class="daypick">${DIAS_SEM.map(x=>`<label class="dchip"><input type="checkbox" class="${p}-dia" onchange="dhSync('${p}')" value="${x}"${sel.includes(x)?' checked':''}><span>${x.slice(0,3)}</span></label>`).join('')}</div></div>
+    <label class="switch" id="${p}-vario-wrap" style="margin-bottom:10px;${sel.length>1?'':'display:none'}"><input type="checkbox" id="${p}-vario" onchange="dhSync('${p}')"${vario?' checked':''}> ${LANG==='en'?'Different time each day':'Horario distinto cada día'}</label>
+    <div class="grid2" id="${p}-unico"${vario&&sel.length>1?' style="display:none"':''}><div class="field"><label class="lab">Desde</label><select id="${p}-desde">${opt(de)}</select></div><div class="field"><label class="lab">Hasta</label><select id="${p}-hasta">${opt(ha)}</select></div></div>
+    ${DIAS_SEM.map((x,i)=>{ const [d1,h1]=vario?horDe(hor,x):['','']; return `<div class="grid2" id="${p}-fila${i}"${vario&&sel.length>1&&sel.includes(x)?'':' style="display:none"'}><div class="field"><label class="lab">${LANG==='en'?DIAS_EN[x]+' from':x+' desde'}</label><select id="${p}-desde${i}">${opt(d1)}</select></div><div class="field"><label class="lab">${LANG==='en'?DIAS_EN[x]+' to':x+' hasta'}</label><select id="${p}-hasta${i}">${opt(h1)}</select></div></div>`; }).join('')}`;
+}
+function dhSync(p){
+  const el=k=>document.getElementById(p+'-'+k), marc=[...document.querySelectorAll('.'+p+'-dia')].filter(i=>i.checked).map(i=>i.value);
+  const varios=marc.length>1, vario=varios&&el('vario').checked;
+  el('vario-wrap').style.display=varios?'':'none'; el('unico').style.display=vario?'none':'';
+  DIAS_SEM.forEach((x,i)=>{ const ver=vario&&marc.includes(x); el('fila'+i).style.display=ver?'':'none';
+    if(ver&&!el('desde'+i).value&&!el('hasta'+i).value){ el('desde'+i).value=el('desde').value; el('hasta'+i).value=el('hasta').value; } });
+  if(!vario&&!el('desde').value&&marc.length){ const i=DIAS_SEM.indexOf(marc[0]); el('desde').value=el('desde'+i).value; el('hasta').value=el('hasta'+i).value; }
 }
 function dhRead(p){
   const ds=DIAS_SEM.filter(x=>[...document.querySelectorAll('.'+p+'-dia')].some(i=>i.checked&&i.value===x));
   const dias=ds.length?(ds.length===1?ds[0]:ds.slice(0,-1).join(', ')+' y '+ds[ds.length-1]):null;
   const de=(document.getElementById(p+'-desde')||{}).value||'', ha=(document.getElementById(p+'-hasta')||{}).value||'';
-  return {dias, horario:(de&&ha)?de+' a '+ha:(de||null)};
+  const rango=(a,b)=>(a&&b)?a+' a '+b:(a||'');
+  if(ds.length>1&&(document.getElementById(p+'-vario')||{}).checked){
+    const rs=ds.map(x=>{ const i=DIAS_SEM.indexOf(x); return rango(document.getElementById(p+'-desde'+i).value,document.getElementById(p+'-hasta'+i).value); });
+    return {dias, horario:rs.every(r=>r===rs[0])?(rs[0]||null):ds.map((x,k)=>(x+' '+rs[k]).trim()).join(' · ')};
+  }
+  return {dias, horario:rango(de,ha)||null};
 }
 function mailDe(a){
   const m=a.email_acceso||a.email;
@@ -1672,17 +1700,31 @@ function viewGestion(){
       const motivo_baja=activo?null:(document.getElementById("f-motivo").value.trim()||null);
       const fmsg=document.getElementById("fmsg");
       if(!nombre){ fmsg.className="msg err"; fmsg.textContent="Poné un nombre."; return; }
+      const en=LANG==='en', btnS=document.getElementById("save"), segDest=(grupo_id&&grupo_id!=='__new__')?ctx.grupoById[grupo_id].empresa_id:(segSel.value||a.empresa_id||null);
+      let accesoFinal=email_acceso, grupoNuevo=null;
+      const falla=async t=>{ if(grupoNuevo){ await db.from("grupos").delete().eq("id",grupoNuevo); await loadData(); } btnS.disabled=false; fmsg.className="msg err"; fmsg.textContent=t; };
+      if(btnS.disabled) return; btnS.disabled=true;
+      // Mismo mail: no se repite dentro de un segmento; en otro segmento se pregunta y se suma una ficha
+      const otras=otrasFichas([email,email_acceso],id), misma=otras.find(x=>x.empresa_id===segDest);
+      if(misma) return falla(en?`${misma.nombre} is already in ${dondeEsta(misma)} with this email${misma.activo?'':' (inactive)'}. Edit that record instead.`:`${misma.nombre} ya está en ${dondeEsta(misma)} con este mail${misma.activo?'':' (de baja)'}. Editá esa ficha en lugar de crear otra.`);
+      if(otras.length&&!id){
+        const o=otras.find(x=>x.activo)||otras[0], s=nomSeg(segDest)||(en?'no segment':'sin segmento');
+        if(!await uiConfirm(en?`${o.nombre} is already in ${dondeEsta(o)} with this email. Add them to ${s} too? The existing record and its history stay the same.`:`${o.nombre} ya existe en ${dondeEsta(o)} con este mail. ¿Agregarlo también a ${s}? La ficha que ya tiene y su historial quedan igual.`,{ok:en?'Add':'Agregar'})){ btnS.disabled=false; return; }
+        if(!accesoFinal) accesoFinal=o.email_acceso||null;
+      }
+      // Cambiar de segmento una ficha se lleva todo su historial
+      if(id&&a.empresa_id&&segDest!==a.empresa_id&&!await uiConfirm(en?`This moves ${nombre}'s whole record from ${nomSeg(a.empresa_id)} to ${nomSeg(segDest)}, and HR at ${nomSeg(a.empresa_id)} will no longer see it. To keep both, cancel and use "Add student" with the same email. Move anyway?`:`Esto pasa toda la ficha de ${nombre} de ${nomSeg(a.empresa_id)} a ${nomSeg(segDest)}, y RRHH de ${nomSeg(a.empresa_id)} deja de verla. Para que esté en los dos, cancelá y usá "Agregar estudiante" con el mismo mail. ¿Pasarla igual?`,{ok:en?'Move':'Pasar'})){ btnS.disabled=false; return; }
       if(grupo_id==='__new__'){
         const {data:ng,error:ge}=await db.from("grupos").insert({nombre,empresa_id:segSel.value,profesora:document.getElementById("ng-p").value||null,...dhRead('ng'),fecha_inicio:(document.getElementById("ng-fi")||{}).value||null}).select("id").single();
-        if(ge||!ng){ fmsg.className="msg err"; fmsg.textContent="No se pudo crear el grupo: "+(ge?ge.message:''); return; }
-        grupo_id=ng.id; await loadData();
+        if(ge||!ng) return falla("No se pudo crear el grupo: "+(ge?ge.message:''));
+        grupo_id=grupoNuevo=ng.id; await loadData();
       } else if(grupo_id && esPartSel() && document.getElementById("ng-p")){
         const {error:ue}=await db.from("grupos").update({profesora:document.getElementById("ng-p").value||null,...dhRead('ng'),fecha_inicio:(document.getElementById("ng-fi")||{}).value||null}).eq("id",grupo_id);
-        if(ue){ fmsg.className="msg err"; fmsg.textContent="No se pudo actualizar el horario: "+ue.message; return; }
+        if(ue) return falla("No se pudo actualizar el horario: "+ue.message);
       }
       const empresa_id=grupo_id?ctx.grupoById[grupo_id].empresa_id:(segSel.value||a.empresa_id||null);
       const fecha_baja=activo?null:((document.getElementById("f-fbaja")||{}).value||null);
-      const payload={nombre,email,email_acceso,grupo_id,nivel_sel,activo,empresa_id,motivo_baja,fecha_baja};
+      const payload={nombre,email,email_acceso:accesoFinal,grupo_id,nivel_sel,activo,empresa_id,motivo_baja,fecha_baja};
       if(window._hayCierre) payload.fecha_cierre=(document.getElementById("f-fcierre")||{}).value||null;
       let error;
       if(id){
@@ -1695,7 +1737,7 @@ function viewGestion(){
           await db.from("observaciones").insert({alumno_id:id,fecha:now.toISOString().slice(0,10),tipo:'cambio de grupo',texto:`Antes en el grupo ${de}. Pasó a ${aa} en ${MESES_L[now.getMonth()]} ${now.getFullYear()}.`,compartida:true});
         }
       } else { ({error}=await db.from("alumnos").insert(payload)); }
-      if(error){ fmsg.className="msg err"; fmsg.textContent="No se pudo guardar: "+error.message; return; }
+      if(error) return falla("No se pudo guardar: "+error.message);
       const brr=document.getElementById("f-borrar");
       if(id&&!activo&&fecha_baja&&brr&&brr.checked){ await db.from("asistencia").delete().eq("alumno_id",id).gt("fecha",fecha_baja); }
       await loadData(); toast(id?"Estudiante actualizado":"Estudiante creado"); render();
@@ -2150,7 +2192,7 @@ function viewReportes(){
       return ga.localeCompare(gb)||a.nombre.localeCompare(b.nombre);
     }).map(a=>{
       const g=gOf(a);
-      const row={Grupo:g?g.nombre.replace('Avenga ',''):'', Profesor:g&&g.profesora?g.profesora:'', Horario:g?[g.dias,g.horario].filter(Boolean).join(' '):'', Nombre:a.nombre};
+      const row={Grupo:g?g.nombre.replace('Avenga ',''):'', Profesor:g&&g.profesora?g.profesora:'', Horario:g?[horPorDia(g.horario)?'':g.dias,g.horario].filter(Boolean).join(' '):'', Nombre:a.nombre};
       const mine=ctx.asis.filter(x=>x.alumno_id===a.id);
       let tp=0,tt=0;
       months.forEach(k=>{ const mm=mine.filter(x=>x.fecha.slice(0,7)===k); const t=mm.length,p=mm.filter(x=>x.presente).length; row[mLabel(k)]=t?Math.round(p/t*100)+'%':''; tp+=p; tt+=t; });

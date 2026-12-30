@@ -322,7 +322,7 @@ async function loadTeacher(){
   ]);
   Object.assign(S,{items,asg,subs,prog,alumnos,grupos,empresas});
   S.itemById=Object.fromEntries(items.map(i=>[i.id,i]));
-  S.alByEmail={}; alumnos.forEach(a=>{ if(a.email) S.alByEmail[a.email.toLowerCase()]=a; if(a.email_acceso) S.alByEmail[a.email_acceso.toLowerCase()]=a; });
+  S.alByEmail={}; [...alumnos].sort((x,y)=>x.activo-y.activo).forEach(a=>{ if(a.email) S.alByEmail[a.email.toLowerCase()]=a; if(a.email_acceso) S.alByEmail[a.email_acceso.toLowerCase()]=a; });
 }
 function estadoDe(a,subs,prog){
   const sub=subs.find(s=>s.assignment_id===a.id), p=prog.find(x=>x.assignment_id===a.id);
@@ -538,7 +538,7 @@ function corregir(sid){
 /* ---------- Estudiantes ---------- */
 function viewEstudiantes(){
   const q=(S.estQ||"").toLowerCase();
-  const list=S.alumnos.filter(a=>a.activo&&a.email&&(!q||a.nombre.toLowerCase().includes(q)||a.email.toLowerCase().includes(q)));
+  const vistos=new Set(), list=S.alumnos.filter(a=>a.activo&&a.email&&(!q||a.nombre.toLowerCase().includes(q)||a.email.toLowerCase().includes(q))&&!vistos.has(a.email.toLowerCase())&&vistos.add(a.email.toLowerCase()));
   $("#view").innerHTML=`<div class="section"><h2>Estudiantes</h2><div class="sub">Entrá al Practice Corner de cada alumno para ver lo mismo que ve él.</div>
     <div class="field"><input id="e-q" placeholder="Buscar por nombre o email" value="${esc(S.estQ||"")}"></div>
     <div class="alist">${list.map(a=>{ const em=a.email.toLowerCase(), mine=S.asg.filter(x=>x.student_email===em), pend=S.subs.filter(s=>s.student_email===em&&s.status==="submitted").length, lv=S.levels.find(l=>l.code===levelCode(a.nivel_sel));
@@ -552,7 +552,7 @@ async function renderStudent(email,asTeacher){
   root.innerHTML=`<div class="empty pad">Loading…</div>`;
   let al;
   if(asTeacher) al=S.alByEmail[email]||null;
-  else { const {data}=await db.from("alumnos").select("id, nombre, email, nivel_sel, grupo_id").or(`email.eq.${email},email_acceso.eq.${email}`).limit(1); al=data&&data[0]; }
+  else { const {data}=await db.from("alumnos").select("id, nombre, email, nivel_sel, grupo_id").or(`email.eq.${email},email_acceso.eq.${email}`).order("activo",{ascending:false}).limit(1); al=data&&data[0]; }
   const lv=applyLevel(levelCode(al&&al.nivel_sel));
   const {data:asgAll}=await db.from("practice_assignments").select("*").eq("student_email",email).order("created_at",{ascending:false});
   const asg=(asgAll||[]).filter(a=>asTeacher||!a.visible_from||a.visible_from<=hoy());
@@ -665,6 +665,9 @@ const KIND_ES={antes:"Antes de clase",practica:"Práctica",despues:"Después de 
 const KIND_EN={antes:"Before class",practica:"Practice",despues:"After class"};
 const STEP_EN={new:"Not started",started:"In progress",done:"Done"};
 const FERIADOS_C=["2027-01-01","2027-02-08","2027-02-09","2027-03-24","2027-04-02","2027-05-01","2027-05-25","2027-06-20","2027-07-09","2027-12-08","2027-12-25"];
+// El horario puede ser uno solo o distinto por día ("Lunes 10:00 a 11:00 · Jueves 18:00 a 19:00")
+const horPorDia=h=>/lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado/i.test(h||"");
+const diasHor=g=>[horPorDia(g.horario)?"":g.dias,g.horario].filter(Boolean).join(" · ");
 const DIA_N={domingo:0,lunes:1,martes:2,miercoles:3,jueves:4,viernes:5,sabado:6};
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function ckind(it){ return it&&it.content&&it.content.kind; }
@@ -683,10 +686,11 @@ const fromLocalInput=v=>v?new Date(v+":00-03:00").toISOString():null;
 function finesDeClases(c,grupos,n){
   return grupos.map(g=>{
     const ds=Object.keys(DIA_N).filter(k=>sinT(g.dias).includes(k)).map(k=>DIA_N[k]);
-    const hs=[...String(g.horario||"").matchAll(/(\d{1,2})[:.](\d{2})/g)].map(x=>x[1].padStart(2,"0")+":"+x[2]);
-    const fin=hs[1]||hs[0]||"21:00"; if(!ds.length||!c.starts_on) return null;
+    const finDe=n=>{ const h=String(g.horario||""), p=horPorDia(h)?(h.split(" · ").find(x=>DIA_N[sinT(x).split(" ")[0]]===n)||""):h;
+      const hs=[...p.matchAll(/(\d{1,2})[:.](\d{2})/g)].map(x=>x[1].padStart(2,"0")+":"+x[2]); return hs[1]||hs[0]||"21:00"; };
+    if(!ds.length||!c.starts_on) return null;
     const out=[]; const d=new Date(c.starts_on+"T12:00:00Z");
-    for(let i=0;i<400&&out.length<n;i++){ const f=d.toISOString().slice(0,10); if(ds.includes(d.getUTCDay())&&!FERIADOS_C.includes(f)) out.push(new Date(f+"T"+fin+":00-03:00")); d.setUTCDate(d.getUTCDate()+1); }
+    for(let i=0;i<400&&out.length<n;i++){ const f=d.toISOString().slice(0,10); if(ds.includes(d.getUTCDay())&&!FERIADOS_C.includes(f)) out.push(new Date(f+"T"+finDe(d.getUTCDay())+":00-03:00")); d.setUTCDate(d.getUTCDate()+1); }
     return out;
   }).filter(Boolean);
 }
@@ -700,7 +704,7 @@ function aperturaAuto(c,grupos,num){
 async function loadCourseData(email,asTeacher,al){
   let cids;
   if(asTeacher){
-    const [{data:en},{data:cg}]=await Promise.all([db.from("practice_course_students").select("course_id").eq("student_email",email),db.from("practice_course_groups").select("course_id").eq("grupo_id",(al&&al.grupo_id)||"00000000-0000-0000-0000-000000000000")]);
+    const [{data:en},{data:cg}]=await Promise.all([db.from("practice_course_students").select("course_id").eq("student_email",email),db.from("practice_course_groups").select("course_id").in("grupo_id",[...S.alumnos.filter(x=>x.activo&&x.grupo_id&&[x.email,x.email_acceso].some(m=>m&&m.toLowerCase()===email)).map(x=>x.grupo_id),(al&&al.grupo_id)||"00000000-0000-0000-0000-000000000000"])]);
     cids=[...new Set([...(en||[]),...(cg||[])].map(r=>r.course_id))]; if(!cids.length) return null;
   }
   let q=db.from("practice_courses").select("*").eq("active",true); if(cids) q=q.in("id",cids);
@@ -814,7 +818,7 @@ function bindTarea(box,it,l){
 
 /* ---------- panel de profes: Cursos ---------- */
 const grupoById=id=>S.grupos.find(g=>g.id===id);
-function grupoChecks(sel){ return `<div class="gchecks">${S.grupos.map(g=>`<label class="gchk"><input type="checkbox" value="${g.id}" ${sel.includes(g.id)?"checked":""}><span><b>${esc(g.nombre)}</b><small>${esc([g.dias,g.horario].filter(Boolean).join(" · ")||"sin horario")}</small></span></label>`).join("")}</div>`; }
+function grupoChecks(sel){ return `<div class="gchecks">${S.grupos.map(g=>`<label class="gchk"><input type="checkbox" value="${g.id}" ${sel.includes(g.id)?"checked":""}><span><b>${esc(g.nombre)}</b><small>${esc(diasHor(g)||"sin horario")}</small></span></label>`).join("")}</div>`; }
 async function viewCursos(){
   const v=$("#view"); v.innerHTML='<div class="empty">Cargando…</div>';
   const [cs,cg,ls]=await Promise.all([traerTodo("practice_courses","*",["created_at desc","id"]),traerTodo("practice_course_groups","*",["course_id","grupo_id"]),traerTodo("practice_lessons","id, course_id, unlock_at, unlock_on, theory",["id"])]);
@@ -824,7 +828,7 @@ async function viewCursos(){
   const segs=(S.empresas||[]).filter(e=>S.grupos.some(g=>g.empresa_id===e.id));
   const gs=S.grupos.filter(g=>!f||g.empresa_id===f).sort((a,b)=>(!!cursoDe(b.id))-(!!cursoDe(a.id))||a.nombre.localeCompare(b.nombre));
   const fila=g=>{ const c=cursoDe(g.id), n=c?S.alumnos.filter(a=>a.grupo_id===g.id&&a.activo).length:0;
-    if(!c) return `<div class="lrow"><span class="dot" style="background:#D8D2C2"></span><div class="lmain"><b>${esc(g.nombre)}</b><span class="lsub">${esc([g.dias,g.horario].filter(Boolean).join(" · ")||"sin horario")} · sin curso</span></div><button class="btn-ghost btn-sm" data-armar="${g.id}">Armar curso</button></div>`;
+    if(!c) return `<div class="lrow"><span class="dot" style="background:#D8D2C2"></span><div class="lmain"><b>${esc(g.nombre)}</b><span class="lsub">${esc(diasHor(g)||"sin horario")} · sin curso</span></div><button class="btn-ghost btn-sm" data-armar="${g.id}">Armar curso</button></div>`;
     const cl=ls.filter(l=>l.course_id===c.id), vacias=cl.filter(l=>!li.some(x=>x.lesson_id===l.id)&&!((l.theory||{}).intro)).length, abiertas=cl.filter(isOpen).length;
     return `<div class="lrow click" data-c="${c.id}"><span class="dot" style="background:${c.active?"var(--green)":"#D8D2C2"}"></span><div class="lmain"><b>${esc(g.nombre)}</b><span class="lsub">${cl.length} clases · ${abiertas} abiertas · ${n} alumnos${vacias?` · <span style="color:var(--orange)">${vacias} por completar</span>`:""}</span></div><span class="lsub">Abrir →</span></div>`; };
   v.innerHTML=`<div class="howto"><b>¿Cómo funciona?</b><ol><li>Cada grupo tiene su curso. Tocá <b>Armar curso</b> en el grupo.</li><li>Pegás los temas del plan, o copiás el contenido de otro grupo del mismo nivel.</li><li>Completás cada clase con teoría y actividades. Se le abren solas a los alumnos cuando termina la clase en vivo anterior.</li></ol></div>
@@ -839,7 +843,7 @@ function nuevoCurso(gid,cs,cg){
   const g=grupoById(gid), otros=cs.filter(c=>cg.some(x=>x.course_id===c.id));
   const nomG=c=>{ const r=cg.find(x=>x.course_id===c.id); const gg=r&&grupoById(r.grupo_id); return gg?gg.nombre:c.title; };
   $("#view").innerHTML=`<div class="section"><button class="back" id="n-back">← Volver</button><h2>Curso de ${esc(g.nombre)}</h2>
-    <div class="sub">${esc([g.dias,g.horario].filter(Boolean).join(" · ")||"Este grupo no tiene días ni horario cargados en la plataforma: las clases no se van a poder abrir solas hasta que los cargues.")}</div>
+    <div class="sub">${esc(diasHor(g)||"Este grupo no tiene días ni horario cargados en la plataforma: las clases no se van a poder abrir solas hasta que los cargues.")}</div>
     <div class="grid2"><div class="field"><label class="lab">Nivel</label><select id="n-l"><option value="">—</option>${S.levels.map(x=>`<option value="${x.code}">${esc(x.name)}</option>`).join("")}</select></div>
       <div class="field"><label class="lab">Primera clase en vivo</label><input type="date" id="n-s" value="${g.fecha_inicio||""}"></div></div>
     <div class="field"><label class="lab">¿Con qué contenido arranca?</label>
@@ -913,7 +917,7 @@ async function viewCurso(cid,tab){
       <label class="gchk" style="border:none;padding:0"><input type="checkbox" id="a-act" ${K.c.active?"checked":""}><span>Curso activo (destildalo para archivarlo y que los alumnos dejen de verlo)</span></label>
       <div class="form-actions"><button class="btn-primary" id="a-ok">Guardar</button><div style="flex:1"></div><button class="btn-ghost danger" id="a-del">Eliminar curso</button></div>`;
   v.innerHTML=`<div class="section"><button class="back" id="k-back">← Volver a cursos</button><h2>${esc(K.c.title)}</h2>
-    <div class="sub">${esc(K.gs.map(g=>[g.dias,g.horario].filter(Boolean).join(" · ")).join(" / "))} · ${K.ls.length} clases</div>
+    <div class="sub">${esc(K.gs.map(g=>diasHor(g)).join(" / "))} · ${K.ls.length} clases</div>
     <div class="fchips">${tabs.map(t=>`<button class="fchip ${t[0]===tab?"on":""}" data-kt="${t[0]}">${t[1]}</button>`).join("")}</div>${inner}</div>`;
   $("#k-back").onclick=viewCursos;
   v.querySelectorAll("[data-kt]").forEach(b=>b.onclick=()=>viewCurso(cid,b.dataset.kt));

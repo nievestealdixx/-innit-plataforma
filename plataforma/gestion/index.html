@@ -385,6 +385,20 @@ function filaT(i,porque){
     ${td('Info y pago',pag,e==='mail'||e==='pago')}${td('Confirmación',cnf,e==='confirmar')}${td('Comienzo',ini,toca)}${td('Factura',fac,p&&!p.facturado&&!['confirmar'].includes(e)&&!toca)}</tr>`;
 }
 const panel=i=>`<tr class="pan"><td colspan="8">${ficha(i)}</td></tr>`;
+// Volver un paso atrás: qué se deshace según hasta dónde llegó. Después del pago ya no se puede
+function pasoAtras(i){
+  if(i.estado==='consulta') return i.form_enviado_en?{t:'Se borra la marca de que le mandaste el Form.',p:{form_enviado_en:null,proximo_contacto:null}}:null;
+  if(!['nueva','esperando'].includes(i.estado)) return null;
+  const pa=segDe(i)==='particulares', g=D.G[i.grupo_id], bo=D.bor.find(b=>b.id===i.borrador_id);
+  if(i.mail_pago_en||i.estado==='esperando') return {t:'Se borra la marca de que le mandaste la info y el pago. Si el mail ya salió, no se cancela.',p:{mail_pago_en:null,estado:'nueva',proximo_contacto:null}};
+  if(i.grupo_id) return {t:pa?'Se le quita el horario ('+cuando(g||{})+').':'Sale del grupo '+((g||{}).nombre||'elegido')+'.',p:aGrupo(i,null)};
+  if(bo) return {t:'Sale del grupo en armado '+bo.nombre+'.',p:aGrupo(i,null)};
+  if(i.cursa) return null;
+  if(i.nivel) return {t:'Se borra el nivel '+i.nivel+'.',p:{nivel:null}};
+  if(i.nivelacion_no) return {t:'Se borra la marca de que no necesita nivelación.',p:{nivelacion_no:false}};
+  if(i.nivelacion_fecha) return {t:'Se borra el turno de nivelación ('+nivCuando(i)+'). Si reservó en el calendario, esa reserva no se cancela.',p:{nivelacion_fecha:null,nivelacion_hora:null,nivelacion_con:null}};
+  return null;
+}
 function ficha(i){
   const ed=!['confirmada','baja'].includes(i.estado), al=fichaDe(i), rep=D.ins.find(x=>x.id!==i.id&&misma(x,i)&&x.estado!=='descartada'), mov=D.mov.filter(m=>m.inscripcion_id===i.id);
   let av='';
@@ -403,7 +417,7 @@ function ficha(i){
   return `<div class="det" data-d="${i.id}">
     <div class="con">${c('Mail',i.email?`<a href="mailto:${esc(i.email)}">${esc(i.email)}</a>`:'')}${i.email_alt?c('Mail alternativo',esc(i.email_alt)):''}${c('Teléfono',esc(i.telefono||''))}${c('Cómo llegó',esc(i.canal||''))}${c('Volver a escribirle',i.proximo_contacto?fecha(i.proximo_contacto):'')}</div>${av}
     <div class="g2"><label>Notas de nivelación<textarea data-f="nivelacion_nota">${esc(i.nivelacion_nota)}</textarea></label><label>Notas para nosotras<textarea data-f="notas">${esc(i.notas)}</textarea></label></div>
-    <div class="acts">${acts}${i.comprobante?'<label class="btn lnk">Cambiar comprobante<input type="file" data-sc hidden accept="image/*,application/pdf"></label>':''}</div>${inf?`<p class="sub" style="margin:8px 0 0">${inf}</p>`:''}
+    <div class="acts">${pasoAtras(i)?b('atras','Volver un paso atrás'):''}${acts}${i.comprobante?'<label class="btn lnk">Cambiar comprobante<input type="file" data-sc hidden accept="image/*,application/pdf"></label>':''}</div>${inf?`<p class="sub" style="margin:8px 0 0">${inf}</p>`:''}
     ${ed?`<details id="ed"><summary>Editar datos y más opciones</summary><div class="g2" style="margin-top:6px">
       <label>Nombre<input data-f="nombre" value="${esc(i.nombre)}"></label><label>Mail<input data-f="email" type="email" value="${esc(i.email)}"></label>
       <label class="full">Mail alternativo (por ejemplo, el de Avenga, para tomar el nivel de su ficha)<input data-f="email_alt" type="email" value="${esc(i.email_alt)}"></label>
@@ -585,6 +599,11 @@ function atarPersonas(v){
     b.disabled=true; await cola; const a=b.dataset.a;
     try{
       if(a==='borrar'){ if(!await preguntar('¿Borrar a '+i.nombre+'?','Se elimina de la base y no se puede deshacer.',[['ok','Borrar','pri']])) return; const {error}=await db.from('gestion_inscripciones').delete().eq('id',i.id); if(error) return chocó(error); if(i.comprobante) await db.storage.from('comprobantes').remove([i.comprobante]); abierto=null; toast('Borrado'); return refrescar(); }
+      if(a==='atras'){
+        await colaT; const y=D.ins.find(x=>x.id===i.id)||i, s=pasoAtras(y); if(!s) return repintar();
+        if(await preguntar('¿Volver un paso atrás con '+primer(y.nombre)+'?',s.t,[['ok','Volver atrás','pri']])&&await guardar(y.id,s.p)) toast(primer(y.nombre)+': '+NOMET[etapa(D.ins.find(x=>x.id===y.id))].toLowerCase());
+        return;
+      }
       if(a==='escribi') return await escribi();
       if(a==='form') return await guardar(i.id,{form_enviado_en:hoy(),ultimo_contacto:hoy(),proximo_contacto:mas(7)},'Anotado. Les avisamos en 7 días si no lo completa');
       if(a==='descartada'){

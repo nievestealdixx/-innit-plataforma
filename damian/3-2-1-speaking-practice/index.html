@@ -71,6 +71,17 @@ audio{width:100%;margin-top:12px}
 .send{margin-top:18px;background:var(--gs);border-radius:12px;padding:14px}
 .send p{margin:0 0 10px}
 .send a{color:var(--b);font-weight:600}
+.send .addr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:#fff;border-radius:10px;padding:9px 12px;margin:0 0 12px;font-size:15px}
+.send .addr b{overflow-wrap:anywhere}
+.copy{background:none;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14px}
+.copy:hover{border-color:var(--ink)}
+.step{display:flex;gap:11px;margin:0 0 14px}
+.step .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--g);color:#fff;font:700 14px/28px "JetBrains Mono",monospace;text-align:center;margin-top:11px}
+.step .x{flex:1;min-width:0}
+.send a.main{color:#fff;text-align:center;text-decoration:none}
+.step small{display:block;color:var(--mut);font-size:14px;margin-top:6px;overflow-wrap:anywhere}
+.send .note{margin:10px 0 0}
+.send .alt{margin-top:16px;border-top:1px solid #c6e2d1;padding-top:14px}
 .err{background:var(--rs);color:#8a1f1f;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:15px}
 .hidden{display:none!important}
 footer{margin-top:30px;color:var(--mut);font-size:13px;text-align:center}
@@ -150,6 +161,10 @@ const CARDS=[
  tip:['<b>When is</b> your birthday? · <b>Can you</b> give me…? (not you can give me…?) · <b>Where do you</b> work?','Question order: helper + person + verb.']}
 ];
 
+/* NIEVES: escribí tu mail entre las comillas de la línea de abajo. */
+const MAIL='ESCRIBI-ACA-TU-MAIL';
+const TO=MAIL.includes('@')?MAIL.trim():'';
+
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LEN=[180,120,60], RINST=[
@@ -158,7 +173,9 @@ const LEN=[180,120,60], RINST=[
  'Round 3 · 1 minute. Your best version. Short and clear.'];
 const SENT=JSON.parse(localStorage.getItem('dm321:sent')||'[]');
 const micOk=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
-let cur=null, r=0, state='idle', recs=[null,null,null], mr=null, stream=null, chunks=[], t0=0, tick=null, actx=null;
+const PHONE=!!(navigator.userAgentData&&navigator.userAgentData.mobile)||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+/* state: idle, opening (waiting for the microphone), rec, saving */
+let cur=null, r=0, state='idle', recs=[null,null,null], mr=null, stream=null, t0=0, tick=null, actx=null, lock=null, session=0, pack=null;
 
 function tiles(){
   $('tiles').innerHTML=CARDS.map((c,i)=>'<button class="tile'+(SENT.includes(c.id)?' done':'')+(cur===i?' cur':'')+'" data-i="'+i+'"><span class="id">CARD '+c.id+'</span><span class="t">'+esc(c.t)+'</span></button>').join('');
@@ -171,9 +188,11 @@ $('rand').onclick=()=>{
 };
 
 function open(i){
-  if(state==='rec'){ if(!confirm('You are recording. Stop and change card?')) return; stopRec(true); }
-  if(recs.some(Boolean)&&cur!==i&&!sentNow){ if(!confirm('Your recording for this card isn\'t sent yet. Change card anyway?')) return; }
-  cur=i; r=0; state='idle'; recs=[null,null,null]; sentNow=false;
+  if(i===cur&&!sentNow&&(state!=='idle'||recs.some(Boolean))){ $('card').scrollIntoView({behavior:'smooth',block:'start'}); return; }
+  if(state==='rec'){ if(!confirm('You are recording. Stop and change card?')) return; }
+  else if(recs.some(Boolean)&&!sentNow){ if(!confirm('Your recording for this card isn\'t sent yet. Change card anyway?')) return; }
+  session++; stopRec(true);
+  cur=i; r=0; state='idle'; recs=[null,null,null]; dropPack(); sentNow=false;
   const c=CARDS[i];
   $('card').innerHTML=
    '<span class="id">CARD '+c.id+'</span><h2>'+esc(c.t)+'</h2><p class="q">'+esc(c.q)+'</p>'+
@@ -181,17 +200,16 @@ function open(i){
    '<h3>Words to use</h3><div class="words">'+c.words.map(w=>'<div class="w"><b>'+esc(w[0])+'</b>'+(w[2]?'<span class="new">NEW</span>':'')+'<span class="d">'+esc(w[1])+'</span></div>').join('')+'</div>'+
    '<div class="tip"><span class="k">WATCH OUT</span>'+c.tip[0]+'<br><span style="color:var(--mut)">'+esc(c.tip[1])+'</span></div>'+
    '<div class="rounds">'+
-     (micOk?'':'<div class="err">I can\'t use the microphone here. Open this page in Chrome (Android) or Safari (iPhone) and allow the microphone.</div>')+
+     (micOk?'':'<div class="err">I can\'t use the microphone here. Open this page in Chrome (computer or Android) or Safari (iPhone) and allow the microphone.</div>')+
      '<div class="pills" id="pills"></div><p class="rinst" id="rinst"></p>'+
      '<div class="timer" id="timer">3:00</div><div class="recst" id="recst"></div>'+
      '<button class="main" id="mainb"></button><audio id="au" controls class="hidden"></audio>'+
      '<button class="small hidden" id="again">Record this round again</button>'+
-     '<div class="send hidden" id="send"><p><b>Well done!</b> Now send your recording to Nieves. It\'s one file with your three rounds. Tap the button and choose Gmail (or WhatsApp).</p>'+
-       '<button class="main" id="sendb">Send to Nieves</button><p class="note" id="sendmsg"></p><div id="dl"></div></div>'+
+     '<div class="send hidden" id="send"></div>'+
      '<p class="note">The recording stays on this page until you send it. Send it before you close the page.</p>'+
    '</div>';
   $('card').classList.remove('hidden');
-  $('mainb').onclick=mainClick; $('again').onclick=()=>{recs[r]=null; state='idle'; paint();}; $('sendb').onclick=send;
+  $('mainb').onclick=mainClick; $('again').onclick=()=>{recs[r]=null; state='idle'; dropPack(); sentNow=false; paint();};
   tiles(); paint();
   $('card').scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -201,16 +219,19 @@ function fmt(s){s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+':'+String(s
 function paint(){
   $('pills').innerHTML=LEN.map((l,k)=>'<div class="pill'+(recs[k]?' ok':'')+(k===r&&!allDone()?' on':'')+'">'+fmt(l)+'<small>Round '+(k+1)+(recs[k]?' ✓':'')+'</small></div>').join('');
   const b=$('mainb'), au=$('au'), again=$('again');
-  $('send').classList.toggle('hidden',!allDone());
+  $('send').classList.toggle('hidden',!allDone()); if(allDone()&&!pack) sendBox();
   $('rinst').textContent=allDone()?'You did all three rounds. Listen again if you want.':RINST[r];
-  b.classList.remove('stop'); b.disabled=!micOk;
+  b.classList.remove('stop'); b.disabled=!micOk||state==='opening'||state==='saving';
   if(state==='rec'){ b.textContent='Stop'; b.classList.add('stop'); au.classList.add('hidden'); again.classList.add('hidden'); return; }
-  if(allDone()){ b.classList.add('hidden'); au.src=recs[2].url; au.classList.remove('hidden'); again.classList.remove('hidden'); r=2; $('timer').textContent=fmt(recs[2].secs); $('timer').classList.remove('warn'); $('recst').textContent=''; return; }
+  if(state==='opening'){ b.classList.remove('hidden'); b.textContent='Opening the microphone…'; au.classList.add('hidden'); again.classList.add('hidden'); $('timer').textContent=fmt(LEN[r]); $('timer').classList.remove('warn'); $('recst').textContent=''; return; }
+  if(state==='saving'){ $('recst').style.color='var(--mut)'; $('recst').textContent='Saving…'; return; }
+  if(allDone()){ b.classList.add('hidden'); au.src=recs[2].url; au.classList.remove('hidden'); again.classList.remove('hidden'); r=2; $('timer').textContent=fmt(recs[2].secs); $('timer').classList.remove('warn'); $('recst').style.color='var(--r)'; $('recst').textContent=recs[2].quiet?'I can\'t hear you in this recording. Check your microphone and record it again.':''; return; }
   b.classList.remove('hidden');
   if(recs[r]){
     au.src=recs[r].url; au.classList.remove('hidden'); again.classList.remove('hidden');
     b.textContent='Next: round '+(r+2)+' · '+fmt(LEN[r+1]); $('timer').textContent=fmt(recs[r].secs); $('recst').textContent='Round '+(r+1)+' done. You spoke for '+fmt(recs[r].secs)+'.';
     $('recst').style.color='var(--g)';
+    if(recs[r].quiet){ $('recst').style.color='var(--r)'; $('recst').textContent='I can\'t hear you in this recording. Check your microphone and record it again.'; }
   }else{
     au.classList.add('hidden'); again.classList.add('hidden');
     b.textContent='Start round '+(r+1)+' · '+fmt(LEN[r]); $('timer').textContent=fmt(LEN[r]); $('recst').textContent=''; $('timer').classList.remove('warn');
@@ -219,7 +240,8 @@ function paint(){
 function allDone(){return recs.every(Boolean);}
 function mainClick(){
   if(state==='rec'){ stopRec(); return; }
-  if(recs[r]&&r<2){ r++; paint(); startRec(); return; }
+  if(state!=='idle') return;
+  if(recs[r]&&r<2){ r++; startRec(); return; }
   startRec();
 }
 
@@ -230,33 +252,61 @@ function beep(f,d){
     o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+d+0.05);
   }catch(e){}
 }
+function micError(e){
+  const n=e&&e.name;
+  if(n==='NotFoundError') return 'I can\'t find a microphone. Connect one (or use your phone) and try again.';
+  if(n==='NotReadableError') return 'Another app is using the microphone (Zoom, Meet, Teams?). Close it and try again.';
+  return 'I couldn\'t use the microphone. Allow it in the browser and try again.';
+}
 async function startRec(){
-  try{ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); }
-  catch(e){ $('recst').style.color='var(--r)'; $('recst').textContent='I couldn\'t use the microphone. Allow it in the browser and try again.'; return; }
-  chunks=[]; mr=new MediaRecorder(stream); const round=r;
-  mr.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); };
-  mr.onstop=()=>keep(new Blob(chunks,{type:mr.mimeType||'audio/webm'}), round, (performance.now()-t0)/1000);
-  beep(880,0.15); mr.start(); t0=performance.now(); state='rec'; paint();
+  const my=session, round=r; let s=null;
+  state='opening'; paint();
+  try{
+    s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+    if(my!==session){ s.getTracks().forEach(t=>t.stop()); return; }
+    const m=new MediaRecorder(s), chunks=[];
+    m.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); };
+    m.onstop=()=>{ const secs=(performance.now()-t0)/1000; if(my!==session) return; release(); state='saving'; paint(); keep(new Blob(chunks,{type:m.mimeType||'audio/webm'}),round,secs,my); };
+    beep(880,0.15); m.start(); mr=m; stream=s;
+  }catch(e){
+    if(s) s.getTracks().forEach(t=>t.stop());
+    if(my!==session) return;
+    state='idle'; paint(); $('recst').style.color='var(--r)'; $('recst').textContent=micError(e); return;
+  }
+  t0=performance.now(); state='rec'; paint(); keepAwake();
   $('recst').style.color='var(--r)'; $('recst').innerHTML='<span class="dot"></span>Recording… talk!';
+  clearInterval(tick);
   tick=setInterval(()=>{
     const left=LEN[round]-(performance.now()-t0)/1000;
     $('timer').textContent=fmt(left); $('timer').classList.toggle('warn',left<=10);
     if(left<=0){ beep(520,0.4); stopRec(); }
   },200);
 }
-function stopRec(discard){
-  clearInterval(tick);
-  if(mr&&mr.state==='recording'){ if(discard) mr.onstop=null; mr.stop(); }
+/* close the microphone, the clock and the screen lock */
+function release(){
+  clearInterval(tick); tick=null;
   if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
-  state='idle';
-  if(discard) return;
-  $('recst').style.color='var(--mut)'; $('recst').textContent='Saving…'; $('mainb').disabled=true;
+  if(lock){ lock.release().catch(()=>{}); lock=null; }
 }
-async function keep(raw, round, secs){
+function stopRec(discard){
+  clearInterval(tick); tick=null;
+  if(mr&&mr.state==='recording'){ if(discard) mr.onstop=null; mr.stop(); }
+  mr=null;
+  if(discard) release();
+}
+/* the phone screen stays on while he talks */
+async function keepAwake(){
+  try{ const l=await navigator.wakeLock.request('screen'); if(state==='rec') lock=l; else l.release(); }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&state==='rec') keepAwake(); });
+async function keep(raw, round, secs, my){
   let pcm=null;
   try{ pcm=await toPcm(raw); }catch(e){}
-  const url=URL.createObjectURL(pcm?wav(pcm):raw);
-  recs[round]={raw,pcm,secs:Math.min(secs,LEN[round]),url};
+  if(my!==session) return;
+  state='idle';
+  if(!raw.size||(!pcm&&raw.size<2000)){ paint(); $('recst').style.color='var(--r)'; $('recst').textContent='Nothing was recorded. Try this round again.'; return; }
+  let peak=1; if(pcm){ peak=0; for(let i=0;i<pcm.length;i++){ const v=Math.abs(pcm[i]); if(v>peak) peak=v; } }
+  recs[round]={raw,pcm,quiet:peak<0.01,secs:Math.min(secs,LEN[round]),url:URL.createObjectURL(pcm?wav(pcm):raw)};
   paint();
 }
 
@@ -287,22 +337,57 @@ function joined(){
   return wav(out);
 }
 function slug(s){return s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
-async function send(){
-  const c=CARDS[cur], m=$('sendmsg');
-  const text='Damián · Speaking 3-2-1 · Card '+c.id+': '+c.t+'\nRound 1: '+fmt(recs[0].secs)+' · Round 2: '+fmt(recs[1].secs)+' · Round 3: '+fmt(recs[2].secs);
+/* the file (or files) to send, ready before he presses the button */
+function makePack(){
+  const c=CARDS[cur], base='3-2-1-speaking-practice-card'+c.id;
   let files;
-  if(recs.every(x=>x.pcm)){ files=[new File([joined()],'3-2-1-speaking-practice-card'+c.id+'-'+slug(c.t)+'.wav',{type:'audio/wav'})]; }
-  else{ files=recs.map((x,k)=>new File([x.raw],'3-2-1-speaking-practice-card'+c.id+'-round'+(k+1)+(/mp4/.test(x.raw.type)?'.m4a':'.webm'),{type:x.raw.type})); }
+  if(recs.every(x=>x.pcm)) files=[new File([joined()],base+'-'+slug(c.t)+'.wav',{type:'audio/wav'})];
+  else files=recs.map((x,k)=>new File([x.raw],base+'-round'+(k+1)+(/mp4/.test(x.raw.type)?'.m4a':/ogg/.test(x.raw.type)?'.ogg':'.webm'),{type:x.raw.type}));
+  const subject='Speaking 3-2-1 · Card '+c.id+': '+c.t+' · Damián';
+  const text='Damián · Speaking 3-2-1 · Card '+c.id+': '+c.t+'\nRound 1: '+fmt(recs[0].secs)+' · Round 2: '+fmt(recs[1].secs)+' · Round 3: '+fmt(recs[2].secs);
+  return {c,files,urls:files.map(f=>URL.createObjectURL(f)),subject,text,got:false,mailed:false};
+}
+function dropPack(){ if(pack) pack.urls.forEach(u=>URL.revokeObjectURL(u)); pack=null; }
+function canShareFiles(){ try{ return PHONE&&!!navigator.share&&!!navigator.canShare&&navigator.canShare({files:pack.files}); }catch(e){ return false; } }
+function stepsHtml(){
+  const many=pack.files.length>1, su=encodeURIComponent(pack.subject), bo=encodeURIComponent(pack.text+'\n\n'+(many?'The recordings are attached.':'The recording is attached: '+pack.files[0].name));
+  const mailto='mailto:'+TO+'?subject='+su+'&body='+bo, gmail='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(TO)+'&su='+su+'&body='+bo;
+  return '<div class="step"><span class="n">1</span><div class="x">'+
+      pack.files.map((f,k)=>'<a class="main" data-get style="margin-bottom:6px" href="'+pack.urls[k]+'" download="'+esc(f.name)+'">Download the recording'+(many?' '+(k+1):'')+'</a>').join('')+
+      '<small>It goes to your Downloads folder: '+esc(pack.files.map(f=>f.name).join(', '))+'</small></div></div>'+
+    '<div class="step"><span class="n">2</span><div class="x"><a class="main" data-mail target="_blank" rel="noopener" href="'+esc(PHONE?mailto:gmail)+'">Open the email to Nieves</a>'+
+      '<small>The email is ready. <b>Attach the file</b> from step 1 and press Send.'+(PHONE?'':' No Gmail? <a data-mail href="'+esc(mailto)+'">Use another email app</a>.')+'</small></div></div>';
+}
+function sendBox(){
+  pack=makePack();
+  const share=canShareFiles();
+  $('send').innerHTML='<p><b>Well done!</b> Now send your recording to Nieves. '+(pack.files.length>1?'':'It\'s one file with your three rounds.')+'</p>'+
+    (TO?'<div class="addr"><span>Nieves\'s email: <b>'+esc(TO)+'</b></span><button class="copy" id="copyb">Copy</button></div>':'')+
+    (share?'<button class="main" id="sendb">Send to Nieves</button><p class="note" id="sendmsg">Choose Gmail, write Nieves\'s email in “To” and press send.</p>'+
+           '<button class="small" id="altb">It doesn\'t work? Send it another way</button><div class="alt hidden" id="alt">'+stepsHtml()+'</div>'
+          :stepsHtml()+'<p class="note" id="sendmsg"></p>');
+  if(TO) $('copyb').onclick=async()=>{ let ok=false; try{ await navigator.clipboard.writeText(TO); ok=true; }catch(e){} $('copyb').textContent=ok?'Copied ✓':'Press and hold the email to copy it'; };
+  if(share){ $('sendb').onclick=shareIt; $('altb').onclick=showAlt; }
+  $('send').querySelectorAll('[data-get]').forEach(a=>a.addEventListener('click',()=>{ pack.got=true; a.textContent=a.textContent.replace(/ ✓$/,'')+' ✓'; checkSteps(); }));
+  $('send').querySelectorAll('[data-mail]').forEach(a=>a.addEventListener('click',()=>{ pack.mailed=true; checkSteps(); }));
+}
+function showAlt(){ $('alt').classList.remove('hidden'); $('altb').classList.add('hidden'); }
+function checkSteps(){
+  const m=$('sendmsg');
+  if(pack.got&&pack.mailed){ done(pack.c); m.innerHTML='<b>Last thing:</b> attach the file in the email and press Send.'; }
+  else if(pack.mailed) m.innerHTML='<b>Don\'t forget step 1:</b> download the recording and attach it.';
+  else m.textContent='Now open the email (step 2).';
+}
+async function shareIt(){
+  const m=$('sendmsg'), p=pack;
   try{
-    if(navigator.share&&navigator.canShare&&navigator.canShare({files})){
-      await navigator.share({title:'Speaking 3-2-1 · Card '+c.id,text,files});
-      done(c); m.textContent='Done! Check that the email went to Nieves.'; return;
-    }
-  }catch(e){ if(e.name==='AbortError') return; }
-  $('dl').innerHTML='<p style="margin:12px 0 6px">Download '+(files.length>1?'these files':'this file')+' and attach '+(files.length>1?'them':'it')+' to an email to Nieves, with this text:</p>'+
-    files.map(f=>'<p style="margin:4px 0"><a href="'+URL.createObjectURL(f)+'" download="'+esc(f.name)+'">⬇ '+esc(f.name)+'</a></p>').join('')+
-    '<p class="mono" style="font-size:13px;background:#fff;border-radius:8px;padding:8px;white-space:pre-wrap;margin:8px 0 0">'+esc(text)+'</p>';
-  done(c); m.textContent='';
+    await navigator.share({title:p.subject,text:p.text,files:p.files});
+    if(p!==pack) return;
+    done(p.c); m.innerHTML='<b>Check that the email went to Nieves.</b> If not, tap the button again.';
+  }catch(e){
+    if(p!==pack) return;
+    m.innerHTML='<b>Not sent yet.</b> Tap the button again, or use these two steps:'; showAlt();
+  }
 }
 function done(c){ sentNow=true; if(!SENT.includes(c.id)){SENT.push(c.id); localStorage.setItem('dm321:sent',JSON.stringify(SENT));} tiles(); }
 window.addEventListener('beforeunload',e=>{ if(recs.some(Boolean)&&!sentNow){ e.preventDefault(); e.returnValue=''; } });
